@@ -45,7 +45,8 @@
   },
   "overrides": {
     "qs": "^6.16.0",
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.5"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
