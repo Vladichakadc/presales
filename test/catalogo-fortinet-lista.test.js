@@ -16,18 +16,19 @@ const WIFI_50G = ['FWF-50G-A', 'FC-10-PRB50-809-02-12', 'FC-10-PRB50-950-02-36',
 
 test('hoy, con la Q4 Mid extraida: cada FortiWiFi y FortiExtender dice si le falta el bloque o las licencias', () => {
   // Desde la 2026Q4 Mid Price list (2026-12-07) `npm run skus` extrae el bloque de cinco FortiWiFi y
-  // de seis FortiExtender. Los FortiWiFi con bloque esperan a que una persona declare su `lic`; los
-  // FortiExtender con todos los SKU de su ficha no se listan. El resto sigue «sin extraer»: la lista
-  // trae un codigo regional que la ficha no publica (T en el 50G, 70G y 71G), pone codigo regional
-  // donde la ficha no lo pone (50G-5G-II), escribe el SKU con otra caja (FEX-511G-WIFI) o no los trae.
+  // de seis FortiExtender. Los cinco FortiWiFi con bloque tienen su `lic` declarado desde el
+  // 2026-12-14 y ya no se listan, igual que los FortiExtender con todos los SKU de su ficha. El resto
+  // sigue «sin extraer»: la lista trae un codigo regional que la ficha no publica (T en el 50G, 70G y
+  // 71G), pone codigo regional donde la ficha no lo pone (50G-5G-II), escribe el SKU con otra caja
+  // (FEX-511G-WIFI) o no los trae.
   const filas = listaFortinet();
-  const con = new Set(['FortiWiFi 30G', 'FortiWiFi 31G', 'FortiWiFi 51G', 'FortiWiFi 50G-SFP', 'FortiWiFi 50G-DSL']);
   const esperados = [
-    ...V.VARIANTES.filter((v) => !v.lic && /^FortiWiFi /.test(v.id)).map((v) => [v.id, con.has(v.id) ? 'sin-licencias' : 'sin-extraer']),
+    ...V.VARIANTES.filter((v) => !v.lic && /^FortiWiFi /.test(v.id)).map((v) => [v.id, 'sin-extraer']),
     ...V.FORTIEXTENDER.modelos.filter((x) => !['FortiExtender 101G', 'FortiExtender 211G', 'FortiExtender 201F',
       'FortiExtender 202F', 'FortiExtender 511G', 'FortiExtender 200F'].includes(x.id)).map((x) => [x.id, 'sin-extraer']),
   ];
-  assert.ok(esperados.length >= 14);
+  assert.ok(esperados.length >= 11);
+  assert.ok(!filas.some((f) => f.estado === 'sin-licencias'), 'ningún FortiWiFi extraído espera a que se declare su `lic`');
   assert.deepStrictEqual(filas.map((f) => [f.modelo, f.estado]), esperados);
 });
 
@@ -37,7 +38,9 @@ test('un FortiWiFi con bloque y sin `lic` se lista con la sugerencia; un FortiEx
   const filas = listaFortinet({
     skus: { 'FortiWiFi 50G': WIFI_50G, 'FortiWiFi 31G': [ref('FWF-31G-A')],
       [fex.id]: fex.skus.map((s) => ref(s)), [wan.id]: [ref(wan.skus[0])] },
-    variantes: V.VARIANTES.filter((v) => ['FortiWiFi 50G', 'FortiWiFi 31G', 'FortiGate 50G-5G'].includes(v.id)),
+    // El 31G de verdad ya declara su `lic` (2026-12-14): aquí se prueba uno que todavía no.
+    variantes: V.VARIANTES.filter((v) => ['FortiWiFi 50G', 'FortiWiFi 31G', 'FortiGate 50G-5G'].includes(v.id))
+      .map((v) => (v.id === 'FortiWiFi 31G' ? { ...v, lic: undefined } : v)),
     extenders: [fex, wan],
   });
   const porModelo = (a, b) => a.modelo.localeCompare(b.modelo);

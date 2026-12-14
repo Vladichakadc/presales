@@ -522,7 +522,10 @@
     if (!sinEquipo && m.variante && m.variante.rc) {
       bloquear({ codigo: 'sku-codigo-regional',
         mensaje: `${m.hwSku}: [RC] es el código regional de la radio Wi-Fi (A, B, D, E, F, I, J, N, P, S, V o Y, según el país `
-          + 'de instalación). La ficha no dice cuál corresponde a cada país: elegirlo con el distribuidor antes de pedir.' });
+          + 'de instalación). La ficha no dice cuál corresponde a cada país: elegirlo con el distribuidor antes de pedir.'
+          // Desde que sus licencias salen de la lista (2026-12-14), el bloqueo `lista-sin-extraer` ya no
+          // explica el equipo sin precio: lo dice este, que es el que sigue en pie.
+          + (m.elpN == null ? ' El equipo va «consultar»: la lista lo publica por código regional y este catálogo no lo cotiza todavía.' : '') });
     }
 
     // ── Equipo ────────────────────────────────────────────────────────────────────────

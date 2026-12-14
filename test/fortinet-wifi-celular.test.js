@@ -75,16 +75,21 @@ test('Wi-Fi integrado: solo FortiWiFi, y el SKU base se aparta con la alternativ
   const b = fg.bloqueos.find((x) => x.codigo === 'WIFI_NO_INTEGRADO');
   assert.ok(b);
   assert.match(b.correccion, /FortiAP/);
-  // Sin precio extraído y con código regional: borrador, y diciendo por qué.
+  // Con código regional y el equipo sin cotizar: borrador, y diciendo por qué. Las licencias ya
+  // salen de la lista firmada (2026-12-14), por su SKU exacto.
   assert.strictEqual(r.quoteGate, 'DRAFT');
   const msg = JSON.stringify(r.bom.bloqueos);
-  assert.match(msg, /lista-sin-extraer/);
-  assert.match(msg, /no es que la lista no los traiga/);
+  assert.doesNotMatch(msg, /lista-sin-extraer/);
   assert.match(msg, /sku-codigo-regional/);
+  assert.match(msg, /El equipo va «consultar»: la lista lo publica por código regional/);
   assert.doesNotMatch(msg, /no tiene SKU vigente/);
   const equipo = r.bom.filas.find((f) => f.cat === 'Equipo');
   assert.strictEqual(equipo.sku, 'FWF-30G-[RC]');
   assert.strictEqual(equipo.unit, null);
+  const licencia = r.bom.filas.find((f) => f.cat === 'Licencias FortiGuard');
+  assert.match(licencia.sku, /^FC-10-FW30G-/);
+  const lista = new Map(SKUS['FortiWiFi 30G'].map((x) => [x.sku, x.p]));
+  assert.strictEqual(licencia.unit, lista.get(licencia.sku));
 });
 
 test('4G integrado: el 40F-3G4G con su precio y sus licencias de la lista firmada', () => {
@@ -187,7 +192,7 @@ test('un enlace 4G/5G sin decir cómo llega se avisa', () => {
   assert.ok(r.avisos.some((a) => a.codigo === 'enlace-celular-sin-equipo'));
 });
 
-test('las licencias de las variantes celulares salen por SKU exacto de la lista firmada', () => {
+test('las licencias de las variantes celulares y de los FortiWiFi extraídos salen por SKU exacto de la lista firmada', () => {
   const declarado = new Map(Object.values(SKUS).flat().map((r) => [r.sku, r.p]));
   for (const id of ['FortiGate 40F-3G4G', 'FortiGate 50G-5G', 'FortiGate 51G-5G']) {
     const m = porId(id);
@@ -200,9 +205,30 @@ test('las licencias de las variantes celulares salen por SKU exacto de la lista 
       }
     }
   }
+  // FortiWiFi (2026-12-14): los que la 2026Q4 Mid extrae, con el código que declara
+  // fortinetVariantes.js; sus licencias, por SKU exacto de SU bloque. Sin `bdl`: la lista publica
+  // un combinado por código regional. Los demás siguen sin extraer.
+  const conLic = { 'FortiWiFi 30G': 'FW30G', 'FortiWiFi 31G': 'WF31G', 'FortiWiFi 51G': 'FW51G',
+    'FortiWiFi 50G-SFP': 'WS50G', 'FortiWiFi 50G-DSL': 'W50GD' };
   for (const m of F.MODELS.filter((x) => x.variante && /^FortiWiFi/.test(x.id))) {
-    assert.strictEqual(m.lic, null, m.id);
-    assert.strictEqual(m.listaSinExtraer, true, m.id);
+    const cod = conLic[m.id];
+    if (!cod) {
+      assert.strictEqual(m.lic, null, m.id);
+      assert.strictEqual(m.listaSinExtraer, true, m.id);
+      continue;
+    }
+    assert.strictEqual(m.listaSinExtraer, false, m.id);
+    const suyo = new Map(SKUS[m.id].map((r) => [r.sku, r.p]));
+    for (const [k, t] of [['ent', m.lic.ent], ['utp', m.lic.utp], ['atp', m.lic.atp], ['care.premium', m.lic.care.premium]]) {
+      assert.ok(t && t.sku.startsWith(`FC-10-${cod}-`), `${m.id}.${k}`);
+      for (const [y, suf] of [['y1', '12'], ['y3', '36'], ['y5', '60']]) {
+        const sku = t.sku.replace(/-DD$/, `-${suf}`);
+        assert.ok(suyo.has(sku), `${m.id}.${k}: ${sku} es de su bloque`);
+        assert.strictEqual(t[y], suyo.get(sku), `${m.id}.${k}.${y}`);
+      }
+    }
+    assert.strictEqual(m.lic.entBdl, null, m.id);
+    assert.strictEqual(m.lic.utpBdl, null, m.id);
   }
 });
 

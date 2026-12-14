@@ -8,6 +8,9 @@
 //   · FortiWiFi (2026-11-06): nombre y SKU de su ficha, con [RC] por un codigo publicado; un
 //     codigo regional que la ficha no publica rechaza el bloque; FortiWiFi-50G no se queda las
 //     filas de FortiWiFi-50G-5G-II; el codigo de licencias se sugiere, nunca se escribe.
+//   · FortiWiFi con `lic` declarado (2026-12-14): su bloque se sigue extrayendo (antes declararlo
+//     lo borraba de fortinetSkus.js en la siguiente extraccion) y el codigo se comprueba contra la
+//     lista en vez de sugerirse.
 //   · FortiExtender (2026-11-06): nombre o codigo de su FortiCare, y algun SKU de su ficha.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -88,6 +91,25 @@ test('FortiWiFi: un código regional que la ficha no publica, o sin su hardware,
   // Las celulares tienen `lic` declarado: no se buscan como FortiWiFi.
   assert.ok(!r.rechazos.some((x) => /^FortiGate 50G-5G/.test(x)));
   assert.strictEqual(contradiceRc('FWF-70G-POE', 'FWF-70G-Q'), false, 'sin [RC] no hay código regional que contradecir');
+});
+
+test('FortiWiFi con `lic` declarado: su bloque se sigue extrayendo y el código se comprueba, no se sugiere', () => {
+  const base = V.VARIANTES.find((v) => v.id === 'FortiWiFi 50G');
+  const conLic = (lic) => V.VARIANTES.map((v) => (v === base ? { ...base, lic } : v));
+  // Sin `lic`, el bloque y la sugerencia; con el `lic` que trae la lista, el MISMO bloque y nada que decir.
+  const sin = correr({ variantes: conLic(undefined) });
+  const con = correr({ variantes: conLic('PRB50') });
+  assert.deepStrictEqual(con.salida['FortiWiFi 50G'], sin.salida['FortiWiFi 50G'],
+    'declarar el código no puede quitarle el bloque en la siguiente extracción');
+  assert.ok(!con.sugerencias.some((x) => /^FortiWiFi 50G:/.test(x)));
+  assert.ok(!con.avisos.some((x) => /^FortiWiFi 50G:/.test(x)));
+  // Un código que la lista nueva ya no trae se avisa; el bloque entra igual.
+  const otro = correr({ variantes: conLic('PRB99') });
+  assert.ok(otro.salida['FortiWiFi 50G']);
+  assert.ok(otro.avisos.includes("FortiWiFi 50G: declara lic 'PRB99' y esta lista trae PRB50; revisar fortinetVariantes.js "
+    + '(lo que no este en la lista ira «consultar»)'));
+  // Las celulares declaran `lic` y siguen fuera: no se llaman FortiWiFi.
+  assert.ok(!Object.keys(con.salida).some((k) => /^FortiGate 5[01]G-5G/.test(k)));
 });
 
 test('FortiExtender: por nombre o por el código de su FortiCare, con algún SKU de su ficha', () => {
