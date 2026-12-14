@@ -471,7 +471,7 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 ## Decisiones del dueño abiertas
 
 - **Enrutar micro-forks con Jev** (punto 4 del encargo del PR #94: «Enruta forks determinísticos rápidos —elección de herramienta, selección de ruta, reintentos— a través de JEV»). Falta saber cómo se accede a Jev (clave de TypeSafe u OpenRouter) y el alcance: los routers de Jev que existen eligen el modelo por turno y romperían Sonnet fijo con asesor; lo compatible es un hook que decida reintentar o parar tras un fallo y valide la llamada que propone la sesión. La parte que no necesita a Jev (recordar el asesor tras el segundo fallo seguido) se hizo en el PR #137.
-- La protección de `main` (aprobada, falta configurarla) y el aviso de Railway (ver arriba).
+- La protección de `main` (aprobada, falta configurarla) y el aviso de Railway (ver arriba). El 2026-12-14 el #213 de Dependabot entró en `main` con `verificar` en rojo y bloqueó los despliegues hasta el PR #216: con la protección no habría podido fusionarse.
 - Borrar la rama `claude/visibles-contra-main`: sobra, la creó `npm run reservar` en una sesión con rama
   fija, y desde esa sesión borrarla da 403 (`git push origin --delete claude/visibles-contra-main`; PR #129).
   Desde el PR #135 ya no bloquea: `npm run traspasos` la marca CERRADO EN MAIN y `reservar` no la cuenta.
