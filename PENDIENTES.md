@@ -2331,7 +2331,9 @@ Lo que dejó la entrega de FortiWiFi, FortiGate con módem 4G/5G y FortiExtender
    extrae esas filas desde el PR #143 (`scripts/importar-skus-fortinet.js`); falta correrlo con la lista
    firmada, que tiene el dueño: `npm run skus -- <lista.xlsx>`, revisar el diff de `fortinetSkus.js` y
    declarar el `lic`/`bdl` que sugiere para cada FortiWiFi (detalle en `RELEVO.md`). Hasta entonces van
-   «consultar», y la pantalla lo dice como «no se extrajo».
+   «consultar», y la pantalla lo dice como «no se extrajo». **Avance (2026-12-14):** la lista Q4 2026 se
+   extrajo en el PR #211 y las licencias de los FortiWiFi 30G, 31G, 51G, 50G-SFP y 50G-DSL se declararon en el
+   PR #214 (`docs/entregas/2026-12-14-pr-214.md`). Queda el precio de su equipo y el de los demás FortiWiFi.
 2. **PQC del FortiWiFi 50G-5G-II**: «no consta». Las otras diez variantes la llevan desde el PR #146,
    porque «Supported models» de las Release Notes de FortiOS 7.6.7 las nombra; esa lista dice FWF-50G-5G
    y el SKU de esta es FWF-50G-5G-II. Las de 7.6.8 (build 3744) y 8.0.2 (build 0251), traídas en el

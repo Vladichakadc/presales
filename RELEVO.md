@@ -353,8 +353,8 @@ traspaso (el #37, de otra sesión, se fusionó mientras se cerraba esta).
 - **Lo que la 2026Q4 Mid Price list dejó abierto en Fortinet** (PR #211, que extrajo cinco FortiWiFi y seis
   FortiExtender): la ficha con rendimiento e interfaces del FortiGate 1200G y 1201G («New Product/ Call for
   Availability») para darlos de alta; la fecha de fin de venta del 80F-POE, que la lista anuncia para 2027 Q1 sin
-  día; y el `lic` de los FortiWiFi 30G, 31G, 51G, 50G-SFP y 50G-DSL, que antes pide ajustar el filtro del
-  importador (hoy deja de extraer un FortiWiFi con `lic` declarado). FortiWiFi 50G, 70G y 71G, 50G-5G-II y
+  día. Las licencias de los FortiWiFi 30G, 31G, 51G, 50G-SFP y 50G-DSL se cerraron en el PR #214; su equipo
+  sigue «consultar», porque la lista lo publica por código regional. FortiWiFi 50G, 70G y 71G, 50G-5G-II y
   FEX-511G-WiFi siguen «consultar» porque la lista los escribe con otro código.
 
 ### Se pueden hacer desde una sesión, sin acceso especial
