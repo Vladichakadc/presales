@@ -65,7 +65,7 @@ function referenciasDe(vendor, modeloId) {
       vendor: v,
       modelo: id,
       refs,
-      fuente: '2026Q3 Mid Price list_AMER_FINAL_EFF 090726.xlsx',
+      fuente: '2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx',
       nota: refs.length
         ? 'Precios de lista, sin descuentos de canal, impuestos ni promociones.'
         : 'Este equipo no tiene referencias en la lista de precios vigente (suele significar que está fuera de venta y solo admite renovación de servicios).',

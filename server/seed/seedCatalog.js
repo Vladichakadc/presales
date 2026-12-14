@@ -33,7 +33,9 @@ const cifras = require('../services/cifrasCotizador');
 // explícito (será removido del pricelist 2026 Q3); 100F/600F ya no aparecen en la lista de precios vigente (EOL en un trimestre anterior).
 // FortiGate 70F: sin SKU de hardware nuevo en el price list (solo renovación de servicios UTP/ATP a 1 año) — reemplazado
 // por FortiGate 71F (mismo NP7/SoC + 128GB SSD onboard), que sí tiene SKU de hardware y bundles completos vigentes.
-const FORTINET_EOL_MODELS = new Set(['FortiGate 100F', 'FortiGate 200F', 'FortiGate 600F', 'FortiGate 70F']);
+// FortiGate 1000F/1001F (2026-12-14): sin SKU de hardware en "2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx";
+// su ultimo pedido fue el 13-oct-2026 (EOL_ANNOUNCED de fortinet.js). Quedan como parque instalado.
+const FORTINET_EOL_MODELS = new Set(['FortiGate 100F', 'FortiGate 200F', 'FortiGate 600F', 'FortiGate 70F', 'FortiGate 1000F', 'FortiGate 1001F']);
 
 // PR group -> {vendorCode, category}. hw_ar/hw_wan both belong to vendor 'huawei'.
 const PR_GROUPS = {

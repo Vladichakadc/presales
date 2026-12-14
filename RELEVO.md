@@ -350,10 +350,12 @@ traspaso (el #37, de otra sesión, se fusionó mientras se cerraba esta).
 6. **Cuenta de Huawei** (Info-Finder pide sesión): sin ella no hay ciclo de vida de Huawei, ni el
    tope de túneles y rutas por modelo AR.
 
-- **Precio de FortiWiFi y FortiExtender** (PR #140; importador ampliado en el PR #143): la lista firmada
-  (`2026Q3 Mid Price list…`) la tiene el dueño. Correr `npm run skus -- <lista.xlsx>`, revisar el diff de
-  `fortinetSkus.js` y declarar en `fortinetVariantes.js` el `lic`/`bdl` que el importador sugiere para cada
-  FortiWiFi. Hasta entonces esas líneas van «consultar».
+- **Lo que la 2026Q4 Mid Price list dejó abierto en Fortinet** (PR #211, que extrajo cinco FortiWiFi y seis
+  FortiExtender): la ficha con rendimiento e interfaces del FortiGate 1200G y 1201G («New Product/ Call for
+  Availability») para darlos de alta; la fecha de fin de venta del 80F-POE, que la lista anuncia para 2027 Q1 sin
+  día; y el `lic` de los FortiWiFi 30G, 31G, 51G, 50G-SFP y 50G-DSL, que antes pide ajustar el filtro del
+  importador (hoy deja de extraer un FortiWiFi con `lic` declarado). FortiWiFi 50G, 70G y 71G, 50G-5G-II y
+  FEX-511G-WiFi siguen «consultar» porque la lista los escribe con otro código.
 
 ### Se pueden hacer desde una sesión, sin acceso especial
 

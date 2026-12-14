@@ -1461,7 +1461,7 @@ function pintarBom() {
     <div class="model" style="font-size:28px">${esc(m.id)}</div>
     <p class="family">${esc(m.seg)} · ${r.bom.nodos} nodo(s) · ${esc({ nueva: 'compra nueva', ampliacion: 'ampliación', renovacion: 'renovación', coterm: 'co-term' }[s.comercial.motivo])}${r.override && r.override.elegible ? ' · <b>elegido a mano y revalidado</b>' : ''}</p>
     ${sinEquipo ? `<p class="hint"><b>Solo servicios:</b> la caja ya está instalada${s.comercial.serieInstalada ? ` (${esc(s.comercial.serieInstalada)})` : ''} y no se cotiza.</p>` : ''}
-    ${bdl ? `<p class="hint">En compra nueva el equipo, ${bDef ? esc(bDef.n) : 'el bundle'} y FortiCare Premium van en el <b>SKU combinado <code>${esc(bdl.sku)}</code></b>: una línea en vez de dos (el bundle ya trae FortiCare Premium). En la lista de septiembre cuesta exactamente lo mismo que por separado.</p>` : ''}
+    ${bdl ? `<p class="hint">En compra nueva el equipo, ${bDef ? esc(bDef.n) : 'el bundle'} y FortiCare Premium van en el <b>SKU combinado <code>${esc(bdl.sku)}</code></b>: una línea en vez de dos (el bundle ya trae FortiCare Premium). En la lista vigente cuesta exactamente lo mismo que por separado.</p>` : ''}
     <div class="scroll"><table><thead><tr><th>Métrica</th><th>Valor</th></tr></thead><tbody>
     <tr><td>SKU hardware</td><td class="n">${m.hwSku ? `<code>${esc(m.hwSku)}</code>` : '<span class="warn">Descontinuado — sin SKU nuevo vigente</span>'}</td></tr>
     <tr><td>Precio de lista ref. (equipo)</td><td class="n">${m.elp ? esc(m.elp) : 'Consultar distribuidor'}</td></tr>

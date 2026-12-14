@@ -453,8 +453,8 @@
     const bloquear = (b) => bloqueos.push(Object.assign({ nivel: 'borrador' }, b));
     const avisar = (a) => avisos.push(Object.assign({ nivel: AVISOS_INFO.has(a.codigo) ? 'info' : 'warning' }, a));
 
-    // Los precios salen SOLO de la 2026Q3 Mid Price list_AMER_FINAL_EFF 090726.xlsx
-    // (instruccion del dueño, 2026-09-24). Un precio que esa lista no trae ya no se conserva de
+    // Los precios salen SOLO de la 2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx
+    // (instruccion del dueño, 2026-09-24; la lista se cambio por la Q4 Mid el 2026-12-14, a pedido suyo). Un precio que esa lista no trae ya no se conserva de
     // otra edicion: el catalogo lo deja en null y lo marca (`tier.fueraDeLista`, ver
     // legacyData/fortinet.js). Se anota aqui cada vez que una linea lo pide, con el SKU exacto
     // del termino, y la cotizacion sale como borrador diciendo cuales son.
@@ -480,7 +480,7 @@
     /* CONSTRUCCION BDL (compra nueva). La price list publica el equipo y su primer bundle en
        UN SKU combinado (FG-90G-BDL-809-36 = equipo + Enterprise + FortiCare Premium, 3 anos),
        y es la construccion que Fortinet preve para la primera compra: una linea en vez de dos.
-       NO ES MAS BARATA, y conviene no venderla asi: en la lista de septiembre el combinado
+       NO ES MAS BARATA, y conviene no venderla asi: en la lista vigente (Q4 Mid) el combinado
        cuesta EXACTAMENTE equipo + bundle en los 162 casos (54 modelos x 3 terminos). Lo que
        aporta es que se pide con un solo codigo y no se puede olvidar el bundle. Solo existe
        para Enterprise y UTP -ATP no tiene combinado- y solo en compra nueva. */
@@ -651,7 +651,7 @@
             + 'La price list lo publica solo como «1 Year FCT SVC»: no cambia con el término de la cotización.' });
       } else {
         bloquear({ codigo: 'sin-sku-converter',
-          mensaje: `La 2026Q3 Mid Price list no trae, en lo extraído, el FortiConverter de ${m.id}.` });
+          mensaje: `La 2026Q4 Mid Price list no trae, en lo extraído, el FortiConverter de ${m.id}.` });
       }
     }
 
@@ -920,9 +920,9 @@
 
     if (fueraDeLista.length) {
       bloquear({ codigo: 'precio-fuera-de-lista',
-        mensaje: `${fueraDeLista.length} línea(s) sin precio: la 2026Q3 Mid Price list (AMER, 07-sep-2026), que es la `
+        mensaje: `${fueraDeLista.length} línea(s) sin precio: la 2026Q4 Mid Price list (AMER, 07-dic-2026), que es la `
           + `única fuente de precios de este catálogo, no trae en lo extraído el precio de ${fueraDeLista.join(', ')}. `
-          + 'El de la edición de agosto ya no se usa. Pedirlo al distribuidor antes de cotizar en firme.' });
+          + 'El de otras ediciones ya no se usa. Pedirlo al distribuidor antes de cotizar en firme.' });
     }
     return { filas, avisos, bloqueos, soporteIncluido: incluyeSoporte || usaBdl, bdl: usaBdl };
   }

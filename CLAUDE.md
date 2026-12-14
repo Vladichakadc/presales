@@ -588,7 +588,7 @@ Módulos compartidos:
   hasta su `lastOrder`, y después cae solo. Un conjunto de fuera de venta que no casa con ningún
   modelo avisa al arrancar.
 - **Precios:** `elp` (texto) con `elpN` (número), sin descuento de canal ni impuestos. Fortinet sale
-  de una sola lista firmada (`2026Q3 Mid Price list_AMER_FINAL_EFF 090726.xlsx`): lo que no trae
+  de una sola lista firmada (`2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx`, vigente desde el 07-dic-2026): lo que no trae
   queda sin precio, marcado `fueraDeLista`, nunca con otra edición. Aruba tiene List Price del
   distribuidor solo donde el SKU está confirmado. MikroTik, Juniper y Nokia no tienen lista.
 - **La lista del distribuidor de Aruba nunca entra al repositorio**: `npm run lista-aruba` extrae

@@ -871,7 +871,7 @@ h1{font-size:clamp(24px,3.4vw,36px)}
       <div class="field sub" id="fldSase" data-regla="comercial.saseUsuarios" hidden>
         <label for="saseUsuarios">Usuarios de FortiSASE</label>
         <input type="number" id="saseUsuarios" min="1" step="1" autocomplete="off" placeholder="0">
-        <p class="hint">Obligatorio con el conector. El SKU sale de la edición y de la banda de usuarios del Ordering Guide de FortiSASE (la banda más baja empieza en 50); su precio no está en la lista de septiembre.</p>
+        <p class="hint">Obligatorio con el conector. El SKU sale de la edición y de la banda de usuarios del Ordering Guide de FortiSASE (la banda más baja empieza en 50); su precio no se extrae de la lista de precios (solo las filas que nombran un FortiGate), así que va «consultar».</p>
         <p class="campo-error" data-error="comercial.saseUsuarios"></p>
       </div>
       <div class="field sub" id="fldSaseEdicion" data-regla="comercial.saseEdicion" hidden>
