@@ -45,7 +45,10 @@ const SUCURSAL = new URLSearchParams({
   t.ok(/^FortiWiFi /.test(bomWifi.trim()), `con Wi-Fi el BOM sigue a un FortiWiFi (${bomWifi})`);
   const todo = await cuerpo();
   t.ok(/FWF-\d+G-\[RC\]/.test(todo) && /código regional/.test(todo), 'el SKU sale con [RC] y la página pide elegir el código regional');
-  t.ok(/no es que la lista no los traiga/.test(todo), 'sin precio extraído lo dice como es, no como «la lista no lo trae»');
+  // Sin precio, la página dice por qué, nunca «la lista no lo trae»: sin licencias declaradas, que no se
+  // extrajo; con ellas (los cinco del PR #214), que el equipo se publica por código regional.
+  t.ok(/no es que la lista no los traiga|El equipo va «consultar»: la lista lo publica por código regional/.test(todo),
+    'sin precio extraído lo dice como es, no como «la lista no lo trae»');
   await page.uncheck('#chkWifi');
   await asentar(page);
 
