@@ -70,26 +70,27 @@ test('N02 · lo que la lista declarada no trae NO lleva precio: se marca, y el d
   }
   assert.strictEqual(conPrecio, 0, 'un precio sin fila en la lista declarada no puede llegar a una linea');
   assert.strictEqual(marcados, F.REANCLAJE.sinReferencia, 'el informe de reanclaje cuenta lo mismo que se marco');
-  // 17 de 70F, 100F, 200F y 600F y, desde la Q4 Mid (2026-12-07), 42 del 1000F y el 1001F: 7 niveles por 3
-  // terminos cada uno. Su hardware salio de la lista y el importador no extrae un bloque sin SKU de hardware con
-  // el que anclarlo. Si cambia, que sea porque la lista los trae.
-  assert.strictEqual(marcados, 59, 'los 59 de 70F, 100F, 200F, 600F, 1000F y 1001F');
+  // Solo quedan el 1000F y el 1001F: sus terminos de 3 y 5 anos (y los bundles a todo termino) no estan en la
+  // Q4 Mid. Desde el 2026-12-14 el importador ancla los modelos fuera de venta por el nombre y el codigo de sus
+  // licencias, asi que 70F, 100F, 200F y 600F ya traen su renovacion a 12 meses de la lista (eran 59).
+  // Si cambia, que sea porque la lista los trae.
+  assert.strictEqual(marcados, 32, 'los 32 del 1000F y el 1001F');
 });
 
 test('N02 · una linea sin precio en la lista sale sin precio, en borrador, y dice cual', () => {
-  // El 70F es el caso real: fuera de venta, su renovacion UTP a 1 ano no esta en lo extraido
-  // de la lista de septiembre. Antes salia con el precio de agosto; ahora sin ninguno.
-  const m = F.MODELS.find((x) => x.id === 'FortiGate 70F');
-  assert.ok(m.lic.utp.fueraDeLista && m.lic.utp.fueraDeLista.y1, 'el 70F trae su UTP a 1 ano marcado');
+  // El 1000F es el caso real: fuera de venta, la Q4 Mid trae su UTP a 1 ano pero no a 3.
+  // Antes salia con el precio de otra edicion; ahora sin ninguno.
+  const m = F.MODELS.find((x) => x.id === 'FortiGate 1000F');
+  assert.ok(m.lic.utp.fueraDeLista && m.lic.utp.fueraDeLista.y3, 'el 1000F trae su UTP a 3 anos marcado');
   const r = R.lineasComerciales({ modelo: m, bundles: F.BUNDLES, care: F.CARE, bundle: 'utp', care_elegido: 'fcpre',
-    careKey: 'premium', qty: 1, anios: 1, terminos: F.TERMINOS, sinEquipo: true });
+    careKey: 'premium', qty: 1, anios: 3, terminos: F.TERMINOS, sinEquipo: true });
   const utp = r.filas.find((f) => f.cat === 'Licencias FortiGuard');
-  assert.strictEqual(utp.sku, 'FC-10-0070F-950-02-12', 'el SKU exacto se conserva: es lo que hay que pedir');
-  assert.strictEqual(utp.unit, null, 'y sin precio: el de agosto ya no se usa');
+  assert.strictEqual(utp.sku, 'FC-10-F1K0F-950-02-36', 'el SKU exacto se conserva: es lo que hay que pedir');
+  assert.strictEqual(utp.unit, null, 'y sin precio: el de otra edicion no se usa');
   const b = r.bloqueos.find((x) => x.codigo === 'precio-fuera-de-lista');
   assert.ok(b, 'la cotizacion no puede salir en firme con una linea sin precio');
   assert.strictEqual(b.nivel, 'borrador');
-  assert.match(b.mensaje, /FC-10-0070F-950-02-12/);
+  assert.match(b.mensaje, /FC-10-F1K0F-950-02-36/);
   assert.match(b.mensaje, /2026Q4 Mid Price list/);
 });
 
@@ -145,8 +146,12 @@ test('FortiConverter · el SKU es el de 12 meses de la lista, sea cual sea el te
     assert.strictEqual(c.unit, DECLARADO.get('FC-10-0090G-189-02-12'));
   }
   // Un modelo cuyo bloque no se extrajo no inventa el SKU: la linea no se pide sin el.
-  const m70 = F.MODELS.find((x) => x.id === 'FortiGate 70F');
-  assert.strictEqual(m70.lic.converter.sku, null);
+  // El 70F, fuera de venta, trae el suyo desde que el importador ancla esos modelos por sus licencias.
+  const m70real = F.MODELS.find((x) => x.id === 'FortiGate 70F');
+  assert.strictEqual(m70real.lic.converter.sku, 'FC-10-0070F-189-02-12');
+  assert.strictEqual(m70real.lic.converter.fee, DECLARADO.get('FC-10-0070F-189-02-12'));
+  // Hoy ningun modelo queda sin el; el caso se arma quitandoselo a una copia.
+  const m70 = { ...m70real, lic: { ...m70real.lic, converter: { ...m70real.lic.converter, sku: null, fee: null } } };
   const r70 = R.lineasComerciales({ modelo: m70, bundles: F.BUNDLES, care: F.CARE, bundle: 'utp', care_elegido: 'fcpre',
     careKey: 'premium', qty: 1, anios: 3, terminos: F.TERMINOS, converter: true, sinEquipo: true });
   assert.ok(r70.bloqueos.some((b) => b.codigo === 'sin-sku-converter' && /2026Q4 Mid Price list/.test(b.mensaje)));

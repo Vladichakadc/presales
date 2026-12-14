@@ -51,12 +51,18 @@
   // 7.4.0 (2026-11-11): todos los FortiExtender de la ficha y la guía de pedido; los de vehículo y exterior compiten solo
   // al pedirlos (`fisico.celularEntorno`) y el 200F, sin módem, se aparta siempre. Y los topes por versión (`porVersion`):
   // con FortiOS 8.0, los FortiSwitch gestionados y los vecinos BGP que da su Maximum Values Table.
-  const VERSION_MOTOR = '7.4.0';
+  // 7.5.0 (2026-12-14): mejoras de la auditoría. Entre los que cumplen no se recomienda uno más caro con igual holgura
+  // (`porPrecio`); un fin de venta anunciado avisa y cede ante un vigente; el segmento dice cuándo subió la elección
+  // (`porSegmento`); la renovación se arma con la serie instalada (`instalado`, `modeloInstalado`); con usuarios se
+  // piden las sesiones por usuario; y Threat Protection con SSL profundo avisa que Fortinet no publica esa cifra.
+  const VERSION_MOTOR = '7.5.0';
   const ESQUEMA = 1;
   // Encapsulacion ESP sobre la fraccion que viaja por el overlay. Supuesto de la herramienta,
   // no una cifra de Fortinet, y por eso se declara en `supuestos` en cada evaluacion.
   const OVERHEAD_ESP = 0.06;
   // Coincidencia por subcadena: los `seg` del catalogo son una veintena de cadenas distintas.
+  const SEGMENTO_N = { branch: 'sucursal', campus: 'campus', dc: 'centro de datos' };
+  const fmtUsd = (n) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
   const SEG_MATCH = { branch: /SOHO|Sucursal|Teletrabajo/i, campus: /Campus/i, dc: /DC|Carrier|Hyperscale/i };
   const TIPOS_WAN = ['MPLS L3', 'MPLS L2', 'DIA', 'Banda Ancha', '4G/5G'];
   const TIPOS_PUERTO = [
@@ -325,6 +331,12 @@
       afecta: ['tunCli', 'sslVpnUsers', 'sess', 'tokens'] },
     { campo: 'remoto.mbps', visible: (s) => s.remoto.activo, afecta: ['caudal', 'vpn', 'sslVpn'] },
     { campo: 'remoto.mfa', visible: (s) => s.remoto.activo, afecta: ['tokens'] },
+    // Mejora 6 de la auditoria (7.5.0): con usuarios declarados y sin sesiones medidas, las sesiones
+    // por usuario son obligatorias. Con 0 el eje de sesiones (y el de sesiones nuevas) se callaba:
+    // 3000 usuarios pasaban sin comprobar la tabla de sesiones de ningun modelo.
+    { campo: 'escala.sesionesPorUsuario', visible: () => true,
+      requerido: (s) => (s.escala.usuarios + (s.remoto.activo ? s.remoto.usuarios : 0)) > 0 && !s.escala.sesionesMedidas,
+      afecta: ['sess', 'cps'] },
     { campo: 'seguridad.tlsCifradoPct', visible: tlsActivo, afecta: ['ssl'] },
     { campo: 'seguridad.tlsExentoPct', visible: tlsActivo, afecta: ['ssl'] },
     { campo: 'fisico.registroGbDia', visible: (s) => ['local', 'faz'].includes(s.fisico.registro),
@@ -596,6 +608,16 @@
       b.push({ codigo: 'CICLO_VIDA', mensaje: `${m.id} está fuera de venta: no se ofrece en compra nueva (solo como referencia de un parque instalado).`,
         correccion: 'Elegir un modelo vigente, o declarar la operación como ampliación, renovación o co-term con su justificación.' });
     }
+    // Fin de venta anunciado (mejora 4, 7.5.0): se puede pedir hasta su ultimo dia, y se dice.
+    if (!m.eol && m.hwSku && m.eolAnnounced) {
+      const a = m.eolAnnounced;
+      av.push({ codigo: 'FIN_VENTA_ANUNCIADO', confianza: 'media',
+        mensaje: `${m.id} tiene fin de venta anunciado: último día de pedido ${a.lastOrder}`
+          + (a.endOfSupport ? `, soporte hasta ${a.endOfSupport}` : '')
+          + (a.sucesor ? `; sucesor según Fortinet: ${a.sucesor}` : '')
+          + '. Se recomienda solo cuando ningún modelo vigente sin anuncio cumple.',
+        fuente: a.url || null });
+    }
     // FortiOS: el modelo tiene que estar entre los que soportan las Release Notes de la version (8.0).
     const sop = soportadoEnVersion(m, s, cat.fortios);
     if (sop && !sop.ok) {
@@ -759,6 +781,29 @@
       url: (recomendado && recomendado.url) || (cat.extenders && cat.extenders.url) || null };
   }
 
+  /* ── 6 ter · EL EQUIPO INSTALADO EN UNA RENOVACION (mejora 2 de la auditoria, 7.5.0) ────────
+     `comercial.serieInstalada` era texto libre que solo se exigia: el BOM renovaba los servicios
+     del modelo DIMENSIONADO, asi que «FortiGate 60F» instalado renovaba las licencias del 30G que
+     el escenario pedia. Se lee el modelo del texto («FG-200F», «FortiGate 200F», o el prefijo de
+     un numero de serie como «FGT60F…» o «FG200F…») contra los ids del catalogo, y el BOM sale de
+     ESE modelo. Un texto que no nombra ningun modelo no se adivina: se pide. */
+  function modeloInstalado(texto, modelos) {
+    const t = String(texto || '').toUpperCase();
+    if (!t.trim()) return null;
+    let mejor = null;
+    for (const m of modelos) {
+      const cod = String(m.id).replace(/^Forti(Gate|WiFi)\s+/i, '').toUpperCase();
+      const pre = /^FortiWiFi/i.test(m.id) ? '(?:FORTIWIFI|FWF)' : '(?:FORTIGATE|FGT|FG)';
+      const re = new RegExp(`(?:^|[^0-9A-Z])${pre}[\\s_-]*${cod.replace(/[-]/g, '[-\\s_]?')}(?![0-9A-Z])`);
+      // Un numero de serie lleva el codigo pegado a mas letras (FGT60FTK2209…): tambien vale.
+      const reSerie = new RegExp(`^${pre}${cod}[A-Z0-9]{6,}$`);
+      if (re.test(t) || t.split(/[\s·,;/]+/).some((x) => reSerie.test(x))) {
+        if (!mejor || cod.length > mejor.cod.length) mejor = { m, cod };
+      }
+    }
+    return mejor ? mejor.m : null;
+  }
+
   /* ── 7 · EVALUACION COMPLETA ──────────────────────────────────────────────────────────
      `catalogo` = {models, bundles, care, funciones, serviciosSdwan, terminos, fortios,
      datasetVersion, fuentes}. `opciones.hoy` fija la fecha para la vigencia de precios (el
@@ -775,7 +820,7 @@
       scenarioHash: huella(s), snapshot: s,
       errores: norm.errores, inactivos: norm.inactivos, faltan: norm.faltan.slice(), campos: norm.campos,
       escenarios: [], requisitos: [], multiplicador: null, detalle: null,
-      candidatos: [], elegibles: [], descartados: [], recomendacion: null, alternativas: [],
+      candidatos: [], elegibles: [], descartados: [], recomendacion: null, alternativas: [], porPrecio: null, porSegmento: null, instalado: null,
       seleccion: null, override: null, bom: null,
       bloqueos: [], avisos: [], supuestos: [], confianza: 'alta', quoteGate: 'BLOCKED', acciones: [],
     };
@@ -794,7 +839,12 @@
     // SASE no cambian ningun eje: sin ellos el diseno se sigue evaluando —y se ve— y lo que se
     // cierra es la salida comercial. Un dato tecnico que falta (el caudal, los usuarios
     // remotos, la retencion del registro) si impide evaluar, porque el resultado mentiria.
-    const faltanTecnicos = res.faltan.filter((f) => !f.startsWith('comercial.'));
+    // Las sesiones por usuario (7.5.0) son la excepcion medida: sin ellas el resto de ejes se
+    // sigue evaluando y se ve, pero la cotizacion se cierra hasta que se declaren, porque el eje
+    // de sesiones no se comprobo. Parar todo el diseno por ellas escondia la recomendacion
+    // mientras se escribe el formulario.
+    const NO_PARAN = ['escala.sesionesPorUsuario'];
+    const faltanTecnicos = res.faltan.filter((f) => !f.startsWith('comercial.') && !NO_PARAN.includes(f));
     if (res.errores.length || faltanTecnicos.length) return cerrar(res, s, cat, o);
 
     const capa = R.capaEfectiva(s.seguridad.capa, s.seguridad.funciones, cat.funciones || []);
@@ -856,7 +906,11 @@
     // Orden: vigente antes que fuera de venta, y dentro de cada grupo el mas pequeno que
     // cumple -la misma regla de FICHA.ordenar, reproducida aqui porque el servidor no tiene
     // FICHA y el orden decide la recomendacion-.
-    const rango = (c) => (c.eol ? 2 : 0);
+    // Desde la 7.5.0 (mejora 4 de la auditoria del 2026-12-14) un fin de venta ANUNCIADO
+    // (`eolAnnounced`, con SKU vigente) va detras de todo modelo vigente: sigue siendo
+    // recomendable mientras se pueda pedir, pero solo cuando ningun vigente sin anuncio cumple.
+    const anunciado = (c) => !c.eol && !!c.modelo.eolAnnounced;
+    const rango = (c) => (c.eol ? 2 : anunciado(c) ? 1 : 0);
     // Empate de cifra (soporta): desempata por id en orden natural, para que la recomendacion
     // no dependa del orden en que el catalogo llega de la base de datos.
     const orden = (a, b) => rango(a) - rango(b) || a.soporta - b.soporta
@@ -865,7 +919,38 @@
     res.descartados = res.candidatos.filter((c) => !c.elegible);
     const rx = SEG_MATCH[s.sitio.segmento];
     const vivos = res.elegibles.filter((c) => rango(c) < 2);
-    const rec = (rx && vivos.find((c) => rx.test(c.modelo.seg))) || vivos[0] || null;
+    const porSegmento = (rx && vivos.find((c) => rx.test(c.modelo.seg))) || null;
+    const rec0 = porSegmento || vivos[0] || null;
+    /* PRECIO Y HOLGURA (mejora 1 de la auditoria, 7.5.0). El orden elige el mas pequeno que
+       cumple, y el segmento el primero de los suyos; ninguno mira el precio, y la auditoria midio
+       recomendaciones que cuestan el doble que otro vigente que cumple con mas holgura (1800F
+       frente a 700G, 4800F frente a 3000G). Un modelo DOMINA al elegido si es vigente (o de su
+       mismo rango de ciclo de vida), cumple, cuesta menos de lista y soporta lo mismo o mas; o
+       cuesta lo mismo y soporta mas. Si alguno domina, se recomienda el mas barato de ellos (a
+       igual precio, el de mas holgura): ese no lo domina nadie. Sin precio de lista no se compara:
+       un «consultar» ni domina ni es dominado, y tampoco un chasis modular. */
+    const domina = (c, r) => c !== r && rango(c) <= rango(r)
+      && c.modelo.elpN != null && r.modelo.elpN != null && c.soporta >= r.soporta
+      && (c.modelo.elpN < r.modelo.elpN || (c.modelo.elpN === r.modelo.elpN && c.soporta > r.soporta))
+      && !(c.modelo.variante && !variantePedida(c.modelo, s))
+      // Un chasis modular no se cotiza como una linea (F07): su precio de lista es solo el chasis.
+      && !c.modelo.modular && !r.modelo.modular;
+    let rec = rec0;
+    if (rec0) {
+      const mejores = vivos.filter((c) => domina(c, rec0))
+        .sort((a, b) => a.modelo.elpN - b.modelo.elpN || b.soporta - a.soporta || orden(a, b));
+      if (mejores.length) {
+        rec = mejores[0];
+        res.porPrecio = { descartado: rec0.id, elegido: rec.id, precioDescartado: rec0.modelo.elpN,
+          precioElegido: rec.modelo.elpN, ahorro: rec0.modelo.elpN - rec.modelo.elpN };
+      }
+      // El segmento cambio la recomendacion: hay un modelo menor que cumple y es de otro segmento.
+      const menor = vivos[0];
+      if (rec === porSegmento && menor && menor !== porSegmento && rango(menor) === 0) {
+        res.porSegmento = { segmento: s.sitio.segmento, elegido: porSegmento.id, segElegido: porSegmento.modelo.seg,
+          menor: menor.id, segMenor: menor.modelo.seg };
+      }
+    }
     res.recomendacion = rec;
 
     // SHORTLIST: el recomendado y las dos siguientes opciones con mas holgura, primero del
@@ -885,6 +970,25 @@
        deficit se muestra y la salida comercial se cierra mientras el intento siga en pie. */
     let validado = rec;
     const manualId = s.seleccion.manual;
+    // Renovacion y co-term: el BOM es del equipo que ya esta instalado, no del dimensionado.
+    if (['renovacion', 'coterm'].includes(s.comercial.motivo) && s.comercial.serieInstalada) {
+      const mi = modeloInstalado(s.comercial.serieInstalada, modelos);
+      if (!mi) res.instalado = { id: null, texto: s.comercial.serieInstalada };
+      else {
+        let ci = res.candidatos.find((x) => x.id === mi.id);
+        if (!ci) {
+          const ev = R.evaluarModelo(mi, demandas, politica);
+          const rs = restricciones(mi, s, req, cat);
+          ci = { id: mi.id, modelo: mi, eval: ev, bloqueos: rs.bloqueos, avisos: rs.avisos,
+            elegible: ev.estado === 'ok' && !rs.bloqueos.length, soporta: soporta(mi), eol: !!(mi.eol || !mi.hwSku) };
+        }
+        res.instalado = { id: mi.id, elegible: ci.elegible,
+          motivos: ci.elegible ? [] : ci.eval.ejes.filter((x) => x.estado === 'excede').map((x) => `${x.n} al ${R.pct(x.u)}`)
+            .concat(ci.bloqueos.map((b) => b.mensaje)) };
+        if (!manualId) validado = ci;
+        else if (manualId !== mi.id) res.instalado.distintoDeManual = manualId;
+      }
+    }
     if (manualId && (!rec || manualId !== rec.id)) {
       const c = res.candidatos.find((x) => x.id === manualId);
       if (c && c.elegible) {
@@ -1034,6 +1138,7 @@
     'comercial.saseUsuarios': 'usuarios de FortiSASE', 'comercial.sandboxModalidad': 'modalidad del FortiSandbox dedicado',
     'comercial.emsDespliegue': 'despliegue de FortiClient EMS', 'comercial.saseEdicion': 'edición de FortiSASE',
     'comercial.serieInstalada': 'modelo y número de serie instalado',
+    'escala.sesionesPorUsuario': 'sesiones concurrentes por usuario (o las sesiones medidas)',
     'fisico.celularVia': 'cómo llega el enlace 4G/5G (módem del FortiGate o FortiExtender)', 'fisico.celularEntorno': 'dónde va el FortiExtender (interior, vehículo o exterior)', 'comercial.justificacionEol': 'justificación del equipo fuera de venta',
   };
 
@@ -1110,6 +1215,15 @@
             mensaje: 'Las cifras publicadas se miden en modo flow. En modo proxy el rendimiento cae y Fortinet no publica cuánto: validar con PoC.' });
           bajar('media');
         }
+        // Mejora 6 de la auditoria (7.5.0): Threat Protection y SSL Inspection son dos mediciones
+        // distintas de Fortinet (Enterprise Mix sin descifrar; IPS sobre HTTPS). Se comprueban por
+        // separado, pero la combinacion -TP completo sobre trafico descifrado- no la publica nadie.
+        if (res.detalle.capa && res.detalle.capa.k === 'tp' && tlsActivo(s) && (res.detalle.d || {}).ssl > 0) {
+          av.push({ codigo: 'tp-con-ssl-sin-cifra', nivel: 'warning',
+            mensaje: 'Threat Protection con inspección SSL profunda: Fortinet publica Threat Protection (sin descifrar) y SSL Inspection (IPS sobre HTTPS) como cifras separadas, y no mide las dos juntas. '
+              + 'Se comprueba cada eje contra su cifra; el rendimiento con todo activo sobre tráfico descifrado se valida con PoC.' });
+          bajar('media');
+        }
         if (s.topologia.rol === 'hub') {
           av.push({ codigo: 'plano-control-sin-tope', nivel: 'warning',
             mensaje: `Concentrador con ${s.topologia.spokes} spoke(s): vecinos BGP, rutas y SLA probes crecen con ellos, y sus topes por modelo (Maximum Values Table) no están en este catálogo.` });
@@ -1144,6 +1258,31 @@
     if (mSel && mSel.versionAplicada) {
       sup.push(`${vFortiOS ? vFortiOS.n : `FortiOS ${mSel.versionAplicada.version}`} en ${mSel.id}: ${mSel.versionAplicada.cambios.join(' y ')} (${mSel.versionAplicada.fuente}).`);
     }
+    if (res.instalado) {
+      const ins = res.instalado;
+      if (!ins.id) {
+        bl.push({ codigo: 'serie-instalada-sin-modelo', nivel: 'bloqueo', campo: 'comercial.serieInstalada',
+          mensaje: `«${ins.texto}» no nombra ningún modelo del catálogo: la renovación se cotiza sobre el equipo instalado, y sin saber cuál no hay SKU que renovar.`,
+          correccion: 'Escribir el modelo junto al número de serie, p. ej. «FG-200F · FG200FT000000000».' });
+      } else if (ins.distintoDeManual) {
+        av.push({ codigo: 'instalado-distinto-de-manual', nivel: 'warning',
+          mensaje: `El equipo instalado es ${ins.id} y se eligió a mano ${ins.distintoDeManual}: el BOM renueva ${ins.distintoDeManual}. Comprobar cuál está instalado.` });
+      } else if (!ins.elegible) {
+        av.push({ codigo: 'instalado-no-cumple', nivel: 'warning',
+          mensaje: `Se renuevan los servicios de ${ins.id}, que es el equipo instalado, pero no cumple este escenario`
+            + (ins.motivos.length ? ` (${ins.motivos.join('; ')})` : '') + '.'
+            + (res.recomendacion ? ` Para reemplazarlo, el dimensionamiento recomienda ${res.recomendacion.id}.` : '') });
+        bajar('media');
+      }
+    }
+    if (res.porPrecio) {
+      const p = res.porPrecio;
+      sup.push(`Se recomienda ${p.elegido} y no ${p.descartado}: cumple con la misma holgura o más y cuesta ${fmtUsd(p.ahorro)} menos de lista por equipo (${fmtUsd(p.precioElegido)} frente a ${fmtUsd(p.precioDescartado)}).`);
+    }
+    if (res.porSegmento) {
+      const g = res.porSegmento;
+      sup.push(`El segmento «${SEGMENTO_N[g.segmento] || g.segmento}» decidió la recomendación: ${g.elegido} (${g.segElegido}) es el menor de ese segmento que cumple; ${g.menor} (${g.segMenor}) también cumple y es menor, de otro segmento.`);
+    }
     if (s.fisico.celular) sup.push('WAN celular: la categoría LTE o 5G del módem es un máximo de la tecnología, no un caudal garantizado; depende de la cobertura del operador en el sitio.');
     sup.push(`Encapsulación ESP del ${Math.round(OVERHEAD_ESP * 100)} % sobre la fracción que viaja por el overlay (supuesto de la herramienta, no una cifra de Fortinet).`);
     if (s.escala.sesionesPorUsuario && !s.escala.cpsMedido) sup.push(`Sesiones nuevas por segundo derivadas de una vida media de sesión de ${s.escala.vidaSesionS} s.`);
@@ -1168,7 +1307,7 @@
   }
 
   return {
-    VERSION_MOTOR, ESQUEMA, OVERHEAD_ESP, TIPOS_PUERTO, TIPOS_WAN, POR_DEFECTO, REGLAS, ACCIONES,
+    VERSION_MOTOR, ESQUEMA, OVERHEAD_ESP, TIPOS_PUERTO, modeloInstalado, TIPOS_WAN, POR_DEFECTO, REGLAS, ACCIONES,
     sha256, canon, huella, normalizar, escenariosTrafico, compatibilidad, soportadoEnVersion, conVersion, sslvpnRetirada, asignarPuertos,
     evaluar, permite,
   };

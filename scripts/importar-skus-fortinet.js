@@ -39,6 +39,11 @@
 // importador lo COMPRUEBA contra el bloque de cada lista nueva y avisa si la lista ya no lo trae o
 // sugiere otro: el bloque se importa igual, y las licencias que no esten en el iran «consultar».
 //
+// FORTIGATE FUERA DE VENTA (2026-12-14, mejora 2 de la auditoria). Sin SKU de hardware en la lista
+// no hay ancla de arriba, y sus renovaciones salian «consultar» aunque la lista las trae. Su ancla
+// es el NOMBRE del modelo en la fila y el CODIGO de sus licencias ya verificado en LICENSES
+// (`F200F` en FC-10-F200F-950-02-DD): una fila entra solo si cumple las dos.
+//
 //   node scripts/importar-skus-fortinet.js <price-list.xlsx> [--dry]
 
 const fs = require('fs');
@@ -53,6 +58,15 @@ const escapar = (s) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 const GUARDA = '(?![0-9A-Za-z])';
 const reNombre = (id) => new RegExp(escapar(id.replace(/^(FortiGate|FortiWiFi) /, '$1-')) + GUARDA);
 const reNombreLibre = (id) => new RegExp(escapar(id).split(' ').join('[- ]') + GUARDA);
+// El codigo de modelo de las licencias (`F200F` en FC-10-F200F-950-02-DD), de las que el catalogo
+// ya tiene verificadas. Misma regla que `codigoModelo` en fortinet.js.
+function codigoLicencias(lic) {
+  for (const t of [lic.ent, lic.utp, lic.atp].concat(lic.care ? Object.values(lic.care) : [])) {
+    const x = t && t.sku && /^FC-10-([A-Z0-9]+)-/.exec(t.sku);
+    if (x) return x[1];
+  }
+  return null;
+}
 // Las variantes con bloque propio en la lista: las FortiWiFi, declaren `lic` o no.
 const esFortiWiFi = (v) => /^FortiWiFi /.test(v.id);
 
@@ -114,6 +128,22 @@ function extraer({ filas, modelos, precioDe, variantes = [], extenders = [] }) {
       rechazos.push(`${m.id}: DESANCLADO — el catalogo cotiza ${esperado} y la lista dice ${real}`);
       continue;
     }
+    salida[m.id] = sinRepetir(bloque.map(T.ref));
+  }
+
+  // ── Fuera de venta: nombre + codigo de licencias ya verificado (2026-12-14) ────────────────
+  // Un equipo sin SKU de hardware vigente no tiene el ancla de arriba, y por eso sus renovaciones
+  // salian «consultar» aunque la lista las trae (FC-10-F200F-809-02-12...). Su ancla son las dos
+  // cosas que SI estan verificadas: el NOMBRE del modelo en la fila y el CODIGO de sus licencias
+  // en LICENSES (`F200F` en FC-10-F200F-950-02-DD). Una fila entra solo si cumple las dos; el
+  // bloque no trae equipo, solo servicios, que es lo que se renueva sobre una caja instalada.
+  for (const m of modelos) {
+    if (m.hwSku || m.variante || !m.lic) continue;
+    const cod = codigoLicencias(m.lic);
+    if (!cod) { rechazos.push(`${m.id}: fuera de venta y sin codigo de licencias verificado`); continue; }
+    const re = reNombre(m.id);
+    const bloque = T.datos.filter((f) => re.test(T.texto(f)) && T.sku(f).startsWith(`FC-10-${cod}-`));
+    if (!bloque.length) { rechazos.push(`${m.id}: fuera de venta, sin filas FC-10-${cod}- que lo nombren`); continue; }
     salida[m.id] = sinRepetir(bloque.map(T.ref));
   }
 
@@ -214,7 +244,7 @@ if (require.main === module) {
       if (!v.ok) incoherentes.push(`${modelo}: ${x.sku} dice ${v.mesesTexto} meses en el texto («${x.d}») y ${v.mesesSku} en el codigo`);
     }
   }
-  const candidatos = M.filter((m) => m.hwSku && !m.variante).length
+  const candidatos = M.filter((m) => !m.variante && (m.hwSku || m.lic)).length
     + VARIANTES.filter(esFortiWiFi).length + FORTIEXTENDER.modelos.length;
   console.log(`modelos con referencias: ${Object.keys(salida).length} de ${candidatos} (FortiGate, FortiWiFi y FortiExtender)`);
   if (incoherentes.length) console.log('TERMINO INCOHERENTE ENTRE TEXTO Y CODIGO (se importa; el servicio lo corrige a la vista):\n  ' + incoherentes.join('\n  '));
@@ -235,7 +265,8 @@ if (require.main === module) {
 // GENERADO por scripts/importar-skus-fortinet.js desde la price list oficial
 // "${path.basename(archivo)}". NO SE EDITA A MANO: se regenera pasando la lista nueva al
 // importador, que ancla cada bloque antes de aceptarlo (FortiGate: hwSku y precio ya verificados;
-// FortiWiFi y FortiExtender: nombre y SKU de su ficha).
+// FortiGate fuera de venta: nombre y codigo de sus licencias; FortiWiFi y FortiExtender: nombre y
+// SKU de su ficha).
 //
 // El precio (\`p\`) es de lista y excluye descuentos de canal, impuestos y promociones — la misma
 // advertencia que el resto del catalogo. \`t\` es el tipo que declara el documento: HW, Service

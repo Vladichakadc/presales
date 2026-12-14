@@ -278,16 +278,19 @@ test('AT-08 · monitoring u orquestacion derivan UNA linea, con SKU y precio de 
 test('F2 · el SD-WAN Service sale de la price list y la familia se contrasta con el Ordering Guide', () => {
   const svc = (id) => porId(`FortiGate ${id}`).lic.sdwanSvc;
   const conSku = MODELS.filter((m) => !m.variante && m.lic && m.lic.sdwanSvc && m.lic.sdwanSvc.addon);
-  // 52: todos los que tienen bloque en la price list. No se fija por comodidad: es lo que dice
+  // 58: todos los que tienen bloque en la price list. No se fija por comodidad: es lo que dice
   // la lista hoy, y si baja es que un modelo perdio su SKU sin que nadie lo decida. Eran 54 con la
-  // Q3 Mid; la Q4 Mid (2026-12-07) ya no trae el hardware del 1000F ni del 1001F.
-  assert.strictEqual(conSku.length, 52);
+  // Q3 Mid y 52 con la Q4 Mid (2026-12-07), que ya no trae el hardware del 1000F ni del 1001F; desde el
+  // 2026-12-14 el importador ancla los modelos fuera de venta por sus licencias y suma 70F, 100F, 200F,
+  // 600F, 1000F y 1001F.
+  assert.strictEqual(conSku.length, 58);
   const porOrigen = (o) => conSku.filter((m) => m.lic.sdwanSvc.origen === o).length;
-  // 19 desde la edicion R32 (7-oct-2026), que ya no tabula el 1000F. Con la Q4 Mid el 1000F
-  // tampoco tiene bloque en la lista: sin SKU y diciendo por que, nunca con el de otra edicion.
+  // 19 desde la edicion R32 (7-oct-2026), que ya no tabula el 1000F. Su SKU sale de la lista, que
+  // remite el documento, y la linea lo dice.
   assert.strictEqual(porOrigen('coincide'), 19, 'el documento y la lista dan el MISMO SKU en 19 modelos');
-  assert.strictEqual(svc('1000F').addon, null);
-  assert.match(svc('1000F').motivo, /sin SKU de hardware vigente/);
+  assert.strictEqual(svc('1000F').addon.sku, 'FC-10-F1K0F-1389-02-DD');
+  assert.strictEqual(svc('1000F').origen, 'lista');
+  assert.match(svc('1000F').nota, /remite a la price list/);
   assert.strictEqual(porOrigen('otro-codigo'), 3);
   // Los tres en los que el documento imprime otro codigo se piden con el de la lista, y la
   // linea lo DICE: callarlo haria parecer que el documento y la lista coinciden.
@@ -320,10 +323,11 @@ test('F2 · el SD-WAN Service sale de la price list y la familia se contrasta co
       assert.strictEqual(m.lic.sdwanSvc.addon[k], fila ? fila.p : null, `${m.id} ${k}`);
     }
   }
-  // Sin bloque en la price list no hay SKU, y el motivo dice por que no se sabe, no que no exista.
-  for (const id of ['70F', '100F', '200F', '600F']) {
-    assert.strictEqual(svc(id).addon, null, id);
-    assert.match(svc(id).motivo, /sin SKU de hardware vigente no hay ancla/, id);
+  // Los fuera de venta sin SKU de hardware en la lista traen su bloque desde que el importador los
+  // ancla por el nombre y el codigo de sus licencias (2026-12-14), cada uno con su propio codigo.
+  for (const [id, cod] of [['70F', '0070F'], ['100F', 'F100F'], ['200F', 'F200F'], ['600F', '0600F']]) {
+    assert.strictEqual(svc(id).addon.sku, `FC-10-${cod}-1389-02-DD`, id);
+    assert.strictEqual(svc(id).origen, 'lista', id);
   }
 });
 

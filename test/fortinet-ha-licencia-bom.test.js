@@ -28,7 +28,7 @@ const ESC = (comercial, modo, manual) => ({
   sitio: { segmento: 'branch' },
   topologia: { rol: 'none', enlaces: [{ id: 1, tipo: 'DIA', down: 100, overlay: false }] },
   seguridad: { capa: 'tp', funciones: ['chkAv'] },
-  escala: { usuarios: 20 },
+  escala: { usuarios: 20, sesionesPorUsuario: 20 },
   disponibilidad: { modo },
   comercial,
   seleccion: { manual },
