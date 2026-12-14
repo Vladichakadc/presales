@@ -132,6 +132,12 @@ jobs:
               { archivo: 'fg-200f-qsg.pdf', tipo: 'pdf', pendiente: 'F6', urls: [
                 'https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/89694abf-1ef2-11eb-96b9-00505692583a/FG-200F-Series-QSG.pdf',
               ] },
+              // Mejora 5 de la auditoria del 2026-12-14: la ficha del 1200G y el 1201G, para darlos de alta.
+              // La URL no se adivino: es la que enlazan la nota de prensa de Fortinet que anuncia el 1200G y
+              // su pagina «Next-Generation Firewall» (tabla de modelos y recursos), leidas el 2026-12-14.
+              { archivo: 'fg-1200g-serie.pdf', tipo: 'pdf', pendiente: '1200G', urls: [
+                'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-1200g-series.pdf',
+              ] },
             ];
             const informe = [];
             (async () => {
