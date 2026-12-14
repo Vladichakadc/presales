@@ -70,7 +70,10 @@ test('N02 · lo que la lista declarada no trae NO lleva precio: se marca, y el d
   }
   assert.strictEqual(conPrecio, 0, 'un precio sin fila en la lista declarada no puede llegar a una linea');
   assert.strictEqual(marcados, F.REANCLAJE.sinReferencia, 'el informe de reanclaje cuenta lo mismo que se marco');
-  assert.strictEqual(marcados, 17, 'los 17 de 70F, 100F, 200F y 600F: si cambia, que sea porque la lista los trae');
+  // 17 de 70F, 100F, 200F y 600F y, desde la Q4 Mid (2026-12-07), 42 del 1000F y el 1001F: 7 niveles por 3
+  // terminos cada uno. Su hardware salio de la lista y el importador no extrae un bloque sin SKU de hardware con
+  // el que anclarlo. Si cambia, que sea porque la lista los trae.
+  assert.strictEqual(marcados, 59, 'los 59 de 70F, 100F, 200F, 600F, 1000F y 1001F');
 });
 
 test('N02 · una linea sin precio en la lista sale sin precio, en borrador, y dice cual', () => {
@@ -87,13 +90,13 @@ test('N02 · una linea sin precio en la lista sale sin precio, en borrador, y di
   assert.ok(b, 'la cotizacion no puede salir en firme con una linea sin precio');
   assert.strictEqual(b.nivel, 'borrador');
   assert.match(b.mensaje, /FC-10-0070F-950-02-12/);
-  assert.match(b.mensaje, /2026Q3 Mid Price list/);
+  assert.match(b.mensaje, /2026Q4 Mid Price list/);
 });
 
 test('regla del dueño · todo precio que puede llegar a una linea sale de la lista declarada, al centimo', () => {
   // La auditoria del 2026-09-24 hecha prueba: cada precio del catalogo Fortinet que el BOM o
   // el cotizador pueden usar se busca por su SKU EXACTO (con el termino resuelto) en lo que
-  // `npm run skus` extrajo de la 2026Q3 Mid Price list. Un precio sin fila, o con otra cifra,
+  // `npm run skus` extrajo de la 2026Q4 Mid Price list. Un precio sin fila, o con otra cifra,
   // vendria de otra fuente, y eso es lo que la regla prohibe.
   const malos = [];
   let comprobados = 0;
@@ -146,7 +149,7 @@ test('FortiConverter · el SKU es el de 12 meses de la lista, sea cual sea el te
   assert.strictEqual(m70.lic.converter.sku, null);
   const r70 = R.lineasComerciales({ modelo: m70, bundles: F.BUNDLES, care: F.CARE, bundle: 'utp', care_elegido: 'fcpre',
     careKey: 'premium', qty: 1, anios: 3, terminos: F.TERMINOS, converter: true, sinEquipo: true });
-  assert.ok(r70.bloqueos.some((b) => b.codigo === 'sin-sku-converter' && /2026Q3 Mid Price list/.test(b.mensaje)));
+  assert.ok(r70.bloqueos.some((b) => b.codigo === 'sin-sku-converter' && /2026Q4 Mid Price list/.test(b.mensaje)));
 });
 
 test('N02 · el SKU combinado cuesta lo mismo que equipo + bundle en toda la lista (no es un descuento)', () => {
@@ -178,8 +181,14 @@ test('F18 / T23 · ninguna referencia servida describe un termino distinto del d
 });
 
 test('F18 · la correccion se declara: el texto original de la lista y el motivo viajan con la referencia', () => {
-  const r = referenciasDe('fortinet', 'FortiGate 90G').refs.find((x) => x.sku === 'FG-90G-BDL-1082-60');
-  assert.ok(r, 'la referencia sigue servida: se corrige, no se esconde');
+  // La Q3 Mid describia FG-90G-BDL-1082-60 como «1 Year HW, Sovereign SASE Security»; la Q4 Mid
+  // (2026-12-07) ya lo imprime como «5 Year …», asi que la referencia servida no lleva correccion.
+  const servida = referenciasDe('fortinet', 'FortiGate 90G').refs.find((x) => x.sku === 'FG-90G-BDL-1082-60');
+  assert.ok(servida, 'la referencia sigue servida');
+  assert.match(servida.d, /^5 Year /);
+  assert.strictEqual(servida.dLista, undefined, 'la lista vigente ya la describe bien: nada que corregir');
+  // El mecanismo sigue: la misma fila con el texto de la Q3 se corrige a la vista.
+  const r = terminoSku.normalizar({ sku: 'FG-90G-BDL-1082-60', d: '1 Year HW, Sovereign SASE Security', p: 1, t: 'HW' });
   assert.match(r.d, /^5 Year /);
   assert.strictEqual(r.dLista, '1 Year HW, Sovereign SASE Security');
   assert.match(r.aviso, /60 meses/);

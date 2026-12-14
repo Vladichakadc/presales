@@ -70,10 +70,13 @@ test('el 60F se pide hasta el 13-ene-2027 y después cae solo', () => {
   assert.strictEqual(FICHA.rango({ ...m, eolAnnounced: { ...m.eolAnnounced, lastOrder: '2000-01-13' } }), 2);
 });
 
-test('el 1000F, con SKU en la lista, sale fuera de venta por su fecha vencida', () => {
+test('el 1000F sale fuera de venta por su fecha vencida, aunque no tuviera SKU que lo apartara', () => {
+  // Hasta la Q3 Mid seguia en la lista; la Q4 Mid (2026-12-07) ya no trae su hardware. La fecha
+  // aparta sola: la misma fila con el SKU de antes sigue fuera de venta.
   const m = modelo('FortiGate 1000F');
-  assert.ok(m.hwSku, 'sigue en la lista firmada: el SKU solo no lo apartaría');
+  assert.strictEqual(m.hwSku, null, 'la Q4 Mid ya no trae FG-1000F');
   assert.strictEqual(FICHA.rango(m), 2);
+  assert.strictEqual(FICHA.rango({ ...m, hwSku: 'FG-1000F', eol: false }), 2, 'con SKU, la fecha vencida lo aparta igual');
 });
 
 test('la ficha dice último pedido y fin de soporte; confirmadas, sin el aviso de dato transcrito', () => {

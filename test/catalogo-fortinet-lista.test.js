@@ -14,14 +14,21 @@ const V = require('../server/seed/legacyData/fortinetVariantes');
 const ref = (sku, p = 1) => ({ sku, d: sku, p, t: /^FC-10-/.test(sku) ? 'Service' : 'HW' });
 const WIFI_50G = ['FWF-50G-A', 'FC-10-PRB50-809-02-12', 'FC-10-PRB50-950-02-36', 'FWF-50G-BDL-809-12'].map((s) => ref(s));
 
-test('hoy, sin extraer: cada FortiWiFi sin `lic` y cada FortiExtender se listan como «sin extraer»', () => {
+test('hoy, con la Q4 Mid extraida: cada FortiWiFi y FortiExtender dice si le falta el bloque o las licencias', () => {
+  // Desde la 2026Q4 Mid Price list (2026-12-07) `npm run skus` extrae el bloque de cinco FortiWiFi y
+  // de seis FortiExtender. Los FortiWiFi con bloque esperan a que una persona declare su `lic`; los
+  // FortiExtender con todos los SKU de su ficha no se listan. El resto sigue «sin extraer»: la lista
+  // trae un codigo regional que la ficha no publica (T en el 50G, 70G y 71G), pone codigo regional
+  // donde la ficha no lo pone (50G-5G-II), escribe el SKU con otra caja (FEX-511G-WIFI) o no los trae.
   const filas = listaFortinet();
+  const con = new Set(['FortiWiFi 30G', 'FortiWiFi 31G', 'FortiWiFi 51G', 'FortiWiFi 50G-SFP', 'FortiWiFi 50G-DSL']);
   const esperados = [
-    ...V.VARIANTES.filter((v) => !v.lic && /^FortiWiFi /.test(v.id)).map((v) => v.id),
-    ...V.FORTIEXTENDER.modelos.map((x) => x.id),
+    ...V.VARIANTES.filter((v) => !v.lic && /^FortiWiFi /.test(v.id)).map((v) => [v.id, con.has(v.id) ? 'sin-licencias' : 'sin-extraer']),
+    ...V.FORTIEXTENDER.modelos.filter((x) => !['FortiExtender 101G', 'FortiExtender 211G', 'FortiExtender 201F',
+      'FortiExtender 202F', 'FortiExtender 511G', 'FortiExtender 200F'].includes(x.id)).map((x) => [x.id, 'sin-extraer']),
   ];
   assert.ok(esperados.length >= 14);
-  assert.deepStrictEqual(filas.map((f) => [f.modelo, f.estado]), esperados.map((m) => [m, 'sin-extraer']));
+  assert.deepStrictEqual(filas.map((f) => [f.modelo, f.estado]), esperados);
 });
 
 test('un FortiWiFi con bloque y sin `lic` se lista con la sugerencia; un FortiExtender completo no se lista', () => {

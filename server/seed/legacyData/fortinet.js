@@ -298,10 +298,10 @@ const HW_SKU={
   '30G':'FG-30G', '50G':'FG-50G', '70G':'FG-70G', '90G':'FG-90G', '120G':'FG-120G', '200G':'FG-200G',
   '400G':'FG-400G', '700G':'FG-700G', '900G':'FG-900G', '3000G':'FG-3000G', '3500G':'FG-3500G', '3800G':'FG-3800G',
   '40F':'FG-40F', '60F':'FG-60F', '70F':null, '71F':'FG-71F', '80F':'FG-80F', '100F':null, '200F':null, '400F':'FG-400F', '600F':null,
-  '1000F':'FG-1000F', '1800F':'FG-1800F', '2600F':'FG-2600F', '3000F':'FG-3000F', '3200F':'FG-3200F',
+  '1000F':null, '1800F':'FG-1800F', '2600F':'FG-2600F', '3000F':'FG-3000F', '3200F':'FG-3200F',
   '3500F':'FG-3500F', '3700F':'FG-3700F', '4200F':'FG-4200F', '4400F':'FG-4400F', '4800F':'FG-4800F',
   '7081F':'FG-7081F', '7121F':'FG-7121F',
-  '31G':'FG-31G', '51G':'FG-51G', '71G':'FG-71G', '91G':'FG-91G', '121G':'FG-121G', '201G':'FG-201G', '401G':'FG-401G', '701G':'FG-701G', '901G':'FG-901G', '3001G':'FG-3001G', '3501G':'FG-3501G', '3801G':'FG-3801G', '61F':'FG-61F', '81F':'FG-81F', '401F':'FG-401F', '1001F':'FG-1001F', '1801F':'FG-1801F', '2601F':'FG-2601F', '3001F':'FG-3001F', '3201F':'FG-3201F', '3501F':'FG-3501F', '3701F':'FG-3701F', '4201F':'FG-4201F', '4401F':'FG-4401F', '4801F':'FG-4801F',
+  '31G':'FG-31G', '51G':'FG-51G', '71G':'FG-71G', '91G':'FG-91G', '121G':'FG-121G', '201G':'FG-201G', '401G':'FG-401G', '701G':'FG-701G', '901G':'FG-901G', '3001G':'FG-3001G', '3501G':'FG-3501G', '3801G':'FG-3801G', '61F':'FG-61F', '81F':'FG-81F', '401F':'FG-401F', '1001F':null, '1801F':'FG-1801F', '2601F':'FG-2601F', '3001F':'FG-3001F', '3201F':'FG-3201F', '3501F':'FG-3501F', '3701F':'FG-3701F', '4201F':'FG-4201F', '4401F':'FG-4401F', '4801F':'FG-4801F',
 };
 
 // Licencias FortiGuard (ent/utp/atp) + soporte FortiCare (essential/premium/elite) + FortiConverter por modelo.
@@ -972,7 +972,7 @@ const FORTIOS={
 
 /* ── TRES FAMILIAS DE SKU DEL PRICE LIST QUE EL BOM NECESITABA Y NO USABA ─────────────────
    Salen de `fortinetSkus.js` —la price list que `fuentes.js` declara como fuente de precios,
-   la «Mid 090726» del 07-sep— y se leen por su codigo de familia en vez de copiarse a mano:
+   hoy la «Mid 120726» del 07-dic— y se leen por su codigo de familia en vez de copiarse a mano:
      204  «Upgrade FortiCare Premium to Elite (Require FortiCare Premium)». El BOM cotizaba
           Elite como el contrato completo (-284) encima del Premium que el bundle ya trae, y
           lo advertia; el propio documento publica la MEJORA como SKU aparte.
@@ -1100,7 +1100,7 @@ const addonDeLista=(refs, cod)=>{
   const f=fams[0];
   return {tier:{sku:f.sku, y1:f.y1==null?null:f.y1, y3:f.y3==null?null:f.y3, y5:f.y5==null?null:f.y5}, fam:f.fam};
 };
-const FUENTE_SDWAN=`${SDWAN_SERVICIO.fuente} (qué es cada familia) + 2026Q3 Mid Price list_AMER_FINAL_EFF 090726.xlsx (SKU y precio)`;
+const FUENTE_SDWAN=`${SDWAN_SERVICIO.fuente} (qué es cada familia) + 2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx (SKU y precio)`;
 for (const m of MODELS) {
   if (!m.lic) continue;
   const cod=codigoModelo(m.lic);
@@ -1115,7 +1115,7 @@ for (const m of MODELS) {
         ? 'la price list trae las dos familias de add-on (1387 y 1389) para este modelo y no se elige a ojo'
         : !refs.length
           ? 'el catálogo no trae el bloque de este modelo en la price list: sin SKU de hardware vigente no hay ancla con la que extraerlo (npm run skus)'
-          : 'la price list de septiembre no trae el SD-WAN Service de este modelo'};
+          : 'la price list vigente no trae el SD-WAN Service de este modelo'};
     continue;
   }
   if (og && ogFam!==lista.fam) {
@@ -1194,7 +1194,10 @@ const SASE_USUARIOS={
    fuera de venta (70F, 100F, 200F, 600F): el importador de referencias no extrae su bloque
    porque no tienen SKU de hardware con el que anclarlo, asi que su ausencia en
    `fortinetSkus.js` no prueba que la lista de septiembre no los traiga. El SKU se conserva,
-   porque es el codigo que hay que pedirle al distribuidor; la cifra no. */
+   porque es el codigo que hay que pedirle al distribuidor; la cifra no.
+   2026-12-14: la lista pasa a la «2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx» (07-dic), a
+   pedido del dueño. Ya no trae FG-1000F ni FG-1001F, asi que sus 42 precios (7 niveles por 3
+   terminos) se suman a los 17: son 59, y la razon es la misma. */
 const PRECIO_DECLARADO=new Map();
 for (const refs of Object.values(SKUS_POR_MODELO)) for (const r of refs) PRECIO_DECLARADO.set(r.sku, r.p);
 const REANCLAJE={reanclados:0, sinReferencia:0, iguales:0, ejemplos:[]};
@@ -1456,7 +1459,7 @@ const licDeLista=(cod, bdl, refs)=>{
     converter: conv==null ? {sku:null, fee:null, fueraDeLista:true} : {sku:`FC-10-${cod}-189-02-12`, fee:conv},
     eliteUpg:fc('204'), sandboxAi:fc('577'), logCloud:fc('585'),
     sdwanSvc: lista.tier ? {addon:lista.tier, fuente:FUENTE_SDWAN, origen:'lista', nota:'el Ordering Guide no tabula esta variante y remite a la price list'}
-      : {addon:null, fuente:FUENTE_SDWAN, motivo:'la price list de septiembre no trae el SD-WAN Service de esta variante'},
+      : {addon:null, fuente:FUENTE_SDWAN, motivo:'la price list vigente no trae el SD-WAN Service de esta variante'},
   };
 };
 const COPIA_DE_BASE=['seg','fw','ips','ngfw','tp','vpn','sess','cps','redund','ssl','tunGw','tunCli','sslVpn','sslVpnUsers',

@@ -103,5 +103,5 @@ test('haLicenciaUnica llega al navegador: la proyección de /api/dimensionador/f
   assert.ok(u, 'el 61F llega sin haLicenciaUnica');
   assert.strictEqual(u.serie, '60F');
   assert.strictEqual(u.skuHa, 'FG-61F-HA');
-  assert.strictEqual(u.precioHa, 1309, 'el precio del SKU de HA, de la lista firmada, también llega');
+  assert.strictEqual(u.precioHa, 1375, 'el precio del SKU de HA, de la lista firmada (Q4 Mid), también llega');
 });

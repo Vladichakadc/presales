@@ -50,12 +50,13 @@ test('el eje es un tope de configuracion: contra el 100 % y sin techo de utiliza
   assert.ok(!R.EJES.some((x) => /ospf|rutas/i.test(x.k)), 'ni OSPF ni rutas: la tabla no los publica como hace falta');
 });
 
-test('2000 vecinos BGP: los de 1000 se apartan con su motivo; el 1000F (5000) sigue', () => {
+test('2000 vecinos BGP: los de 1000 se apartan con su motivo; el 1800F (5000) sigue', () => {
   const r = evaluar(ESC(2000));
   const c200 = r.candidatos.find((x) => x.id === 'FortiGate 200G');
   assert.ok(!c200.elegible);
   assert.match(c200.eval.motivo, /Vecinos BGP al 200 %/, 'el motivo nombra el eje');
-  assert.ok(r.candidatos.find((x) => x.id === 'FortiGate 1000F').elegible);
+  // El 1800F y no el 1000F, que salio de la lista Q4 Mid (2026-12-07) y queda fuera de venta.
+  assert.ok(r.candidatos.find((x) => x.id === 'FortiGate 1800F').elegible);
   // El 3800G no tiene dato: un eje duro sin cifra aparta, no aprueba por omision.
   assert.ok(!r.candidatos.find((x) => x.id === 'FortiGate 3800G').elegible);
 });

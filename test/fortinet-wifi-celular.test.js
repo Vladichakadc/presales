@@ -132,9 +132,13 @@ test('FortiExtender: por generación y bajada del enlace, uno por enlace, y sin 
   const linea = r.bom.filas.find((f) => f.cat === 'WAN celular');
   assert.strictEqual(linea.sku, 'FEX-211G');
   assert.strictEqual(linea.qty, 2, 'uno por enlace 4G/5G');
-  assert.strictEqual(linea.unit, null);
-  assert.ok(r.bom.filas.some((f) => f.cat === 'Soporte' && f.sku === 'FC-10-X211G-247-02-36'));
-  assert.ok(r.bom.bloqueos.some((b) => b.codigo === 'fex-sin-precio' && /No es que la lista no los traiga/.test(b.mensaje)));
+  // Desde la Q4 Mid (2026-12-07) el bloque del 211G esta extraido: precio por SKU exacto de la lista.
+  const lista211 = new Map(SKUS['FortiExtender 211G'].map((x) => [x.sku, x.p]));
+  assert.strictEqual(linea.unit, lista211.get('FEX-211G'));
+  const soporte = r.bom.filas.find((f) => f.cat === 'Soporte' && f.sku === 'FC-10-X211G-247-02-36');
+  assert.ok(soporte);
+  assert.strictEqual(soporte.unit, lista211.get('FC-10-X211G-247-02-36'));
+  assert.ok(!r.bom.bloqueos.some((b) => b.codigo === 'fex-sin-precio' && /FortiExtender 211G/.test(b.mensaje)));
   // El FortiGate se elige como siempre: ninguna variante con módem.
   assert.ok(!r.recomendacion.modelo.variante);
   // Los de una sola región no se recomiendan solos.
@@ -158,8 +162,11 @@ test('FortiExtender: por generación y bajada del enlace, uno por enlace, y sin 
 });
 
 test('FortiExtender con su bloque extraído: precio por SKU exacto, y lo que la lista no trae sigue «consultar»', () => {
-  // Hoy ningún FortiExtender tiene bloque: todo va «consultar» con el motivo de siempre.
-  assert.ok(F.FORTIEXTENDER.modelos.every((x) => x.lista && x.lista.extraida === false));
+  // Con la Q4 Mid (2026-12-07) seis FortiExtender tienen bloque; los demas van «consultar».
+  const extraidos = F.FORTIEXTENDER.modelos.filter((x) => x.lista && x.lista.extraida).map((x) => x.id).sort();
+  assert.deepStrictEqual(extraidos, ['FortiExtender 101G', 'FortiExtender 200F', 'FortiExtender 201F',
+    'FortiExtender 202F', 'FortiExtender 211G', 'FortiExtender 511G']);
+  assert.ok(F.FORTIEXTENDER.modelos.filter((x) => !extraidos.includes(x.id)).every((x) => x.lista.extraida === false));
   // Un bloque simulado (precios de prueba, no de la lista): equipo y FortiCare a 3 años.
   const conLista = (precios) => ({ ...CAT, extenders: { ...F.FORTIEXTENDER,
     modelos: F.FORTIEXTENDER.modelos.map((x) => (x.id === 'FortiExtender 211G' ? { ...x, lista: { extraida: true, precios } } : x)) } });

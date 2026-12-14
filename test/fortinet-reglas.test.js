@@ -278,14 +278,16 @@ test('AT-08 · monitoring u orquestacion derivan UNA linea, con SKU y precio de 
 test('F2 · el SD-WAN Service sale de la price list y la familia se contrasta con el Ordering Guide', () => {
   const svc = (id) => porId(`FortiGate ${id}`).lic.sdwanSvc;
   const conSku = MODELS.filter((m) => !m.variante && m.lic && m.lic.sdwanSvc && m.lic.sdwanSvc.addon);
-  // 54 de 58: todos los que tienen bloque en la price list. No se fija por comodidad: es lo
-  // que dice la lista hoy, y si baja es que un modelo perdio su SKU sin que nadie lo decida.
-  assert.strictEqual(conSku.length, 54);
+  // 52: todos los que tienen bloque en la price list. No se fija por comodidad: es lo que dice
+  // la lista hoy, y si baja es que un modelo perdio su SKU sin que nadie lo decida. Eran 54 con la
+  // Q3 Mid; la Q4 Mid (2026-12-07) ya no trae el hardware del 1000F ni del 1001F.
+  assert.strictEqual(conSku.length, 52);
   const porOrigen = (o) => conSku.filter((m) => m.lic.sdwanSvc.origen === o).length;
-  // 19 desde la edicion R32 (7-oct-2026), que ya no tabula el 1000F: pasa a tomar el SKU de la lista.
+  // 19 desde la edicion R32 (7-oct-2026), que ya no tabula el 1000F. Con la Q4 Mid el 1000F
+  // tampoco tiene bloque en la lista: sin SKU y diciendo por que, nunca con el de otra edicion.
   assert.strictEqual(porOrigen('coincide'), 19, 'el documento y la lista dan el MISMO SKU en 19 modelos');
-  assert.strictEqual(svc('1000F').origen, 'lista');
-  assert.strictEqual(svc('1000F').addon.sku, 'FC-10-F1K0F-1389-02-DD');
+  assert.strictEqual(svc('1000F').addon, null);
+  assert.match(svc('1000F').motivo, /sin SKU de hardware vigente/);
   assert.strictEqual(porOrigen('otro-codigo'), 3);
   // Los tres en los que el documento imprime otro codigo se piden con el de la lista, y la
   // linea lo DICE: callarlo haria parecer que el documento y la lista coinciden.
