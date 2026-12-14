@@ -29,6 +29,11 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: [version-update:semver-major]
+      # pdfjs-dist va fijado a la version que trae pdf-parse 2 (scripts/contrastar-matrix.js lee
+      # los trozos con el mismo pdf.js que pdf-parse; test/pdfjs-version.test.js lo frena). Se
+      # mueve a mano cuando sube pdf-parse. El 2026-12-14 Dependabot lo subio a 5.7.284 en el
+      # grupo desarrollo (#213), dentro del rango de GHSA-hq66-cqwq-w95j, y main quedo en rojo.
+      - dependency-name: "pdfjs-dist"
     commit-message:
       prefix: deps
       include: scope
