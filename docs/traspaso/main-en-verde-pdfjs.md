@@ -6,7 +6,7 @@
 - **Estado:** listo para fusionar
 - **Actualizado:** 2026-12-14 16:50
 - **Archivos que toca:** package.json, package-lock.json, .github/dependabot.yml, test/pdfjs-version.test.js
-- **Siguiente paso:** Con el sí del dueño a producción: commit de cierre (entrega docs/entregas/2026-12-14-pr-N.md, RELEVO.md, PENDIENTES.md si toca, borrar este traspaso), CI en verde, fusionar y confirmar el despliegue en Railway
+- **Siguiente paso:** Con el sí del dueño a producción: commit de cierre (entrega docs/entregas/2026-12-14-pr-216.md, RELEVO.md, PENDIENTES.md si toca, borrar este traspaso), CI en verde, fusionar y confirmar el despliegue en Railway
 
 ## Encargo del dueño
 
