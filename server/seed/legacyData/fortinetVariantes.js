@@ -20,9 +20,16 @@
      · el precio y las licencias: salen por SKU EXACTO de la lista firmada (fortinetSkus.js). La
        lista extraida trae el equipo y las licencias de las variantes celulares (familias
        FC-10-F40FG, FC-10-F50G5 y FC-10-F51G5, y sus BDL) porque `npm run skus` extrae el bloque
-       de cada FortiGate; NO trae los FortiWiFi (FWF-...), cuyas filas no nombran un FortiGate.
-       Esos van sin precio y sin SKU de suscripcion, diciendo que la lista NO SE EXTRAJO para
-       ellos (`listaSinExtraer`), que no es lo mismo que «la lista no los trae» (`fueraDeLista`).
+       de cada FortiGate. Los FortiWiFi (FWF-...), cuyas filas no nombran un FortiGate, tienen
+       bloque propio desde el 2026-11-06; con la 2026Q4 Mid Price list (2026-12-07) lo traen el
+       30G, el 31G, el 51G, el 50G-SFP y el 50G-DSL, y sus `lic` se declaran el 2026-12-14 con lo
+       que sugirio el importador, mirado en la lista: un solo codigo FC-10-<lic>-… por bloque, con
+       Enterprise, UTP, ATP y FortiCare. Sin `lic` (sin bloque extraido) van sin precio y sin SKU
+       de suscripcion, diciendo que la lista NO SE EXTRAJO para ellos (`listaSinExtraer`), que no
+       es lo mismo que «la lista no los trae» (`fueraDeLista`).
+       Su `bdl` NO se declara: la lista publica un SKU combinado por codigo regional
+       (FWF-30G-A-BDL-…, FWF-30G-B-BDL-…), y elegir uno seria elegir el pais a ojo. El BOM los arma
+       con el equipo y la licencia en lineas separadas.
      · la PQC y los vecinos BGP: la Maximum Values Table de FortiOS 7.6.7, que los respalda, lista
        modelos (30G, 50G…) y no nombra a ninguna variante. Sin documento, «no consta».
      · el fin de venta: ningun boletin leido nombra estas referencias.
@@ -67,11 +74,11 @@ const RADIO_50G = RADIO({ mimo: '2x2 (MU-MIMO)', velocidades: '1201 Mbps a 5 GHz
    (Average / Maximum)» y «Maximum Current» de su columna. */
 const VARIANTES = [
   // ── FortiWiFi ───────────────────────────────────────────────────────────────────────────
-  { id: 'FortiWiFi 30G', de: 'FortiGate 30G', ficha: '30G', sku: 'FWF-30G-[RC]', rc: true,
+  { id: 'FortiWiFi 30G', de: 'FortiGate 30G', ficha: '30G', sku: 'FWF-30G-[RC]', rc: true, lic: 'FW30G',
     ifaces: '4 GE RJ45 (1 WAN, 2 internos, 1 FortiLink) + Wi-Fi 6 doble radio',
     puertos: [P(4, 1, 'RJ45')], almacenamientoGB: 0, wifi: RADIO(),
     psu: { watts: 11.3, maxW: 13.6, amps: '0,17 A @110 V · 0,085 A @240 V' } },
-  { id: 'FortiWiFi 31G', de: 'FortiGate 31G', ficha: '30G', sku: 'FWF-31G-[RC]', rc: true,
+  { id: 'FortiWiFi 31G', de: 'FortiGate 31G', ficha: '30G', sku: 'FWF-31G-[RC]', rc: true, lic: 'WF31G',
     ifaces: '4 GE RJ45 (1 WAN, 2 internos, 1 FortiLink) + Wi-Fi 6 doble radio + 30 GB SSD',
     puertos: [P(4, 1, 'RJ45')], almacenamientoGB: 30, wifi: RADIO(),
     psu: { watts: 12.85, maxW: 14.2, amps: '0,17 A @110 V · 0,085 A @240 V' } },
@@ -79,7 +86,7 @@ const VARIANTES = [
     ifaces: '5 GE RJ45 (1 WAN, 3 internos, 1 FortiLink) + Wi-Fi 6 doble radio, 3 SMA',
     puertos: [P(5, 1, 'RJ45')], almacenamientoGB: 0, wifi: RADIO_50G,
     psu: { watts: 12.74, maxW: 14, amps: '0,4 A @100 V · 0,2 A @240 V' } },
-  { id: 'FortiWiFi 51G', de: 'FortiGate 51G', ficha: '50G', sku: 'FWF-51G-[RC]', rc: true,
+  { id: 'FortiWiFi 51G', de: 'FortiGate 51G', ficha: '50G', sku: 'FWF-51G-[RC]', rc: true, lic: 'FW51G',
     ifaces: '5 GE RJ45 (1 WAN, 3 internos, 1 FortiLink) + Wi-Fi 6 doble radio, 3 SMA + 64 GB SSD',
     puertos: [P(5, 1, 'RJ45')], almacenamientoGB: 64, wifi: RADIO_50G,
     psu: { watts: 12.74, maxW: 14, amps: '0,4 A @100 V · 0,2 A @240 V' } },
@@ -89,13 +96,13 @@ const VARIANTES = [
   // 720 000 sesiones, 85 000 por segundo) y la «Radio Specifications» de la 50G. Faltaban desde el
   // PR #140; entran el 2026-11-10. Sus FortiGate (FG-50G-SFP, FG-50G-DSL) no son variante de nada aqui:
   // el SFP y el DSL solo cuentan como puertos de esta columna.
-  { id: 'FortiWiFi 50G-SFP', de: 'FortiGate 50G', ficha: '50G', sku: 'FWF-50G-SFP-[RC]', rc: true,
+  { id: 'FortiWiFi 50G-SFP', de: 'FortiGate 50G', ficha: '50G', sku: 'FWF-50G-SFP-[RC]', rc: true, lic: 'WS50G',
     ifaces: '5 GE RJ45 (1 WAN, 3 internos, 1 FortiLink) + 1 GE SFP + Wi-Fi 6 doble radio, 3 SMA',
     puertos: [P(5, 1, 'RJ45'), P(1, 1, 'SFP')], almacenamientoGB: 0, wifi: RADIO_50G,
     psu: { watts: 12.5, maxW: 13.9, amps: '0,4 A @100 V · 0,2 A @240 V' } },
   // «xDSL Modem Supported Mode»: VDSL2, ADSL2, ADSL2+, G.DMT, T1.413 y G.Lite; «Supported Type»:
   // anexos A, B, I, J, M y L. La tabla no da caudal del modem DSL: no se dimensiona con el.
-  { id: 'FortiWiFi 50G-DSL', de: 'FortiGate 50G', ficha: '50G', sku: 'FWF-50G-DSL-[RC]', rc: true,
+  { id: 'FortiWiFi 50G-DSL', de: 'FortiGate 50G', ficha: '50G', sku: 'FWF-50G-DSL-[RC]', rc: true, lic: 'W50GD',
     ifaces: '5 GE RJ45 (1 WAN, 3 internos, 1 FortiLink) + 1 DSL RJ11 (VDSL2, ADSL2/2+, G.DMT, T1.413, G.Lite; anexos A, B, I, J, M, L) + Wi-Fi 6 doble radio, 3 SMA',
     puertos: [P(5, 1, 'RJ45')], almacenamientoGB: 0, wifi: RADIO_50G,
     psu: { watts: 17.74, maxW: 19, amps: '0,3 A @100 V · 0,15 A @240 V' } },

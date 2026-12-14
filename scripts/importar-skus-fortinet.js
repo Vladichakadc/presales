@@ -24,15 +24,20 @@
 // verificadas, las de su ficha: el NOMBRE del modelo en la fila y el SKU de su «Ordering
 // Information» (fortinetVariantes.js). Un bloque entra solo si trae ese SKU de hardware; un
 // codigo regional que la ficha no publica lo contradice y el bloque se rechaza entero.
-//   · FortiWiFi: solo las variantes SIN `lic` declarado. Las celulares (40F-3G4G, 50G-5G,
-//     51G-5G) ya salen del bloque de su FortiGate y no se tocan. «FortiWiFi-50G» no arrastra las
-//     filas de «FortiWiFi-50G-5G-II» ni «FortiWiFi-70G» las de «FortiWiFi-70G-POE»: una fila va
-//     al nombre declarado mas largo que la nombra.
+//   · FortiWiFi: todas las variantes cuyo nombre empieza por «FortiWiFi», con `lic` declarado o
+//     sin el. Hasta el 2026-12-14 solo entraban las que no lo declaraban, y declararlo borraba su
+//     bloque de fortinetSkus.js en la siguiente extraccion: el filtro buscaba excluir las
+//     celulares, que ya quedan fuera por el nombre (FortiGate 40F-3G4G, 50G-5G, 51G-5G) y salen del
+//     bloque de su FortiGate. «FortiWiFi-50G» no arrastra las filas de «FortiWiFi-50G-5G-II» ni
+//     «FortiWiFi-70G» las de «FortiWiFi-70G-POE»: una fila va al nombre declarado mas largo que la
+//     nombra.
 //   · FortiExtender: ademas del nombre, entran las filas cuyo SKU lleva el codigo de modelo de
 //     su FortiCare de la ficha (`X101G` en FC-10-X101G-247-02-DD).
 // El codigo de licencias de un FortiWiFi (`lic`, `bdl`) NO se escribe solo: el importador lo
 // SUGIERE si su bloque trae uno y solo uno, y una persona lo declara en fortinetVariantes.js
-// tras mirarlo. Sin eso la variante sigue «consultar», que es lo honesto.
+// tras mirarlo. Sin eso la variante sigue «consultar», que es lo honesto. Ya declarado, el
+// importador lo COMPRUEBA contra el bloque de cada lista nueva y avisa si la lista ya no lo trae o
+// sugiere otro: el bloque se importa igual, y las licencias que no esten en el iran «consultar».
 //
 //   node scripts/importar-skus-fortinet.js <price-list.xlsx> [--dry]
 
@@ -48,6 +53,8 @@ const escapar = (s) => s.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 const GUARDA = '(?![0-9A-Za-z])';
 const reNombre = (id) => new RegExp(escapar(id.replace(/^(FortiGate|FortiWiFi) /, '$1-')) + GUARDA);
 const reNombreLibre = (id) => new RegExp(escapar(id).split(' ').join('[- ]') + GUARDA);
+// Las variantes con bloque propio en la lista: las FortiWiFi, declaren `lic` o no.
+const esFortiWiFi = (v) => /^FortiWiFi /.test(v.id);
 
 // Un SKU con la forma del de la ficha pero con un codigo regional que la ficha no publica.
 function contradiceRc(skuFicha, sku) {
@@ -111,7 +118,7 @@ function extraer({ filas, modelos, precioDe, variantes = [], extenders = [] }) {
   }
 
   // ── FortiWiFi: nombre + SKU de la ficha ─────────────────────────────────────────────────
-  const wifi = variantes.filter((v) => !v.lic && /^FortiWiFi /.test(v.id));
+  const wifi = variantes.filter(esFortiWiFi);
   for (const v of wifi) {
     const re = reNombre(v.id);
     // Los nombres declarados mas largos que empiezan por este se quedan con sus filas.
@@ -131,7 +138,13 @@ function extraer({ filas, modelos, precioDe, variantes = [], extenders = [] }) {
     if (precios.length > 1) avisos.push(`${v.id}: el equipo no cuesta lo mismo en cada codigo regional (${precios.join(', ')})`);
     const cods = [...new Set(refs.map((r) => /^FC-10-([A-Z0-9]+)-(?:809|950|928)-02-(?:12|36|60)$/.exec(r.sku)).filter(Boolean).map((x) => x[1]))];
     const bdls = [...new Set(refs.map((r) => /^(.+-BDL)-(?:809|950)-(?:12|36|60)$/.exec(r.sku)).filter(Boolean).map((x) => x[1]))];
-    if (cods.length === 1) {
+    if (v.lic) {
+      // Ya declarado: no se sugiere de nuevo, se comprueba contra lo que trae esta lista.
+      if (cods.length !== 1 || cods[0] !== v.lic) {
+        avisos.push(`${v.id}: declara lic '${v.lic}' y esta lista ${cods.length ? `trae ${cods.join(', ')}` : 'no trae ningun codigo de licencias'}; `
+          + 'revisar fortinetVariantes.js (lo que no este en la lista ira «consultar»)');
+      }
+    } else if (cods.length === 1) {
       sugerencias.push(`${v.id}: lic: '${cods[0]}'${bdls.length === 1 ? `, bdl: '${bdls[0]}'` : ''}`
         + `${bdls.length > 1 ? ` (bdl: varios, ${bdls.join(', ')}: elegir mirando la lista)` : ''}`);
     } else {
@@ -160,7 +173,7 @@ function extraer({ filas, modelos, precioDe, variantes = [], extenders = [] }) {
   return { salida, rechazos, sugerencias, avisos, total };
 }
 
-module.exports = { extraer, contradiceRc };
+module.exports = { extraer, contradiceRc, esFortiWiFi };
 
 if (require.main === module) {
   const archivo = process.argv[2];
@@ -202,7 +215,7 @@ if (require.main === module) {
     }
   }
   const candidatos = M.filter((m) => m.hwSku && !m.variante).length
-    + VARIANTES.filter((v) => !v.lic && /^FortiWiFi /.test(v.id)).length + FORTIEXTENDER.modelos.length;
+    + VARIANTES.filter(esFortiWiFi).length + FORTIEXTENDER.modelos.length;
   console.log(`modelos con referencias: ${Object.keys(salida).length} de ${candidatos} (FortiGate, FortiWiFi y FortiExtender)`);
   if (incoherentes.length) console.log('TERMINO INCOHERENTE ENTRE TEXTO Y CODIGO (se importa; el servicio lo corrige a la vista):\n  ' + incoherentes.join('\n  '));
   console.log(`referencias totales: ${total}`);
