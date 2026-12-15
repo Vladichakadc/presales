@@ -5,7 +5,7 @@
 - **Cuenta:** Claude
 - **Estado:** en revisión
 - **Actualizado:** 2026-12-15 12:22
-- **Archivos que toca:** server/seed/legacyData/huawei.js, server/seed/legacyData/fuentes.js, public/js/dimensionador-huawei-netengine.js, public/data/huawei-vistas-equipos.json, test/huawei-portafolio-claro.test.js, test/huawei-motor.test.js, test/fuentes-modelos.test.js
+- **Archivos que toca:** server/seed/legacyData/huawei.js, server/seed/legacyData/fuentes.js, public/js/dimensionador-huawei-netengine.js, public/data/huawei-vistas-equipos.json, test/huawei-portafolio-claro.test.js, test/huawei-motor.test.js, test/fuentes-modelos.test.js, scripts/contrastes/huawei.js
 - **Siguiente paso:** Esperar el sí del dueño para fusionar
 
 ## Encargo del dueño
@@ -36,4 +36,5 @@
 
 - `node --test test/*.test.js`: 1617 pasan; las 36 que fallan son las mismas de main por módulos sin instalar en este entorno (dotenv, express, @anthropic-ai/sdk, pdf-parse).
 - `node scripts/equivalencia.js --todos`: huawei-bom 0 diferencias en 2400 casos.
+- Contraste de pantalla (`scripts/contrastes/huawei.js`): la recomendación no cambia; la lista de candidatos crece de 36 a 42 (300 Mbps IPsec sin SD-WAN) y de 12 a 14 (con 4G/5G integrado) por los modelos nuevos.
 - Arnés de 1020 escenarios (plataforma × capa × tráfico × ancho de banda): 0 recomendaciones cambian frente a main.
