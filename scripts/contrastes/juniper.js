@@ -26,8 +26,10 @@ const BASE_LINEA = [
     recomendado: 'SRX380', requerimiento: '1.9 Gbps', companero: null },
   { n: 'SRX: 5 Gbps con Threat Prevention', esc: { bw: '5', unit: '1000', capa: 'atp' },
     recomendado: 'SRX4200', requerimiento: '6.5 Gbps', companero: null },
-  { n: 'SRX: IPsec de 2 Gbps', esc: { bw: '2', unit: '1000', capa: 'vpn' },
-    recomendado: 'SRX380', requerimiento: '2.6 Gbps', companero: null },
+  // Motor 1.1.0 (2026-12-15): el IPsec se dimensiona con su cifra IMIX. El SRX380 publica 4,4 Gbps con
+  // paquetes grandes y 1,4 en IMIX: no llega a 2,6. Antes recomendaba el SRX380.
+  { n: 'SRX: IPsec de 2 Gbps', esc: { bw: '2', unit: '1000', capa: 'vpnImix' },
+    recomendado: 'SRX1600', requerimiento: '2.6 Gbps', companero: null },
   // 5.000 × 100 sesiones con el 30 % son 650.000: el SRX380 publica 380.000 y se aparta.
   { n: 'SRX: 200 Mbps de IPS con 5.000 usuarios de 100 sesiones', esc: { bw: '200', users: '5000', sesUser: '100' },
     recomendado: 'SRX1600', requerimiento: '260 Mbps', companero: null },

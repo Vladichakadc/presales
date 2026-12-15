@@ -134,18 +134,36 @@
 
   // El filtro de la plataforma SRX, compartido con el SRX desacoplado. Un modelo sin cifra en
   // la capa NO se cuela con la de otra capa: se aparta y se cuenta.
-  function candidatosSrx(models, k, need, sessNeed, pqc) {
-    let sinCifra = 0, outBySess = 0;
+  // `extra` (1.1.0, 2026-12-15):
+  //   cpsNeed   conexiones nuevas por segundo exigidas: el SRX publica `cps` en cada ficha y es el
+  //             eje que manda en una sede de muchas sesiones cortas; antes solo se enseñaba.
+  //   tambien   otras capas que el mismo tráfico tiene que pasar además de `k`: con túnel IPsec e
+  //             IPS a la vez, el caudal tiene que caber en las dos cifras, no solo en la más baja
+  //             de la escala de la página.
+  // Un eje pedido sin dato en la ficha ya no pasa en silencio: el modelo se aparta y se cuenta
+  // (`sinDatoEje`), la misma regla que la cifra de la capa. Antes un SRX sin `sess` cumplía
+  // cualquier cantidad de sesiones.
+  function candidatosSrx(models, k, need, sessNeed, pqc, extra) {
+    const x = extra || {};
+    const cpsNeed = Number(x.cpsNeed) || 0;
+    const tambien = (x.tambien || []).filter((t) => t && t !== k);
+    let sinCifra = 0, outBySess = 0, outByCps = 0, outByTambien = 0, sinCifraTambien = 0, sinDatoEje = 0;
     const outByPqc = [];
+    // Una cifra de escala a 0 es un hueco del catálogo, no un tope: cuenta como sin dato.
+    const sinDato = (v) => !(Number(v) > 0);
     const candidatos = (models || []).filter((m) => {
       if (m[k] == null) { sinCifra++; return false; }
       if (m[k] < need) return false;
-      if (sessNeed && m.sess != null && m.sess < sessNeed) { outBySess++; return false; }
+      if (tambien.some((t) => m[t] == null)) { sinCifraTambien++; return false; }
+      if (tambien.some((t) => m[t] < need)) { outByTambien++; return false; }
+      if ((sessNeed && sinDato(m.sess)) || (cpsNeed && sinDato(m.cps))) { sinDatoEje++; return false; }
+      if (sessNeed && m.sess < sessNeed) { outBySess++; return false; }
+      if (cpsNeed && m.cps < cpsNeed) { outByCps++; return false; }
       const mot = PQC.motivo(m, pqc);
       if (mot) { outByPqc.push({ id: m.id, motivo: mot }); return false; }
       return true;
     });
-    return { candidatos, sinCifra, outBySess, outByPqc };
+    return { candidatos, sinCifra, outBySess, outByCps, outByTambien, sinCifraTambien, sinDatoEje, outByPqc };
   }
 
   // NAT de origen con asignación por bloques de puertos (PBA). Prefijo: el menor que contiene
@@ -167,7 +185,7 @@
      los dos 2.000 Mbps de IPS). Ahora el motor ordena y recomienda, y la pagina solo pinta. */
 
   // Sube cuando una misma entrada puede dar otra recomendacion; viaja a «Supuestos».
-  const VERSION_MOTOR = '1.0.0';
+  const VERSION_MOTOR = '1.1.0';
 
   const porId = (a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true });
 
@@ -181,18 +199,32 @@
   // Demanda de diseno de la plataforma SRX: el caudal con el margen y, como en Fortinet, las
   // sesiones de usuarios × sesiones por usuario con el mismo margen. La misma cuenta que hacia la
   // pagina: `head` es la fraccion del margen (0,3 = 30 %).
+  // Conexiones nuevas por segundo (1.1.0): las sesiones concurrentes entre su vida media, la misma
+  // derivación que Fortinet (vida media de 30 s, supuesto que se declara y se puede cambiar). Con
+  // una cifra medida (`cpsMedido`) manda la medida, con el mismo margen.
+  const VIDA_SESION_S = 30;
   function demandaSrx(p) {
     const head = Number(p.head) || 0;
     const need = Math.round((Number(p.bwMbps) || 0) * (1 + head));
     const users = Number(p.users) || 0, sesUser = Number(p.sesUser) || 0;
     const sessNeed = users && sesUser ? Math.round(users * sesUser * (1 + head)) : 0;
-    return { need, sessNeed, head };
+    const vida = Number(p.vidaSesionS) > 0 ? Number(p.vidaSesionS) : VIDA_SESION_S;
+    const medido = Number(p.cpsMedido) > 0 ? Number(p.cpsMedido) : 0;
+    const cpsNeed = medido ? Math.round(medido * (1 + head)) : (sessNeed ? Math.round(sessNeed / vida) : 0);
+    return { need, sessNeed, cpsNeed, vidaSesionS: vida, cpsMedido: !!medido, head };
   }
+
+  // El túnel IPsec se dimensiona con la cifra IMIX de la ficha (`vpnImix`), no con la de paquetes
+  // grandes (`vpn`), por la misma razón que el firewall va con `fwImix`: en un SRX380 son 1,4 Gbps
+  // frente a 4,4. Cuando la capa de la página es otra (IPS, Threat Prevention) y el diseño lleva
+  // túnel, el tráfico cifrado tiene que caber también en `vpnImix`.
+  const CAPA_IPSEC = 'vpnImix';
 
   /* evaluar(escenario, catalogo, opciones): el sobre del contrato comun.
        escenario.plat   'srx' (la plataforma SRX), 'ssr' (Session Smart) o 'inspeccion' (el SRX
                         desacoplado de un SSR, con la capa `k`)
-       escenario        lo que lee cada demanda: bwMbps, head, users, sesUser y k en SRX; los campos
+       escenario        lo que lee cada demanda: bwMbps, head, users, sesUser, k, ipsec (el diseño lleva
+                        túnel: también se exige `vpnImix`), vidaSesionS y cpsMedido en SRX; los campos
                         de demandaSsr en SSR; los de inspeccionSrx y k en la inspeccion; pqc
        catalogo         { srx, ssr }: los modelos como los sirve la ruta
        opciones.rango   FICHA.rango (sin el, todo cuenta como vigente)
@@ -208,6 +240,7 @@
       const candidatos = ordenar(r.candidatos, k, o.rango);
       const apartados = { sinCifra: r.sinCifra, outByPqc: r.outByPqc };
       if ('outBySess' in r) apartados.outBySess = r.outBySess;
+      for (const c of ['outByCps', 'outByTambien', 'sinCifraTambien', 'sinDatoEje']) if (r[c]) apartados[c] = r[c];
       return { version: VERSION_MOTOR, ...base, k, candidatos, recomendado: recomendar(candidatos), apartados };
     };
     if (e.plat === 'ssr') {
@@ -220,11 +253,13 @@
       return sobre({ plat: 'inspeccion', need: inspeccion.need, inspeccion }, e.k, candidatosSrx(cat.srx, e.k, inspeccion.need, 0));
     }
     const d = demandaSrx(e);
-    return sobre({ plat: 'srx', need: d.need, sessNeed: d.sessNeed }, e.k, candidatosSrx(cat.srx, e.k, d.need, d.sessNeed, e.pqc));
+    const tambien = e.ipsec && e.k !== CAPA_IPSEC ? [CAPA_IPSEC] : [];
+    return sobre({ plat: 'srx', need: d.need, sessNeed: d.sessNeed, cpsNeed: d.cpsNeed, vidaSesionS: d.vidaSesionS, cpsMedido: d.cpsMedido, tambien },
+      e.k, candidatosSrx(cat.srx, e.k, d.need, d.sessNeed, e.pqc, { cpsNeed: d.cpsNeed, tambien }));
   }
 
   return {
-    CIFRADOS, PUERTOS_UTILES, VERSION_MOTOR,
+    CIFRADOS, PUERTOS_UTILES, VERSION_MOTOR, VIDA_SESION_S, CAPA_IPSEC,
     cargaBase, demandaSsr, candidatosSsr, inspeccionSrx, candidatosSrx, poolCgnat,
     ordenar, demandaSrx, evaluar,
   };

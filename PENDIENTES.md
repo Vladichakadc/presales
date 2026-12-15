@@ -9076,3 +9076,4 @@ con el recomendado y acto seguido con el elegido). Siete pruebas nuevas en
 ## Abierto: lo que dejan las mejoras de Cisco y Juniper (2026-12-15, PR #220 y #221)
 
 - **Último día de pedido en hora de Bogotá**: `eosVencido` de `public/js/ficha.js` compara la fecha de `lastOrder` contra el reloj en UTC, así que desde las 19:00 de Bogotá del día anterior ya da el equipo por vencido. Afecta a todos los fabricantes; lo cerraría comparar contra la fecha local del usuario o contra el fin del día UTC.
+- **IPsec de Juniper en el portal y la calculadora**: `server/services/cifrasCotizador.js` y el mapa `ipsec` de `test/servidor-produccion.test.js` siguen leyendo `vpn` (paquetes grandes) para Juniper, mientras el dimensionador usa `vpnImix` desde el PR #221. Cerrarlo es decidir, para todos los fabricantes a la vez, qué cifra IPsec cita el portal (Fortinet también usa `vpn`).

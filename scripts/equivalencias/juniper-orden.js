@@ -74,6 +74,13 @@ module.exports = {
           }
         }
       }
+      // Motor 1.1.0: la capa IPsec IMIX, el túnel con IPS o Threat Prevention, y una vida de sesión
+      // corta que lleva las conexiones por segundo a su tope.
+      for (const [k, ipsec] of [['vpnImix', true], ['ips', true], ['atp', true]]) {
+        for (const [users, sesUser, vidaSesionS] of [[0, 0, 30], [5000, 50, 30], [3000, 30, 1]]) {
+          out.push([{ plat: 'srx', bwMbps, head: 0.3, users, sesUser, vidaSesionS, k, ipsec, pqc: '' }]);
+        }
+      }
       for (const rol of ['sucursal', 'hub']) {
         for (const cifrado of ['plano', 'cif', 'hmac']) {
           for (const dupPct of [0, 30]) {

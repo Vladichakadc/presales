@@ -58,7 +58,9 @@ test('barajar el catalogo no cambia el recomendado ni el orden, en SRX, SSR y el
 });
 
 test('la demanda SRX es la cuenta de la pagina: caudal con margen y sesiones con el mismo margen', () => {
-  assert.deepStrictEqual(JM.demandaSrx({ bwMbps: 1000, head: 0.3, users: 200, sesUser: 30 }), { need: 1300, sessNeed: 7800, head: 0.3 });
+  // 1.1.0: suma las conexiones nuevas por segundo, las sesiones entre una vida media de 30 s.
+  assert.deepStrictEqual(JM.demandaSrx({ bwMbps: 1000, head: 0.3, users: 200, sesUser: 30 }),
+    { need: 1300, sessNeed: 7800, cpsNeed: 260, vidaSesionS: 30, cpsMedido: false, head: 0.3 });
   assert.strictEqual(JM.demandaSrx({ bwMbps: 1000, head: 0.3, users: 200, sesUser: 0 }).sessNeed, 0, 'sin sesiones por usuario no hay requisito');
   assert.strictEqual(JM.demandaSrx({}).need, 0);
 });
