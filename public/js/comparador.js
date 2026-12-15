@@ -69,6 +69,10 @@
   // router de transporte no tiene sesiones porque no es un cortafuegos con estado, y eso
   // vale igual para Nokia que para la linea WAN de Huawei.
   const TRANSPORTE = 'Es un router de transporte, no un cortafuegos con estado.';
+  // La cifra IPsec con que dimensiona cada fabricante (2026-12-15): en un SRX, la IMIX (`vpnImix`,
+  // motor Juniper 1.1.0); en un FortiGate, `vpn`; en el resto, `ipsec`.
+  const ipsecDe = (d) => (d.vpnImix != null ? d.vpnImix : (d.vpn != null ? d.vpn : d.ipsec));
+
   const NA = {
     sess: { nokia: TRANSPORTE, hw_wan: TRANSPORTE },
     cps: { nokia: TRANSPORTE, hw_wan: TRANSPORTE },
@@ -111,7 +115,8 @@
         nota: 'La misma capa medida con una mezcla de tamaños de paquete parecida al tráfico de verdad.',
         v: (d) => capacidad(d.fwImix != null ? d.fwImix : d.typ) },
       { k: 'ipsec', n: 'IPsec VPN', mejor: true, mismaBase: true,
-        v: (d) => capacidad(d.vpn != null ? d.vpn : d.ipsec) },
+        nota: 'La cifra con que dimensiona el dimensionador de cada fabricante: en Juniper, la IMIX.',
+        v: (d) => capacidad(ipsecDe(d)) },
       { k: 'ips', n: 'IPS', mejor: true, mismaBase: true, v: (d) => capacidad(d.ips) },
       { k: 'ngfw', n: 'NGFW', mejor: true, mismaBase: true,
         v: (d) => capacidad(d.ngfw != null ? d.ngfw : (esMeraki(d) ? d.amenazas : null)) },
@@ -210,7 +215,7 @@
     const cand = {
       portada: r.fw != null ? r.fw : (r.fwd != null ? r.fwd : r.cap),
       imix: r.fwImix != null ? r.fwImix : r.typ,
-      ipsec: r.vpn != null ? r.vpn : r.ipsec,
+      ipsec: ipsecDe(r),
       ips: r.ips, ngfw: r.ngfw,
       inspeccion: r.tp != null ? r.tp : r.atp,
       sdwan: r.sdwan, mpps: r.mpps,

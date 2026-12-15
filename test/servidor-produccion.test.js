@@ -265,7 +265,7 @@ test('la calculadora no aparta un fabricante por un dato que el catálogo SI pub
   // trae el dato y aun asi se aparta, el mapa esta mirando el campo equivocado.
   const CAMPOS = {
     fwd: { hw_ar: ['fwd'], hw_wan: ['cap'], cisco: ['fwd', 'cap'], nokia: ['cap'], fortinet: ['fw'], juniper: ['fw', 'cap'], mikrotik: ['fwd'], aruba: ['fw', 'fwd'] },
-    ipsec: { hw_ar: ['ipsec'], cisco: ['ipsec'], fortinet: ['vpn'], juniper: ['vpn'], mikrotik: ['ipsec'], aruba: ['ipsec'] },
+    ipsec: { hw_ar: ['ipsec'], cisco: ['ipsec'], fortinet: ['vpn'], juniper: ['vpnImix'], mikrotik: ['ipsec'], aruba: ['ipsec'] },
     sdwan: { hw_ar: ['sdwan'], cisco: ['sdwan'], aruba: ['wanMax'] },
     ngfw: { fortinet: ['ngfw'], juniper: ['ips'], cisco: ['ips'] },
     tp: { fortinet: ['tp'], juniper: ['atp'] },

@@ -232,9 +232,9 @@ module.exports = [
   // material disponible, asi que van como 'Consultar' con elpN:0 y el BOM las cuenta como
   // sin cotizar, igual que Aruba. Inventar un precio plausible es el fallo que este
   // catalogo ya cometio una vez.
-  {vendor:'Juniper', color:'#84B135',model:'Juniper SRX300',              seg:'SOHO / Teletrabajo',      spec:'FW {fw} · IPsec {vpn} · 8 GE',                           elp:'Consultar',elpN:0},
-  {vendor:'Juniper', color:'#84B135',model:'Juniper SRX340',              seg:'Sucursal mediana',        spec:'FW {fw} · IPsec {vpn} · 16 GE + 4 MPIM',               elp:'Consultar',elpN:0},
-  {vendor:'Juniper', color:'#84B135',model:'Juniper SRX380',              seg:'Sucursal grande / PoE',   spec:'FW {fw} · IPsec {vpn} · 16x1GE PoE+ + 4x10GE',          elp:'Consultar',elpN:0},
+  {vendor:'Juniper', color:'#84B135',model:'Juniper SRX300',              seg:'SOHO / Teletrabajo',      spec:'FW {fw} · IPsec {vpnImix} · 8 GE',                           elp:'Consultar',elpN:0},
+  {vendor:'Juniper', color:'#84B135',model:'Juniper SRX340',              seg:'Sucursal mediana',        spec:'FW {fw} · IPsec {vpnImix} · 16 GE + 4 MPIM',               elp:'Consultar',elpN:0},
+  {vendor:'Juniper', color:'#84B135',model:'Juniper SRX380',              seg:'Sucursal grande / PoE',   spec:'FW {fw} · IPsec {vpnImix} · 16x1GE PoE+ + 4x10GE',          elp:'Consultar',elpN:0},
   {vendor:'Juniper', color:'#84B135',model:'Juniper SRX1600',             seg:'Campus / DC empresarial', spec:'FW {fw} · 25GE · MACsec a velocidad de línea · 1U',        elp:'Consultar',elpN:0},
   {vendor:'Juniper', color:'#84B135',model:'Juniper SRX2300',             seg:'Campus grande / DC',      spec:'FW {fw} · 100GE · MACsec a velocidad de línea · 1U',       elp:'Consultar',elpN:0},
   {vendor:'Juniper', color:'#84B135',model:'Juniper SRX4300',             seg:'DC Edge',                 spec:'FW {fw} · 100GE · MACsec a velocidad de línea · 1U',       elp:'Consultar',elpN:0},
