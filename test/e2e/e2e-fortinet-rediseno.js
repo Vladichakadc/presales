@@ -435,9 +435,17 @@ const CU01 = new URLSearchParams({
     const bar = document.getElementById('resMovil');
     // Si algo se sale por la derecha, el fallo nombra el elemento más profundo que lo hace:
     // en CI solo se ve la anotación, no la captura.
+    // Lo que vive dentro de una fila con scroll propio (las pestañas superiores) no cuenta:
+    // se desplaza en su fila y no ensancha la página.
+    const recortado = (el) => {
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX !== 'visible') return true;
+      }
+      return false;
+    };
     const fuera = [...document.querySelectorAll('body *')].filter((el) => {
       const b = el.getBoundingClientRect();
-      return b.width > 0 && b.right > window.innerWidth + 1 && getComputedStyle(el).position !== 'fixed';
+      return b.width > 0 && b.right > window.innerWidth + 1 && getComputedStyle(el).position !== 'fixed' && !recortado(el);
     });
     const hoja = fuera.filter((el) => !fuera.some((o) => o !== el && el.contains(o)))[0];
     const quien = hoja ? `${hoja.tagName.toLowerCase()}${hoja.id ? '#' + hoja.id : ''}${hoja.className && typeof hoja.className === 'string' ? '.' + hoja.className.trim().split(/\s+/).join('.') : ''}`
