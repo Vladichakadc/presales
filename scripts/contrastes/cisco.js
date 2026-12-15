@@ -22,7 +22,8 @@
  *   · Hub de 20 Gbps: 52 Gbps de SD-WAN; solo el C8650-G2 y el Catalyst 8500-20X6C llegan (este,
  *     con su fin de venta anunciado: recomendable hasta el 31-jul-2027).
  *   · Doble fuente, celular y 2.000 túneles: el más pequeño que confirma los tres es un
- *     Catalyst 8300 con su fin de venta anunciado, que sigue siendo recomendable hasta su fecha.
+ *     Catalyst 8300 con su fin de venta anunciado; desde el motor 1.1.0 (2026-12-15) se propone el
+ *     C8235-E-G2, vigente y sin anuncio, y el Catalyst sigue entre los que cumplen.
  *   · Sucursal de 100 Mbps en una malla de 200 sedes con dos transportes (2026-10-21, túneles por
  *     topología): 199 × 4 + 1 × 4 = 800 túneles. Los cinco C81xx-G2 publican 250 y se apartan:
  *     cumplen 25 de los 30 que cumplen sin topología.
@@ -58,16 +59,20 @@ const BASE_LINEA = [
     recomendado: 'Meraki MX75', utilizacion: '78 %', cumplen: '10' },
   { n: 'Hub de datacenter, 20 Gbps', esc: { bw: '20', unit: '1000', modo: 'hub' },
     recomendado: 'Cisco Secure Router C8650-G2', utilizacion: '65 %', cumplen: '2' },
+  // Motor 1.1.0 (2026-12-15): con un vigente sin anuncio que cumple, el Catalyst con fin de venta
+  // anunciado deja de ser el recomendado (sigue entre los que cumplen). Antes: 8300-1N1S-6T al 76 %,
+  // 8200L al 87 % y 8200L al 87 %.
   { n: 'Doble fuente, celular y 2.000 túneles', esc: { bw: '500', dual: true, celular: true, tuneles: '2000' },
-    recomendado: 'Catalyst 8300-1N1S-6T', utilizacion: '76 %', cumplen: '7' },
+    recomendado: 'Cisco Secure Router C8235-E-G2', utilizacion: '33 %', cumplen: '7' },
   { n: 'Sucursal de 100 Mbps en malla de 200 sedes con dos transportes', esc: { bw: '100', topologia: 'malla', topoSedes: '200', topoColores: '2' },
-    recomendado: 'Catalyst 8200L', utilizacion: '87 %', cumplen: '25' },
+    recomendado: 'Cisco Secure Router C8211-G2', utilizacion: '13 %', cumplen: '25' },
   { n: 'Sucursal de 100 Mbps con dos enlaces en fibra de 10G', esc: { bw: '100', enlaces: ['fibra-10g', 'fibra-10g'] },
-    recomendado: 'Catalyst 8200L', utilizacion: '87 %', cumplen: '23' },
+    recomendado: 'Cisco Secure Router C8221-G2', utilizacion: '7 %', cumplen: '23' },
   { n: 'ISR de 50 Mbps con su enlace por DSL', esc: { bw: '50', plataforma: 'isr', enlaces: ['dsl'] },
     recomendado: 'ISR 1116-4P', utilizacion: '65 %', cumplen: '1' },
+  // Motor 1.1.0: antes el Catalyst 8300-1N1S-6T al 31 %.
   { n: 'Sede de 200 Mbps con DRE para 3.000 conexiones', esc: { bw: '200', appqoe: '3000' },
-    recomendado: 'Catalyst 8300-1N1S-6T', utilizacion: '31 %', cumplen: '15' },
+    recomendado: 'Cisco Secure Router C8231-E-G2', utilizacion: '13 %', cumplen: '15' },
   { n: 'Sede de 100 Mbps en SD-WAN con su enlace por DSL', esc: { bw: '100', enlaces: ['dsl'] },
     recomendado: 'Cisco Secure Router C8130-VAI-G2', utilizacion: '29 %', cumplen: '4' },
   { n: 'Sede de 100 Mbps en SD-WAN con su enlace por XGS-PON', esc: { bw: '100', enlaces: ['xgspon'] },
