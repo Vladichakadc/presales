@@ -230,12 +230,12 @@ tr.sel td{background:rgba(199,0,11,.05);font-weight:600}
       <label for="trafico">Perfil de tráfico</label>
       <select id="trafico">
         <option value="imix" selected>IMIX de la ficha (≈ 340 bytes) — sin factor</option>
-        <option value="voip">VoIP / fintech (≈ 250 bytes) — factor 0,55</option>
-        <option value="ent">Empresa estándar (≈ 570 bytes) — factor 0,70</option>
-        <option value="isp">Internet / ISP (≈ 700 bytes) — factor 0,85</option>
-        <option value="dci">DCI y respaldos (≈ 1.400 bytes) — factor 1,00</option>
+        <option value="voip">VoIP / fintech (≈ 250 bytes) — factor 0,74 (250 ÷ 340)</option>
+        <option value="ent">Empresa estándar (≈ 570 bytes) — sin factor</option>
+        <option value="isp">Internet / ISP (≈ 700 bytes) — sin factor</option>
+        <option value="dci">DCI y respaldos (≈ 1.400 bytes) — sin factor</option>
       </select>
-      <p class="hint" id="traficoHint"><b>Supuesto de diseño</b>, no una cifra de Huawei: las fichas ya publican sus cifras en IMIX, así que un factor menor que 1 sobredimensiona a propósito. «IMIX de la ficha» no aplica factor.</p>
+      <p class="hint" id="traficoHint"><b>Supuesto de diseño</b>, no una cifra de Huawei: las fichas publican su caudal en IMIX (≈ 340 bytes) y el caudal sube con el tamaño de paquete. Solo un perfil con paquetes más cortos que el IMIX divide la necesidad (bytes ÷ 340); con paquetes más grandes se compara con la cifra IMIX sin factor y solo cambian los Mpps.</p>
     </div>
     <div class="field">
       <div class="checks">

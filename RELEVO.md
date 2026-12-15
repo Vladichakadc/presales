@@ -428,6 +428,11 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
+- **Un techo de utilización común en todos los dimensionadores** (propuesta al cerrar el PR #225). Hoy todos menos
+  Fortinet diseñan hasta el 100 % de la cifra de ficha (con un 30 % de crecimiento, ≈77 % el primer día); solo Fortinet
+  deja elegir el techo (`#techoUtil`). Cisco recomienda dejar margen (Cisco Live BRKSEC-2239: en clúster, 80 % del caudal).
+  Propuesta: el mismo selector en los demás, con 80 % por defecto. Coste: un selector y una prueba por página; cambia
+  recomendaciones hacia equipos mayores, así que se mide con `npm run equivalencia` y lo decide el dueño.
 - **Declarar `opcionesFijas` en los demás dimensionadores** (propuesta al cerrar el PR #204). Hoy solo el `accesoVel`
   del 7220 avisa si un enlace pide una opción retirada; los otros desplegables escritos en el HTML (perfil, plataforma,
   plazo, nivel de soporte…) siguen cayendo a su valor por defecto en silencio. Una prueba podría sacar de cada HTML
