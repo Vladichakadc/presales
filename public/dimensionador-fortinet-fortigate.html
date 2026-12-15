@@ -195,6 +195,9 @@ code{background:var(--paper);padding:1px 5px;border-radius:2px;white-space:nowra
 .paso-chip.warn{color:var(--amber);border-color:var(--amber)}
 .paso-chip.bad{color:var(--red-txt);border-color:var(--red)}
 .paso-chip:empty{display:none}
+/* En movil el chip parte en lineas: «90G · 3 año(s) · Cotizable con advertencias» no cabe en una
+   a 390 px y, sin partir, ensanchaba la pagina (T27, 2026-12-15). */
+@media(max-width:560px){.paso-chip{white-space:normal;min-width:0;line-height:1.3}}
 
 /* Cabecera del panel de decision: modelo validado, cumplimiento, cuello y alternativas. Ya
    no necesita fijarse por su cuenta: vive en la cabecera del panel derecho, que es el que
