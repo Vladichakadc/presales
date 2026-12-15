@@ -47,7 +47,7 @@ function segClick(id, fijar){
 segClick('profileSeg',v=>{profile=v; $('profileHint').textContent=PROFILE_HINT[v]||'';});
 segClick('mediaSeg',v=>{media=v;});
 segClick('modoSeg',v=>{modo=v;});
-segClick('tramaSeg',v=>{trama=Number(v)||M.TRAMA_DEFECTO;});
+segClick('tramaSeg',v=>{trama=v==='imix'?'imix':(Number(v)||M.TRAMA_DEFECTO);});
 // Los sub-campos solo existen mientras su opcion este activa. Se sincronizan tambien en cada
 // render (2026-11-11): ESTADO restaura la casilla de un enlace o del almacenamiento sin disparar
 // su `change`, y el bloque se quedaba oculto con la opcion marcada (el calculo si la contaba).
@@ -65,7 +65,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const ramTxt=m=>m.ram==null?'según hipervisor':m.ram<1024?`${m.ram} MB`:`${(m.ram/1024).toFixed(0)} GB`;
 const lvlTxt=m=>m.lvl==='chr'?'CHR':`nivel ${m.lvl}`;
-const celda=(t,b)=>t&&t[b]?t[b][1]:null;
+// La del motor: con 'imix' da la mezcla estimada (supuesto declarado), nunca una cifra de MikroTik.
+const celda=M.celda;
 const tope=v=>v==null?'sin tope':String(v);
 // PoE-out en vatios: los publicados (RB5009UPr) o los calculados con la tensión de la alimentación
 // elegida (el adaptador de la caja o una fuente de 48 V aparte).
@@ -339,8 +340,8 @@ function render(){
   const matrizDe=m=>{
     const p=m.pruebas;
     if(!p) return {titulo:'Tabla de pruebas de la ficha', filas:[['Sin tabla', m.ser==='CHR'?'CHR: MikroTik no publica cifras; las decide el hipervisor':'sin ficha leída']]};
-    const tres=t=>[1518,512,64].map(b=>`${b} B: ${fmt(celda(t,b))}`).join(' · ');
-    const tresI=t=>[1400,512,64].map(b=>`${b} B: ${fmt(celda(t,b))}`).join(' · ');
+    const tres=t=>[1518,512,64].map(b=>`${b} B: ${fmt(celda(t,b))}`).join(' · ')+` · IMIX estimado: ${fmt(celda(t,'imix'))}`;
+    const tresI=t=>[1400,512,64].map(b=>`${b} B: ${fmt(celda(t,b))}`).join(' · ')+` · IMIX estimado: ${fmt(celda(t,'imix'))}`;
     const filas=Object.entries(p.ruteo).map(([k,t])=>[M.CONFIGS[k]||k, tres(t)]);
     if(p.ipsec){
       const uno=p.ipsec.uno['aes128-sha1'], multi=p.ipsec.multi||{};
@@ -348,7 +349,7 @@ function render(){
       Object.entries(multi).forEach(([c,t])=>filas.push([`IPsec 256 túneles · ${M.CIFRADOS[c]||c}`, tresI(t)]));
     } else filas.push(['IPsec', 'la ficha no publica rendimiento IPsec']);
     return {titulo:'Tabla de pruebas de la ficha (RFC 2544, «all port»)', filas,
-      nota:m.url?`Fuente: ${esc(m.url)}. Mbps agregados de todos los puertos.`:''};
+      nota:(m.url?`Fuente: ${esc(m.url)}. Mbps agregados de todos los puertos. `:'')+'IMIX estimado: no lo publica MikroTik; lo calcula esta página con las tres columnas (7 × 64 B, 4 × 512 B y 1 × 1518 B, o 1400 B en IPsec).'};
   };
 
   // Cada enlace WAN, su puerto en ESTE equipo y el modulo de la matriz oficial.
@@ -583,10 +584,10 @@ function renderBom(){
     <p class="family">${esc(m.seg)} · RouterOS v7${m.url?` · <a href="${esc(m.url)}" target="_blank" rel="noopener">ficha oficial</a>`:''}</p>
     <div class="scroll"><table><thead><tr><th>Métrica</th><th>Valor</th></tr></thead><tbody>
     <tr><td>Precio sugerido</td><td class="n">${m.elp?esc(m.elp):'Consultar distribuidor'}</td></tr>
-    <tr><td>Ruteo fast path (1518 / 512 / 64 B)</td><td class="n">${p?[1518,512,64].map(b=>fmt(celda(p.ruteo.fastpath,b))).join(' / '):isChr?fmt(m.fwd)+' de licencia':'—'}</td></tr>
-    <tr><td>Ruteo con 25 reglas de filtro</td><td class="n">${p?[1518,512,64].map(b=>fmt(celda(p.ruteo.filtro,b))).join(' / '):'—'}</td></tr>
-    <tr><td>Ruteo con 25 colas simples</td><td class="n">${p?[1518,512,64].map(b=>fmt(celda(p.ruteo.colas,b))).join(' / '):'—'}</td></tr>
-    ${p&&p.ruteo.l3hw?`<tr><td>Ruteo L3HW (offload por hardware)</td><td class="n">${[1518,512,64].map(b=>fmt(celda(p.ruteo.l3hw,b))).join(' / ')}</td></tr>`:''}
+    <tr><td>Ruteo fast path (1518 / 512 / 64 B / IMIX estimado)</td><td class="n">${p?[1518,512,64,'imix'].map(b=>fmt(celda(p.ruteo.fastpath,b))).join(' / '):isChr?fmt(m.fwd)+' de licencia':'—'}</td></tr>
+    <tr><td>Ruteo con 25 reglas de filtro</td><td class="n">${p?[1518,512,64,'imix'].map(b=>fmt(celda(p.ruteo.filtro,b))).join(' / '):'—'}</td></tr>
+    <tr><td>Ruteo con 25 colas simples</td><td class="n">${p?[1518,512,64,'imix'].map(b=>fmt(celda(p.ruteo.colas,b))).join(' / '):'—'}</td></tr>
+    ${p&&p.ruteo.l3hw?`<tr><td>Ruteo L3HW (offload por hardware)</td><td class="n">${[1518,512,64,'imix'].map(b=>fmt(celda(p.ruteo.l3hw,b))).join(' / ')}</td></tr>`:''}
     <tr><td>IPsec 1 túnel / 256 túneles (AES-128, 1400 B)</td><td class="n">${p&&p.ipsec?`${fmt(celda(p.ipsec.uno['aes128-sha1'],1400))} / ${fmt(celda(p.ipsec.multi['aes128-sha1'],1400))}`:'<span class="warn">la ficha no publica IPsec</span>'}</td></tr>
     <tr><td>WireGuard</td><td class="n">MikroTik no lo publica</td></tr>
     <tr><td>CPU</td><td class="n">${esc(m.cpu||'—')}${m.cores?` · ${m.cores} núcleo${m.cores>1?'s':''}`:''}</td></tr>

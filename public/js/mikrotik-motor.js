@@ -35,8 +35,21 @@
     1518: { n: 'Paquetes grandes (1518 B)', d: 'descargas, video, respaldos', ipsec: 1400 },
     512: { n: 'Tráfico mixto (512 B)', d: 'empresa e Internet típico', ipsec: 512 },
     64: { n: 'Paquetes pequeños (64 B)', d: 'VoIP, juegos, peor caso / DDoS', ipsec: 64 },
+    imix: { n: 'Mezcla IMIX estimada (64/512/1518 B, 7:4:1)', d: 'tráfico real con tamaños mezclados', ipsec: 'imix' },
   };
   const TRAMA_DEFECTO = 512;
+
+  /* MEZCLA IMIX (2026-12-15, encargo del dueño: «Puedes medir diferentes paquetes y MIX»). MikroTik
+     no publica IMIX en ninguna ficha (solo las columnas de 1518/1400, 512 y 64 B). La mezcla se
+     ESTIMA con esas tres columnas y es un SUPUESTO DECLARADO, nunca una cifra del fabricante:
+       - proporción por número de paquetes del IMIX simple: 7 pequeños, 4 medianos y 1 grande. El
+         IMIX simple usa 64/576/1500 B; aquí van las columnas publicadas más cercanas (64, 512 y
+         1518 B en ruteo; 64, 512 y 1400 B en IPsec);
+       - cada paquete ocupa al equipo el tiempo que marca su columna (1 / kpps), así que la mezcla
+         reenvía 1 / Σ(fracción / kpps) paquetes por segundo, y en Mbps eso por el tamaño medio.
+     Sin las tres celdas no hay mezcla: el modelo se aparta con su motivo, como con cualquier celda. */
+  const MEZCLA_IMIX = [[64, 7], [512, 4], ['grande', 1]];
+  const etiquetaTrama = (t) => (t === 'imix' ? 'IMIX estimado' : `${t} B`);
 
   const CONFIGS = {
     fastpath: 'Ruteo fast path (sin firewall ni colas)',
@@ -91,7 +104,25 @@
   }
 
   function celda(tabla, bytes) {
+    if (bytes === 'imix') return celdaMezcla(tabla);
     return tabla && tabla[bytes] ? tabla[bytes][1] : null;
+  }
+
+  // La mezcla IMIX con las celdas [kpps, Mbps] de una fila (ver MEZCLA_IMIX). null sin las tres.
+  function celdaMezcla(tabla) {
+    if (!tabla) return null;
+    const grande = tabla[1518] ? 1518 : tabla[1400] ? 1400 : null;
+    if (!grande) return null;
+    const total = MEZCLA_IMIX.reduce((a, [, n]) => a + n, 0);
+    let tiempo = 0; let bytes = 0;
+    for (const [b0, n] of MEZCLA_IMIX) {
+      const b = b0 === 'grande' ? grande : b0;
+      const c = tabla[b];
+      if (!c || !(c[0] > 0)) return null;
+      tiempo += (n / total) / c[0];
+      bytes += (n / total) * b;
+    }
+    return Math.round((1 / tiempo) * bytes * 8 / 1000 * 10) / 10;
   }
 
   function maxFeeds(m, bgpRam) {
@@ -397,7 +428,7 @@
     const conc = modo === 'hub' ? Math.min(100, num(esc.conc, 100)) : 100;
     const head = num(esc.head, 0);
     const dirMult = Number(esc.dirMult) === 1 ? 1 : 2;
-    const trama = TRAMAS[esc.trama] ? Number(esc.trama) : TRAMA_DEFECTO;
+    const trama = !TRAMAS[esc.trama] ? TRAMA_DEFECTO : esc.trama === 'imix' ? 'imix' : Number(esc.trama);
     const perfil = PERFILES[esc.perfil] ? esc.perfil : 'ruteo';
     const cifrado = CIFRADOS[esc.cifrado] ? esc.cifrado : 'aes128-sha1';
     const virtual = !!esc.virtual;
@@ -480,13 +511,13 @@
             ? `la ficha solo publica un túnel con AES-128-CBC + SHA1, no con ${CIFRADOS[cifrado]}`
             : `la ficha no publica 256 túneles con ${CIFRADOS[cifrado]}` };
         }
-        return { cap: celda(fila, bytesIpsec), fila: `${tuneles === 'uno' ? '1 túnel' : '256 túneles'} · ${CIFRADOS[cifrado]} · ${bytesIpsec} B` };
+        return { cap: celda(fila, bytesIpsec), fila: `${tuneles === 'uno' ? '1 túnel' : '256 túneles'} · ${CIFRADOS[cifrado]} · ${etiquetaTrama(bytesIpsec)}` };
       }
       let cap = Infinity; let fila = null;
       for (const k of c.cfg) {
         const v = celda(p.ruteo[k], trama);
         if (v == null) return { cap: null, motivo: `la ficha no publica «${CONFIGS[k]}»` };
-        if (v < cap) { cap = v; fila = `${CONFIGS[k]} · ${trama} B`; }
+        if (v < cap) { cap = v; fila = `${CONFIGS[k]} · ${etiquetaTrama(trama)}`; }
       }
       return { cap, fila };
     };
@@ -572,8 +603,9 @@
         avisos.push(esc0 + (wan.gobierna ? ` Gobierna la falla del enlace ${wan.gobierna.cae.n}: el respaldo es más rápido que lo que sustituye y en ese escenario el equipo reenvía ${fmt(wan.gobierna.mbps)}.` : ''));
         avisos.push(...comportamiento(enlaces));
       }
-      if (respaldoCifrado && perfil === 'ruteo') avisos.push(`Respaldo cifrado: con la MPLS caída el tráfico corporativo cruza Internet por IPsec. Cada equipo se comprueba además con su celda IPsec (${tuneles === 'uno' ? 'un túnel' : '256 túneles'}, ${CIFRADOS[cifrado]}, ${bytesIpsec} B) contra ${fmt(needIpsecRespaldo)}. Si el respaldo no se cifra, desmárquelo.`);
+      if (respaldoCifrado && perfil === 'ruteo') avisos.push(`Respaldo cifrado: con la MPLS caída el tráfico corporativo cruza Internet por IPsec. Cada equipo se comprueba además con su celda IPsec (${tuneles === 'uno' ? 'un túnel' : '256 túneles'}, ${CIFRADOS[cifrado]}, ${etiquetaTrama(bytesIpsec)}) contra ${fmt(needIpsecRespaldo)}. Si el respaldo no se cifra, desmárquelo.`);
       if (enlaces.some((e) => e.medio === 'indiferente') && enlaces.length > 1) avisos.push('Hay enlaces sin entrega definida (cobre o fibra): se les busca un puerto de su velocidad, pero no se recomienda módulo hasta saber qué entrega el operador.');
+      if (trama === 'imix') avisos.push('Mezcla IMIX: MikroTik no la publica. Es una ESTIMACIÓN de esta página con las tres columnas de la ficha: 7 paquetes de 64 B, 4 de 512 B y 1 de 1518 B (en IPsec, de 1400 B) por cada 12, cada uno con el tiempo que marca su columna. Sirve para comparar equipos; para comprometer un caudal, la celda publicada más cercana es la de 512 B.');
       if (trama === 64) avisos.push('Paquetes de 64 B: es el peor caso que publica MikroTik (VoIP pura, juegos, DDoS). Un tráfico real mezcla tamaños: si el perfil no es ese, la columna de 512 B es la más cercana a un tráfico mixto.');
     }
 
@@ -614,8 +646,8 @@
     L.push(`| Enlaces WAN | peor escenario (normal o con un principal caído); un enlace sin velocidad toma la demanda | ${fmt(ev.wan.baja)} de bajada / ${fmt(ev.wan.sube)} de subida |`);
     L.push(`| Sentidos | ${ev.dirMult === 2 ? 'los dos a la vez: bajada + subida (la prueba «all port» suma todos los puertos)' : 'uno solo: el sentido mayor'} | ${fmt(ev.dirMult === 2 ? ev.wan.agregado : ev.wan.caudal)} |`);
     L.push(`| Margen de crecimiento | +${ev.head} % sobre lo que procesa el equipo (no sobre el puerto) | **${fmt(ev.need)}** (${fmt(ev.porSentido)} por sentido) |`);
-    if (ev.perfil === 'ruteo') L.push(`| Fila de la tabla | ${ev.configs.map((k) => CONFIGS[k]).join(' y ')} | ${TRAMAS[ev.trama].n} |`);
-    if (ev.perfil === 'ipsec') L.push(`| Fila de la tabla | IPsec ${ev.tuneles === 'uno' ? 'un túnel' : '256 túneles'}, ${CIFRADOS[ev.cifrado]} | ${ev.bytesIpsec} B |`);
+    if (ev.perfil === 'ruteo') L.push(`| Fila de la tabla | ${ev.configs.map((k) => CONFIGS[k]).join(' y ')} | ${TRAMAS[ev.trama].n}${ev.trama === 'imix' ? ' (supuesto de esta página, no cifra de MikroTik)' : ''} |`);
+    if (ev.perfil === 'ipsec') L.push(`| Fila de la tabla | IPsec ${ev.tuneles === 'uno' ? 'un túnel' : '256 túneles'}, ${CIFRADOS[ev.cifrado]} | ${etiquetaTrama(ev.bytesIpsec)}${ev.bytesIpsec === 'imix' ? ' (supuesto: 7 × 64 B, 4 × 512 B y 1 × 1400 B)' : ''} |`);
     const r = ev.req;
     if (r.feeds) L.push(`| BGP full table | ${r.feeds} feed(s), supuesto de RAM declarado | ${(ramParaFeeds(r.feeds, c.bgpRam || { baseMb: 384, firstFeedMb: 1200, extraFeedMb: 900 }) / 1024).toFixed(1)} GB |`);
     if (r.ppp) L.push(`| Túneles PPPoE/PPTP/L2TP | tope por nivel de licencia | ${r.ppp} |`);
@@ -675,7 +707,7 @@
 
   // Sube cuando una misma entrada puede dar otra recomendacion o otra lista; viaja a «Supuestos»
   // (fase 2 de la auditoria del 2026-11-09, ADR-1).
-  const VERSION_MOTOR = '1.0.0';
+  const VERSION_MOTOR = '1.1.0';
 
   /* LA LISTA DE MATERIALES (fase 2 de la auditoria del 2026-11-09, ADR-1, corte 5). Las filas que
      renderBom() armaba entre el pintado, sin DOM: la pagina lee lo elegido (opticas adicionales, AP,
@@ -726,7 +758,7 @@
     return filas;
   }
 
-  return { VERSION_MOTOR, lineasBom, TRAMAS, TRAMA_DEFECTO, CONFIGS, FIREWALL, CIFRADOS, PERFILES, TUNELES_MEDIDOS,
+  return { VERSION_MOTOR, lineasBom, TRAMAS, TRAMA_DEFECTO, MEZCLA_IMIX, celda, celdaMezcla, etiquetaTrama, CONFIGS, FIREWALL, CIFRADOS, PERFILES, TUNELES_MEDIDOS,
     TIPOS_ENLACE, ROLES, MEDIOS, MAX_ENLACES, MODULOS, NOTA_BIDI, ALCANCE_COBRE_KM,
     configuraciones, evaluar, memoria, maxFeeds, ramParaFeeds, fmt, presupuestoPoe, FUENTE_48,
     normalizarEnlaces, escenariosWan, asignarPuertos, comportamiento, etiquetaEnlace };
