@@ -531,16 +531,18 @@ function render(){
       const m = candidatos.find(x => x.id === id);
       if(!m) return;
       pintarDependientes(m);
+      pintarAvisos(ev, p, m.id);
       llevarABom(m.id);
     },
   });
   const elegido = candidatos.find(m => m.id === elegidoId) || pick;
+  pintarAvisos(ev, p, elegido.id);
   pintarDependientes(elegido);
   sincronizarConBom(elegido);
 }
 
 // Avisos que no son de un equipo sino del escenario.
-function pintarAvisos(ev, p){
+function pintarAvisos(ev, p, elegidoId = FICHA.elegido('verdict')){
   const L = [];
   if(ev.tlsEnRouter) L.push('<div class="callout" role="note"><p><b>Descifrado TLS en el router: ninguna ficha lo publica.</b> Ningún Secure Router, Catalyst ni Meraki de este catálogo publica caudal con inspección TLS, así que no se deriva de otra cifra. Si la salida a Internet necesita descifrado, va en un <b>firewall dedicado</b> o en un servicio <b>SSE en la nube</b>: cambia «Seguridad de la salida a Internet».</p></div>');
   if(p.seguridad === 'desacoplada' && ev.demanda.diaNeed > 0){
@@ -558,7 +560,10 @@ function pintarAvisos(ev, p){
   if(ev.enlacesCaudal) L.push(`<div class="callout" role="note"><p><b>El caudal no cabe en la entrega de los enlaces principales.</b> Se declaran ${fmt(ev.enlacesCaudal.bw)} por sentido y los principales entregan ${fmt(ev.enlacesCaudal.cabe)}: revisar la entrega de los enlaces o el caudal.</p></div>`);
   // Fin de venta anunciado (motor 1.1.0): el más ajustado tiene boletín de fin de venta y se propone
   // un vigente sin anuncio; se dice cuál quedó atrás y por qué, para quien amplía un parque de ese modelo.
-  if(ev.finVentaEvitado && ev.recomendado){
+  // Solo mientras la ficha enseña el recomendado: si alguien eligió a mano el anunciado (para ampliar
+  // un parque), el recuadro contradiría su elección.
+  // render() la vuelve a pintar con la elección de esta ficha, no la de la anterior.
+  if(ev.finVentaEvitado && ev.recomendado && (!elegidoId || elegidoId === ev.recomendado.id)){
     const fv = ev.finVentaEvitado;
     L.push(`<div class="callout info" role="note"><p><b>Se propone el ${esc(ev.recomendado.id)} y no el ${esc(fv.m.id)}.</b> El ${esc(fv.m.id)} también cumple y es el más ajustado, pero Cisco ya anunció su fin de venta (último día de pedido: <b>${esc(fv.lastOrder || 'sin fecha')}</b>${fv.sucesor ? `; sucesor según el boletín: ${esc(fv.sucesor)}` : ''}). Para ampliar un parque instalado de ese modelo se puede elegir a mano en la ficha.</p></div>`);
   }

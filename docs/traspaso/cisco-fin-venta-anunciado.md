@@ -5,7 +5,7 @@
 - **Cuenta:** (no consta)
 - **Estado:** en revisión (PR abierto; fusionar espera el sí del dueño)
 - **Actualizado:** 2026-12-14 21:30
-- **Archivos que toca:** public/js/cisco-motor.js, public/js/dimensionador-cisco-catalyst8k.js, test/cisco-fin-venta-anunciado.test.js
+- **Archivos que toca:** public/js/cisco-motor.js, public/js/dimensionador-cisco-catalyst8k.js, test/cisco-fin-venta-anunciado.test.js, scripts/contrastes/cisco.js
 - **Siguiente paso:** esperar CI y el sí del dueño para fusionar; al fusionar, entrega en docs/entregas, RELEVO/PENDIENTES y borrar este traspaso
 
 ## Encargo del dueño
@@ -25,6 +25,8 @@
 - La medición de equivalencias vigila `cisco-bom` (por public/js/cisco-motor.js), `cisco-orden` (por public/js/cisco-motor.js, public/js/dimensionador-cisco-catalyst8k.js): se corre en cada PR; un cambio a propósito se declara con `equivalencia-acepta: <caso>: <motivo>`.
 
 - Medido el 2026-12-15 con los escenarios del contrato: 14 de 60 recomendaban un Catalyst 8200/8300/8500 con boletín de fin de venta mientras un Secure Router G2 sin anuncio cumplía; tras el cambio, 0. La regla va en el motor de Cisco y no en `FICHA.recomendar` para no mover a los demás fabricantes sin medir (en Juniper, Huawei, MikroTik, Nokia y Aruba se midieron 0 casos).
+- Revisión de código: un legacy o un EoL (rango distinto de 0) ya no gana a un vigente anunciado (`sinAnuncio` exige rango 0); el recuadro «Se propone…» solo se ve mientras la ficha enseña el recomendado, y se repinta con la elección de la ficha actual.
+- Contraste Cisco: 4 de 12 escenarios cambian de recomendado (Catalyst anunciado → Secure Router G2 vigente); medido con una réplica en Node que reproduce exacto los 8 que no cambian. Pantallas de CI lo confirma en Chromium.
 - `cisco-orden`: 148 de 1.080 casos cambian de recomendado, todos de un anunciado a un vigente sin anuncio; el orden de candidatos no cambia. `cisco-bom`: 0 diferencias.
 
 ## Verificación

@@ -914,7 +914,9 @@
     // contrato con recomendado proponían un Catalyst 8200/8300/8500 cuyo boletín ya anuncia el fin de
     // venta, con un Secure Router G2 sin anuncio que también cumplía. Misma regla que Fortinet 7.5.0
     // (FIN_VENTA_ANUNCIADO): el anunciado se recomienda solo si ningún vigente sin anuncio cumple.
-    const sinAnuncio = (m) => !m.eolAnnounced;
+    // Vigente (rango 0) y sin anuncio: una línea anterior o un fuera de venta no gana a un vigente
+    // anunciado, que es la regla de FICHA (lo anterior solo si nada vigente cumple).
+    const sinAnuncio = (m) => rango(m) === 0 && !m.eolAnnounced;
     const recomendado = typeof o.recomendar === 'function' ? o.recomendar(orden, sinAnuncio) : orden.find(sinAnuncio) || orden[0] || null;
     // El que habría salido sin la regla, para decirlo en la página: el primero recomendable del orden.
     const primero = typeof o.recomendar === 'function' ? o.recomendar(orden) : orden[0] || null;
