@@ -22,9 +22,9 @@ const BASE_LINEA = [
   { n: '450 Mbps con PoE y Wi-Fi', bw: 450, perfil: 'fwd', sdwan: false, poe: true, wifi: true, wan: false,
     recomendado: 'AR651W-8P', need: '1.2 Gbps', nCandidatos: 1 },
   { n: '300 Mbps IPsec sin SD-WAN', bw: 300, perfil: 'ipsec', sdwan: false, poe: false, wifi: false, wan: false,
-    recomendado: 'AR5710-S8T2S', need: '780 Mbps', nCandidatos: 36 },  // 21 hasta el 2026-10-12: +9 AR5710-H, +AR5710I-RU, +2 AR6000; 33 hasta el 2026-10-14: +3 AR502H-V2
+    recomendado: 'AR5710-S8T2S', need: '780 Mbps', nCandidatos: 42 },  // 21 hasta el 2026-10-12: +9 AR5710-H, +AR5710I-RU, +2 AR6000; 33 hasta el 2026-10-14: +3 AR502H-V2; 36 hasta el 2026-12-15: +AR651W, AR651EW, AR657W y +3 AR5710-SE del portafolio Claro
   { n: '300 Mbps con 4G/5G integrado', bw: 300, perfil: 'fwd', sdwan: false, poe: false, wifi: false, wan: true,
-    recomendado: 'AR5710-S8T2X-LTE4EA', need: '780 Mbps', nCandidatos: 12 },  // 4 hasta el 2026-10-12: +4 AR5710-H con celular y +AR5710I-RU; 9 hasta el 2026-10-14: +3 AR502H-V2 (empatan en reenvío y van detrás por ser industriales)
+    recomendado: 'AR5710-S8T2X-LTE4EA', need: '780 Mbps', nCandidatos: 14 },  // 12 hasta el 2026-12-15: +AR5710-S8TWDSE-LTE4EA y +AR5710-S8P1XDSE-2LTE4EA del portafolio Claro; 4 hasta el 2026-10-12: +4 AR5710-H con celular y +AR5710I-RU; 9 hasta el 2026-10-14: +3 AR502H-V2 (empatan en reenvío y van detrás por ser industriales)
 ];
 
 module.exports = {

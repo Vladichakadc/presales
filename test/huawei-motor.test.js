@@ -512,7 +512,11 @@ test('2026-10-12 · apsMax null (AR6000) no descarta por «0 APs»: se declara q
 
 // ── Capacidades SD-WAN de las fichas (2026-10-14) ───────────────────────────────────────────
 test('2026-10-14 · cada AR trae sus capacidades SD-WAN de la ficha y el tope de túneles queda sin dato con su motivo', () => {
-  const ar = MODELS.filter((m) => m.cls === 'AR');
+  // El AR631I-LTE4EA (2026-12-15) no publica cifras ni paquetes SD-WAN en su ficha: sin `capSdwan`,
+  // nunca uno prestado de otra serie. Es el único AR así.
+  const sinFicha = MODELS.filter((m) => m.cls === 'AR' && !m.capSdwan).map((m) => m.id);
+  assert.deepStrictEqual(sinFicha, ['AR631I-LTE4EA']);
+  const ar = MODELS.filter((m) => m.cls === 'AR' && m.capSdwan);
   for (const m of ar) {
     assert.ok(m.capSdwan, `${m.id} sin capacidades SD-WAN`);
     assert.strictEqual(m.capSdwan.evpn, true, `${m.id}: todas las fichas AR listan SD-WAN EVPN`);
