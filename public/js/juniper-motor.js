@@ -147,20 +147,23 @@
     const x = extra || {};
     const cpsNeed = Number(x.cpsNeed) || 0;
     const tambien = (x.tambien || []).filter((t) => t && t !== k);
-    let sinCifra = 0, outBySess = 0, outByCps = 0, outByTambien = 0, sinDatoEje = 0;
+    let sinCifra = 0, outBySess = 0, outByCps = 0, outByTambien = 0, sinCifraTambien = 0, sinDatoEje = 0;
     const outByPqc = [];
+    // Una cifra de escala a 0 es un hueco del catálogo, no un tope: cuenta como sin dato.
+    const sinDato = (v) => !(Number(v) > 0);
     const candidatos = (models || []).filter((m) => {
-      if (m[k] == null || tambien.some((t) => m[t] == null)) { sinCifra++; return false; }
+      if (m[k] == null) { sinCifra++; return false; }
       if (m[k] < need) return false;
+      if (tambien.some((t) => m[t] == null)) { sinCifraTambien++; return false; }
       if (tambien.some((t) => m[t] < need)) { outByTambien++; return false; }
-      if ((sessNeed && m.sess == null) || (cpsNeed && m.cps == null)) { sinDatoEje++; return false; }
+      if ((sessNeed && sinDato(m.sess)) || (cpsNeed && sinDato(m.cps))) { sinDatoEje++; return false; }
       if (sessNeed && m.sess < sessNeed) { outBySess++; return false; }
       if (cpsNeed && m.cps < cpsNeed) { outByCps++; return false; }
       const mot = PQC.motivo(m, pqc);
       if (mot) { outByPqc.push({ id: m.id, motivo: mot }); return false; }
       return true;
     });
-    return { candidatos, sinCifra, outBySess, outByCps, outByTambien, sinDatoEje, outByPqc };
+    return { candidatos, sinCifra, outBySess, outByCps, outByTambien, sinCifraTambien, sinDatoEje, outByPqc };
   }
 
   // NAT de origen con asignación por bloques de puertos (PBA). Prefijo: el menor que contiene
@@ -237,7 +240,7 @@
       const candidatos = ordenar(r.candidatos, k, o.rango);
       const apartados = { sinCifra: r.sinCifra, outByPqc: r.outByPqc };
       if ('outBySess' in r) apartados.outBySess = r.outBySess;
-      for (const c of ['outByCps', 'outByTambien', 'sinDatoEje']) if (r[c]) apartados[c] = r[c];
+      for (const c of ['outByCps', 'outByTambien', 'sinCifraTambien', 'sinDatoEje']) if (r[c]) apartados[c] = r[c];
       return { version: VERSION_MOTOR, ...base, k, candidatos, recomendado: recomendar(candidatos), apartados };
     };
     if (e.plat === 'ssr') {

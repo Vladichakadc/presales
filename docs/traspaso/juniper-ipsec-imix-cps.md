@@ -5,7 +5,7 @@
 - **Cuenta:** (no consta)
 - **Estado:** en revisión (PR abierto; fusionar espera el sí del dueño)
 - **Actualizado:** 2026-12-14 21:30
-- **Archivos que toca:** public/js/juniper-motor.js, public/js/dimensionador-juniper-srx.js, public/dimensionador-juniper-srx.html, test/juniper-ipsec-imix-cps.test.js, test/juniper-motor.test.js, test/juniper-motor-orden.test.js
+- **Archivos que toca:** public/js/juniper-motor.js, public/js/dimensionador-juniper-srx.js, public/dimensionador-juniper-srx.html, test/juniper-ipsec-imix-cps.test.js, test/juniper-motor.test.js, test/juniper-motor-orden.test.js, scripts/contrastes/juniper.js, scripts/equivalencias/juniper-orden.js
 - **Siguiente paso:** esperar CI y el sí del dueño para fusionar; al fusionar, entrega en docs/entregas, RELEVO/PENDIENTES y borrar este traspaso
 
 ## Encargo del dueño
@@ -26,7 +26,7 @@
 - La medición de equivalencias vigila `juniper-orden` (por public/js/juniper-motor.js, public/js/dimensionador-juniper-srx.js): se corre en cada PR; un cambio a propósito se declara con `equivalencia-acepta: <caso>: <motivo>`.
 
 - Medido el 2026-12-15 en la página (13 caudales, 30 % de margen): con solo IPsec, 8 de 13 recomendaban un equipo cuya cifra IMIX no llega (100 Mbps: SRX300, 116 Mbps IMIX frente a 130 pedidos); con IPS o Threat Prevention más túnel, 3 de 26.
-- `juniper-orden`: 0 diferencias en 2.808 casos (sus casos usan `k: vpn` sin `ipsec`, y ningún caso llega a un tope de conexiones por segundo).
+- `juniper-orden`: se añaden casos con la capa IPsec IMIX, el túnel con IPS o Threat Prevention y una vida de sesión de 1 s; 26 de 2.925 casos cambian, todos en esos casos nuevos (la base no conoce `ipsec` ni `vidaSesionS`). El contraste de la página «IPsec de 2 Gbps» pasa del SRX380 al SRX1600.
 - Las fichas de los 12 SRX traen `vpnImix`, `sess` y `cps`: la regla de «sin dato aparta» no aparta hoy a ninguno.
 
 ## Verificación

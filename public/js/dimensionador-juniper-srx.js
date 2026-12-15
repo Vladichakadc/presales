@@ -269,12 +269,13 @@ function render() {
   const { sessNeed } = ev;
   const { sinCifra, outBySess, outByPqc } = ev.apartados;
   const ejes = { cpsNeed: ev.cpsNeed, vida: ev.vidaSesionS, tambien: ev.tambien };
+  const cumplen = new Set(ev.candidatos.map((m) => m.id));
   const ordenados = ev.candidatos;
   const pick = ev.recomendado;
   lastPick = pick;
   hayCandidato = !!pick;
   sincronizarConBom(pick);
-  pintarEscala(MODELS, ef.k, need, pick, CAPA_INFO[ef.k].n);
+  pintarEscala(MODELS, ef.k, need, pick, CAPA_INFO[ef.k].n, cumplen);
 
   if (!pick) {
     const why = [];
@@ -283,6 +284,7 @@ function render() {
     if (sinCifra) why.push(`<li><b>${sinCifra}</b> modelo(s) quedaron fuera porque <b>el catálogo no publica su cifra en esta capa</b>. No se sustituye por la de otra capa: son mediciones distintas y hacerlo es lo que produce propuestas que se quedan cortas por un orden de magnitud. Se pueden consultar en la pestaña de BOM.</li>`);
     if (outBySess) why.push(`<li><b>${outBySess}</b> modelo(s) descartado(s) por sesiones concurrentes: hacen falta ${miles(sessNeed)}.</li>`);
     if (ev.apartados.outByCps) why.push(`<li><b>${ev.apartados.outByCps}</b> modelo(s) descartado(s) por conexiones nuevas por segundo: hacen falta ${miles(ev.cpsNeed)} (sesiones entre una vida media de ${ev.vidaSesionS} s).</li>`);
+    if (ev.apartados.sinCifraTambien) why.push(`<li><b>${ev.apartados.sinCifraTambien}</b> modelo(s) llegan a la capa pero el catálogo no trae su cifra <b>IPsec VPN (IMIX)</b>, que el túnel exige.</li>`);
     if (ev.apartados.outByTambien) why.push(`<li><b>${ev.apartados.outByTambien}</b> modelo(s) llegan a la capa pero no a la cifra <b>IPsec VPN (IMIX)</b>, que el túnel también exige.</li>`);
     if (ev.apartados.sinDatoEje) why.push(`<li><b>${ev.apartados.sinDatoEje}</b> modelo(s) apartado(s) porque el catálogo no trae su cifra de sesiones o de conexiones por segundo: no se dan por buenos sin dato.</li>`);
     if (outByPqc.length) why.push(`<li><b>${outByPqc.length}</b> modelo(s) que cumplen la capa apartado(s) por la criptografía post-cuántica exigida: ${outByPqc.map((x) => `${esc(x.id)} (${esc(x.motivo)})`).join('; ')}.</li>`);
@@ -312,12 +314,12 @@ function render() {
       const m = MODELS.find((x) => x.id === id);
       if (!m) return;
       pintarPerf(m, ef.k); pintarResumen(m, ef, need, sessNeed, ejes);
-      pintarEscala(MODELS, ef.k, need, m, CAPA_INFO[ef.k].n);
+      pintarEscala(MODELS, ef.k, need, m, CAPA_INFO[ef.k].n, cumplen);
       $('pickModel').value = id; renderBom();
     },
   });
   const elegido = MODELS.find((m) => m.id === FICHA.elegido('verdict')) || pick;
-  if (elegido !== pick) pintarEscala(MODELS, ef.k, need, elegido, CAPA_INFO[ef.k].n);
+  if (elegido !== pick) pintarEscala(MODELS, ef.k, need, elegido, CAPA_INFO[ef.k].n, cumplen);
   pintarPerf(elegido, ef.k);
   pintarResumen(elegido, ef, need, sessNeed, ejes);
 }
@@ -327,7 +329,7 @@ function medidoresDe(m, k, need, sessNeed, ejes) {
   for (const t of (ejes && ejes.tambien) || []) {
     if (m[t] != null) med.push({ etq: `${CAPA_INFO[t].n} (el túnel)`, val: need, tope: m[t], txt: `${fmt(need)} / ${fmt(m[t])}` });
   }
-  if (ejes && ejes.cpsNeed && m.cps != null) {
+  if (ejes && ejes.cpsNeed && m.cps > 0) {
     med.push({ etq: 'Conexiones nuevas por segundo', val: ejes.cpsNeed, tope: m.cps, txt: `${miles(ejes.cpsNeed)} / ${miles(m.cps)}` });
   }
   if (m.sess != null) {
@@ -362,7 +364,7 @@ function porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc, ejes) {
       ? `<b class="warn">Manda la tabla de sesiones:</b> ${Math.round(oSe * 100)} % frente al ${Math.round(oTh * 100)} % de throughput. Perfil de muchas sesiones y poco caudal.`
       : `El throughput manda sobre las sesiones: ${Math.round(oTh * 100)} % de la capa frente a ${(oSe * 100).toFixed(2)} % de la tabla de sesiones.`);
   }
-  if (ejes && ejes.cpsNeed && m.cps != null) {
+  if (ejes && ejes.cpsNeed && m.cps > 0) {
     f.push(`Conexiones nuevas por segundo: hacen falta <b>${miles(ejes.cpsNeed)}</b> (las sesiones entre una vida media de ${ejes.vida} s, supuesto que se cambia en el campo) frente a <b>${miles(m.cps)}</b> publicadas: ${Math.round(ejes.cpsNeed / m.cps * 100)} %.`);
   } else if (m.cps != null) f.push(`Conexiones nuevas por segundo publicadas: <b>${miles(m.cps)}</b>.`);
   for (const t of (ejes && ejes.tambien) || []) {
@@ -540,7 +542,7 @@ function limpiarEscala() {
   need.style.left = '0%'; $('needLbl').textContent = '—';
   $('track').querySelectorAll('.dot,.tick,.pickLabel').forEach((e) => e.remove());
 }
-function pintarEscala(lista, k, needMbps, elegido, nombre) {
+function pintarEscala(lista, k, needMbps, elegido, nombre, cumplen) {
   const track = $('track'); if (!track) return;
   limpiarEscala();
   const caps = lista.map((m) => m[k]).filter((v) => typeof v === 'number' && v > 0);
@@ -564,7 +566,10 @@ function pintarEscala(lista, k, needMbps, elegido, nombre) {
   for (const m of lista) {
     if (typeof m[k] !== 'number') continue;
     const d = document.createElement('div');
-    d.className = `dot${m[k] >= needMbps ? ' ok' : ''}${elegido && m.id === elegido.id ? ' pick' : ''}`;
+    // `cumplen` (1.1.0): los que el motor deja pasar; con el túnel o las conexiones por segundo,
+    // llegar a la capa no basta, y la escala no puede pintar en verde a quien el motor aparta.
+    const ok = cumplen ? cumplen.has(m.id) : m[k] >= needMbps;
+    d.className = `dot${ok ? ' ok' : ''}${elegido && m.id === elegido.id ? ' pick' : ''}`;
     d.style.left = `${x(m[k])}%`; d.title = `${m.id}: ${fmt(m[k])}`;
     track.appendChild(d);
     if (elegido && m.id === elegido.id) { lbl.textContent = m.id; lbl.style.left = `${x(m[k])}%`; lbl.hidden = false; }
@@ -799,6 +804,13 @@ BOM.montarPerfiles({
    otra recomendacion. Ahora el escenario viaja en la URL; ya no se guarda entre sesiones
    (ver /js/estado.js). */
 document.addEventListener('DOMContentLoaded', () => {
+  // Un enlace de antes del motor 1.1.0 trae la capa IPsec como `capaSeg=vpn`; hoy el botón es
+  // `vpnImix`. Sin esto la capa se quedaría en IPS sin aviso (estado.js no encuentra el botón).
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('capaSeg') === 'vpn') {
+    qs.set('capaSeg', 'vpnImix');
+    history.replaceState(history.state, '', `${location.pathname}?${qs}${location.hash}`);
+  }
   const st = ESTADO.vincular({ campos: CAMPOS_ENLACE });
   const anclaje = document.querySelector('.tabs') || document.querySelector('.masthead');
   if (anclaje && anclaje.parentNode) {
