@@ -71,8 +71,9 @@ const BASE_LINEA = [
   // fuera de venta no son candidatos en compra nueva desde la etapa 7). Sin el, un motor
   // que se rompiera y apartara a todo el mundo daria listas cortas en los seis de arriba y
   // pasaria por «el eje funciona».
+  // 2026-12-15 (PR #219, motor 7.6.0, mejora 5): el 1200G y el 1201G entran con cifras objetivo; sin SSL ni topes publicados, solo compiten donde el escenario no pide esos ejes. +2 candidatos; recomendado y need iguales.
   { n: 'control · 100 Mbps sin limites declarados', rol: 'none', bw: 100, techo: '100',
-    recomendado: 'FortiGate 30G', nCandidatos: 52 },
+    recomendado: 'FortiGate 30G', nCandidatos: 54 },
 ];
 
 
