@@ -423,12 +423,24 @@ test('2026-10-12 · con los valores por defecto el escenario no cambia', () => {
   assert.strictEqual(r.escalada, null);
 });
 
-test('2026-10-12 · el perfil de tráfico divide la necesidad y fija los bytes de los Mpps', () => {
+test('2026-10-12 · el perfil de paquetes cortos divide la necesidad y fija los bytes de los Mpps', () => {
   const r = ev({ trafico: 'voip' });
-  assert.ok(Math.abs(r.need - (300 * 2 * 1.3) / 0.55) < 1e-6);
+  assert.ok(Math.abs(r.need - (300 * 2 * 1.3) / (250 / 340)) < 1e-6);
   assert.strictEqual(r.bytesMpps, 250);
-  assert.ok(Math.abs(r.needMpps - r.need / (250 * 8)) < 1e-9);
+  // Los Mpps se cuentan sobre la necesidad sin el factor: el paquete corto no se castiga dos veces.
+  assert.ok(Math.abs(r.needMpps - (300 * 2 * 1.3) / (250 * 8)) < 1e-9);
   assert.ok(r.avisos.some((a) => /supuesto de diseño/.test(a)));
+});
+
+test('2026-12-15 · un perfil con paquetes más grandes que el IMIX no pide más equipo', () => {
+  // Ficha AR5710-H R26C00: el caudal sube con el tamaño de paquete (IMIX < 512 B < 1400 B).
+  for (const trafico of ['ent', 'isp', 'dci']) {
+    const r = ev({ trafico });
+    assert.strictEqual(r.factorTrafico, 1, trafico);
+    assert.strictEqual(r.need, 300 * 2 * 1.3, trafico);
+    assert.ok(Math.abs(r.needMpps - r.need / (r.bytesMpps * 8)) < 1e-9, trafico);
+    assert.ok(r.avisos.some((a) => /supuesto de diseño/.test(a)), trafico);
+  }
 });
 
 test('2026-10-12 · A-FEC suma su paridad y es editable', () => {

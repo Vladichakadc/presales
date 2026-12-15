@@ -225,7 +225,7 @@ module.exports = {
       };
     };
     const voip = await sup('bw=200&trafico=voip');
-    out.push({ n: 'Supuestos · perfil VoIP: 200 Mbps × 2 × 1,3 ÷ 0,55 = 945 Mbps', ok: voip.need === '945 Mbps' && /supuesto de diseño/.test(voip.avisos), detalle: `necesidad ${voip.need}` });
+    out.push({ n: 'Supuestos · perfil VoIP: 200 Mbps × 2 × 1,3 ÷ (250/340) = 707 Mbps', ok: voip.need === '707 Mbps' && /supuesto de diseño/.test(voip.avisos), detalle: `necesidad ${voip.need}` });
     const fec = await sup('bw=300&fec=1');
     out.push({ n: 'Supuestos · A-FEC: 300 Mbps × 2 × 1,3 × 1,2 = 936 Mbps', ok: fec.need === '936 Mbps' && /A-FEC activo: \+20 %/.test(fec.avisos), detalle: `necesidad ${fec.need}` });
     const utm = await sup('bw=300&sUtm=1');

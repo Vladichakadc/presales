@@ -41,15 +41,30 @@
     ne8000: { n: 'NetEngine 8000', d: 'agregación y núcleo IP/MPLS', de: (m) => /^NE8000/.test(m.ser || '') },
   };
 
-  /* PERFILES DE TRAFICO (2026-10-12, encargo del dueño). `imix` es el de las fichas y no aplica
-     factor; los otros cuatro dividen la necesidad entre su factor (un perfil de paquetes cortos
-     exige mas capacidad de procesamiento por bit) y fijan el tamaño de paquete de los Mpps. */
+  /* PERFILES DE TRAFICO (2026-10-12, encargo del dueño; factores rehechos el 2026-12-15).
+     `imix` es el de las fichas y no aplica factor; los otros fijan el tamaño de paquete de los Mpps
+     y, si sus paquetes son MÁS CORTOS que el IMIX, dividen la necesidad entre su factor.
+     El factor sale del tamaño, no de una constante: `min(1, bytes / IMIX_BYTES)`.
+       · Más bytes nunca exige más. Las fichas de Huawei publican la misma capa a varios tamaños y
+         siempre crece con el paquete: el AR5710-H da SD-WAN típico de 900 Mbps en IMIX, 1,2 Gbps a
+         512 B y 3 Gbps a 1.400 B (ficha R26C00, `F_H` en legacyData/huawei.js). Hasta el 2026-12-15 «empresa»
+         (570 B) dividía entre 0,70 e «ISP» (700 B) entre 0,85: pedían más equipo con paquetes más
+         grandes, al revés que la ficha. Ahora no se les aplica factor (tampoco se les da el crédito
+         de la cifra a 512 o 1.400 B: el catálogo guarda la IMIX y con ella se compara).
+       · Más corto que el IMIX: la cota prudente es que el equipo procese los mismos paquetes por
+         segundo, así que el caudal cae en proporción al tamaño (250 / 340 = 0,74). Es el peor caso
+         de un equipo limitado por paquetes; el 0,55 de antes no tenía fuente y pedía más que ese
+         peor caso.
+     Los Mpps se calculan con la necesidad SIN el factor: el límite de paquetes ya compara a ese
+     tamaño, y dividir antes por el factor penalizaba dos veces el paquete corto. */
+  const IMIX_BYTES = 340;
+  const factorPorBytes = (b) => (b ? Math.min(1, b / IMIX_BYTES) : 1);
   const TRAFICO = {
     imix: { n: 'IMIX de la ficha (≈ 340 bytes)', factor: 1, bytes: null },
-    voip: { n: 'VoIP / fintech (≈ 250 bytes)', factor: 0.55, bytes: 250 },
-    ent: { n: 'Empresa estándar (≈ 570 bytes)', factor: 0.70, bytes: 570 },
-    isp: { n: 'Internet / ISP (≈ 700 bytes)', factor: 0.85, bytes: 700 },
-    dci: { n: 'DCI y respaldos (≈ 1.400 bytes)', factor: 1.00, bytes: 1400 },
+    voip: { n: 'VoIP / fintech (≈ 250 bytes)', factor: factorPorBytes(250), bytes: 250 },
+    ent: { n: 'Empresa estándar (≈ 570 bytes)', factor: factorPorBytes(570), bytes: 570 },
+    isp: { n: 'Internet / ISP (≈ 700 bytes)', factor: factorPorBytes(700), bytes: 700 },
+    dci: { n: 'DCI y respaldos (≈ 1.400 bytes)', factor: factorPorBytes(1400), bytes: 1400 },
   };
   // Valores por defecto de los supuestos editables (porcentajes).
   const SUPUESTOS = { dia: 70, fec: 20, utm: 45 };
@@ -160,10 +175,12 @@
     // a Internet en claro y solo el resto cruza el motor de cifrado.
     const dia = !legado && !transporte && mode === 'link' && !!esc.dia;
     const diaPct = dia ? Math.min(100, pct(esc.diaPct, SUPUESTOS.dia)) : 0;
-    const need = necesidadPura / factorTrafico * (1 + fecPct / 100) * (1 + utmPct / 100);
+    const needSinPerfil = necesidadPura * (1 + fecPct / 100) * (1 + utmPct / 100);
+    const need = needSinPerfil / factorTrafico;
     const needTun = dia ? need * (1 - diaPct / 100) : need;   // lo que cruza el motor de cifrado
     const bytesMpps = (TRAFICO[trafico].bytes) || frame;
-    const needMpps = need / (bytesMpps * 8);
+    // Sin el factor del perfil: el límite de paquetes ya se mide a `bytesMpps` (ver TRAFICO).
+    const needMpps = needSinPerfil / (bytesMpps * 8);
     const distribucion = { fisico, dia: dia ? fisico * diaPct / 100 : 0, tuneles: dia ? fisico * (1 - diaPct / 100) : fisico, sobrecarga: Math.max(0, need - fisico) };
     const ef = legado ? { capa: perfil, motivos: [], subida: false } : transporte ? { capa: 'fwd', motivos: [], subida: false } : capaEfectiva(perfil, svc);
     const pk = ef.capa;
@@ -197,7 +214,9 @@
     else if (!legado && crit >= 4) avisos.push('Criticidad «misión crítica» sin alta disponibilidad: con un solo equipo por sitio, una falla del chasis deja el sitio sin servicio hasta que llegue el repuesto. Marca «Alta disponibilidad 1+1» para cotizar el par.');
     if (virtual) avisos.push('vCPE AR6700V-L: las cifras son las que Huawei midió en un RH2288X V5 con Xeon Gold 6238R a 2,2 GHz y tarjeta Intel X710 con SR-IOV. En otra nube, otro tipo de instancia o con VirtIO el rendimiento cambia: confírmalo con una prueba en la instancia real antes de cotizar.');
     if (svc.utm && !legado) avisos.push(`UTM (IPS, filtrado URL, antivirus): este catálogo no trae cifra de inspección para ningún modelo AR. Se dimensiona contra SD-WAN típico con un +${utmPct} % de carga, que es un SUPUESTO DE DISEÑO declarado y editable (no una cifra de Huawei); confírmalo con una prueba de concepto antes de cotizar.`);
-    if (trafico !== 'imix') avisos.push(`Perfil de tráfico «${TRAFICO[trafico].n}»: la necesidad se divide entre ${factorTrafico.toFixed(2)} y los Mpps se calculan a ${bytesMpps} bytes. Es un supuesto de diseño: las fichas de Huawei ya publican sus cifras en IMIX, así que un perfil de factor menor que 1 sobredimensiona a propósito.`);
+    if (trafico !== 'imix') avisos.push(factorTrafico < 1
+      ? `Perfil de tráfico «${TRAFICO[trafico].n}»: paquetes más cortos que el IMIX de la ficha, así que la necesidad se divide entre ${factorTrafico.toFixed(2)} (${bytesMpps} ÷ ${IMIX_BYTES} bytes: el equipo procesa los mismos paquetes por segundo, el peor caso) y los Mpps se calculan a ${bytesMpps} bytes. Es un supuesto de diseño, no una cifra de Huawei.`
+      : `Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps se calculan a ${bytesMpps} bytes y el caudal se compara con la cifra IMIX de la ficha, sin factor: con paquetes más grandes que el IMIX las fichas de Huawei dan más caudal, nunca menos. Es un supuesto de diseño, no una cifra de Huawei.`);
     if (fecPct) avisos.push(`A-FEC activo: +${fecPct} % de paridad sobre el caudal. Es el sobrecoste de la corrección de errores que declaras; ninguna ficha publica la cifra de rendimiento con A-FEC encendido.`);
     if (dia) avisos.push(`Local Internet Breakout: el ${diaPct} % del tráfico sale a Internet en claro y solo el ${100 - diaPct} % cruza los túneles cifrados. El equipo debe reenviar todo el tráfico (reenvío) y cifrar solo esa parte (capa SD-WAN/IPsec). El reparto es un supuesto declarado.`);
 
@@ -639,7 +658,9 @@
 
   // Sube cuando una misma entrada puede dar otra recomendacion o otra lista; viaja a «Supuestos»
   // (fase 2 de la auditoria del 2026-11-09, ADR-1).
-  const VERSION_MOTOR = '1.0.0';
+  // 1.1.0 (2026-12-15): el factor del perfil de tráfico sale del tamaño de paquete (`min(1, bytes / 340)`)
+  // y los Mpps se miden sin él; antes 570 y 700 B pedían más equipo que el IMIX.
+  const VERSION_MOTOR = '1.1.0';
 
   /* LA LISTA DE MATERIALES (fase 2 de la auditoria del 2026-11-09, ADR-1, corte 5). Las filas que
      filasBom() armaba en la pagina, sin DOM: lo que la pagina calcula (las piezas de piezasBom, las
@@ -678,5 +699,5 @@
     return filas;
   }
 
-  return { VERSION_MOTOR, lineasBom, N1_SOLO_ADVANCED, REQUISITOS, estadoRequisito, PLATAFORMAS, TRAFICO, SUPUESTOS, UMBRAL_NGFW_MBPS, CAPAS, PROFILE, PISO_POR_FUNCION, capaEfectiva, evaluar, licencias, piezasBom, opticasBom, ROL_PIEZA, respaldoBidireccional, formulaBidireccional, resumenApartados, ETIQUETA_CUELLO, memoria, fmt };
+  return { VERSION_MOTOR, lineasBom, N1_SOLO_ADVANCED, REQUISITOS, estadoRequisito, PLATAFORMAS, TRAFICO, IMIX_BYTES, SUPUESTOS, UMBRAL_NGFW_MBPS, CAPAS, PROFILE, PISO_POR_FUNCION, capaEfectiva, evaluar, licencias, piezasBom, opticasBom, ROL_PIEZA, respaldoBidireccional, formulaBidireccional, resumenApartados, ETIQUETA_CUELLO, memoria, fmt };
 });
