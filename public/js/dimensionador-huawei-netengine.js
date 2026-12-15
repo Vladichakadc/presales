@@ -102,8 +102,10 @@ function renderCatalogo(){
   if (!tbodyAr || !tbodyWan) return;
   const marca = m => {
     const r = FICHA.rango(m);
-    return r === 2 ? ' <span class="pillc" style="color:var(--red-txt,var(--red))">Fuera de venta</span>'
-      : r === 1 ? ' <span class="pillc">Línea anterior</span>' : '';
+    // Portafolio Claro (2026-12-15): el equipo lleva el logo de Claro en la diapositiva de portafolio.
+    const claro = m.claro ? ' <span class="pillc" title="Lleva el logo de Claro en el portafolio NetEngine AR">Portafolio Claro</span>' : '';
+    return claro + (r === 2 ? ' <span class="pillc" style="color:var(--red-txt,var(--red))">Fuera de venta</span>'
+      : r === 1 ? ' <span class="pillc">Línea anterior</span>' : '');
   };
   tbodyAr.innerHTML = MODELS.filter(m => m.cls === 'AR').map(m => `<tr>
     <td><code>${esc(m.id)}</code>${marca(m)}</td><td>${esc(m.ser)}</td><td>${esc(m.fam)}</td>
@@ -265,6 +267,7 @@ function seccionesHuawei(m, c){
   const caract = [
     ['Serie', m.ser],
     ['Familia', m.fam],
+    ['Portafolio Claro', m.claro ? 'Sí' : 'No'],
     ['Capacidad en el perfil', fmt(m.__cap)],
   ];
   if(m.mpps != null) caract.push(['Reenvío', m.mpps + ' Mpps']);

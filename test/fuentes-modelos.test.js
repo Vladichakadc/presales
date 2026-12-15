@@ -51,14 +51,14 @@ test('tres estados: declarado, «ninguno» y «no declarado»; y la serie arrast
   assert.deepStrictEqual(resolverModelos('huawei', { documento: 'x', modelos: [] }).ids, []);
   assert.strictEqual(resolverModelos('fortinet', { documento: 'x', modelos: '*' }).ids.length, idsDe('fortinet').length);
   const serie = resolverModelos('huawei', { documento: 'AR650 Series', cubre: '', modelos: ['AR650'] }).ids;
-  assert.deepStrictEqual(serie.sort(), ['AR651', 'AR651W-8P']);
+  assert.deepStrictEqual(serie.sort(), ['AR651', 'AR651EW', 'AR651W', 'AR651W-8P', 'AR657W']);
   // Exacto, no por subcadena: el NE8000 M1D no arrastra al M1D-B.
   assert.deepStrictEqual(resolverModelos('huawei', { documento: 'NE8000 M1D', cubre: '', modelos: ['NE8000 M1D'] }).ids, ['NE8000 M1D']);
 });
 
 test('fuentesDe lleva los modelos resueltos a la API (la hoja «Supuestos» los lee de ahí)', () => {
   const f = fuentesDe('huawei').find((x) => /AR650 Series/.test(x.documento));
-  assert.deepStrictEqual([...f.modelosResueltos].sort(), ['AR651', 'AR651W-8P']);
+  assert.deepStrictEqual([...f.modelosResueltos].sort(), ['AR651', 'AR651EW', 'AR651W', 'AR651W-8P', 'AR657W']);
   const folleto = fuentesDe('huawei').find((x) => x.documento === 'NetEngine A800 E Series Brochure');
   assert.deepStrictEqual(folleto.modelosResueltos, [], 'el folleto de contexto ya no respalda ninguna cifra');
 });
