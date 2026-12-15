@@ -412,7 +412,9 @@ traspaso (el #37, de otra sesión, se fusionó mientras se cerraba esta).
   Huawei—; **regiones y «flavors» del vCPE AR6700V-L**: están en la
   sección «Supported Flavors» de sus guías de despliegue por nube (Azure EDOC1100591294, GCP
   EDOC1100592600, Huawei Cloud EDOC1100368764; URL en el pendiente 10 de Huawei), que a Actions solo
-  le sirven un cascarón: lo cierra una persona que las abra en el navegador.
+  le sirven un cascarón: lo cierra una persona que las abra en el navegador; **reenvío, IPsec y SD-WAN del
+  AR631I-LTE4EA** (su ficha no los publica; PR #226) y la **ficha del AR631I-LTE4CN**, que no apareció y no
+  está en el catálogo. Las figuras de los 20 modelos que entraron en el PR #226 se recortan de sus fichas, ya leídas.
 - **Fortinet**: el resto de F4, F5 (derates), 17 renovaciones sin precio en la lista firmada y
   co-term. F3 cerrado (PR #56); el heartbeat, dicho para las series con licencia única.
   Del PR #140: la PQC del FortiWiFi 50G-5G-II (las otras doce la llevan desde el PR #146 y el #181, por
