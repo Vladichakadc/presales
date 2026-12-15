@@ -7,7 +7,8 @@
 //   b. cruzar la fecha de un `lastOrder` cambia lo que sirve el cotizador (el día va en la clave);
 //   c. `usarModelos()` invalida la caché (vacía la caché);
 //   d. una proyección que falla no se guarda;
-//   e. todo `lastOrder` es AAAA-MM-DD: el día UTC en la clave solo es exacto si vencen a las 00:00 UTC.
+//   e. todo `lastOrder` es AAAA-MM-DD: el día de Bogotá en la clave solo es exacto si vencen al terminar
+//      ese día en Bogotá.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -95,9 +96,11 @@ test('b. cruzar la fecha de un lastOrder cambia lo que sirve el cotizador', asyn
   assert.ok(conFecha.length > 0, 'el catálogo no trae ningún lastOrder: la prueba no mide nada');
   const cuerpos = new Set();
   for (const fecha of conFecha) {
+    // `Date.parse(fecha)` es las 00:00 UTC del último día; +12 h son las 07:00 de ese día en Bogotá
+    // (aún se pide) y +36 h las 07:00 del día siguiente (ya vencido).
     const t = Date.parse(fecha);
-    const antes = t - 12 * 3600 * 1000;
-    const despues = t + 12 * 3600 * 1000;
+    const antes = t + 12 * 3600 * 1000;
+    const despues = t + 36 * 3600 * 1000;
     Date.now = () => antes; cache.usarReloj(() => antes);
     const a = (await pedir('/api/cotizador/catalog')).texto;
     Date.now = () => despues; cache.usarReloj(() => despues);

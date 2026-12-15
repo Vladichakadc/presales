@@ -95,7 +95,8 @@ function cobertura() {
 // la fecha de ultimo pedido pasada no es un error — ficha.js lo degrada solo — pero conviene
 // verlo, porque significa que ese equipo ya no se propone.
 function cicloDeVida() {
-  const hoy = new Date().toISOString().slice(0, 10);
+  // El dia de Bogota (UTC-5, sin horario de verano), el mismo criterio que ficha.js.
+  const hoy = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
   const filas = [];
   for (const [vendor, cfg] of Object.entries(CAMPOS)) {
     const mod = cargar(cfg.mod);

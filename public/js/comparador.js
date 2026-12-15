@@ -183,7 +183,8 @@
       { k: 'eol', n: 'Fin de venta', v: (d) => {
         if (!d.eolAnnounced) return null;
         const f = d.eolAnnounced.lastOrder;
-        const vencido = f && f <= new Date().toISOString().slice(0, 10);
+        // El último día de pedido aún se pide: vence cuando el día de Bogotá ya es posterior (ficha.js).
+        const vencido = f && f < new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
         return `Último pedido ${f}${vencido ? ' — ya vencido' : ''}`;
       } },
       { k: 'elp', n: 'Precio de lista de referencia', v: (d) => d.elp || null },
