@@ -40,8 +40,10 @@ const BASE_LINEA = [
   // ACCESO REMOTO: el mismo numero de usuarios, el mismo caudal y el mismo requerimiento
   // -130 Mbps en los dos- caben por IPsec dial-up y no por SSL-VPN. Es exactamente lo que la
   // pagina no podia distinguir antes de preguntar el modo, porque sumaba los dos al eje IPsec.
+  // 2026-12-14 (PR #218, motor 7.5.0, mejora 4): el 60F tiene fin de venta anunciado y cede
+  // ante un vigente que cumple; aqui sube al 71F. Mismo numero de candidatos.
   { n: '400 remotos por IPsec dial-up', rol: 'none', vpnUsers: 400, vpnTipo: 'ipsec', bw: 100,
-    techo: '100', recomendado: 'FortiGate 60F', nCandidatos: 47 },
+    techo: '100', recomendado: 'FortiGate 71F', nCandidatos: 47 },
   // CON FortiOS 7.4 (etapa 7, F02): en 7.6.3 o superior el modo tunel SSL-VPN no existe y el
   // escenario queda bloqueado —que es la respuesta correcta, y la vigila fortinet-motor.test.js—.
   // Aqui se mide lo que este caso mide: que los dos motores tienen topes distintos.
