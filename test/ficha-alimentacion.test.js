@@ -131,7 +131,8 @@ test('Fortinet: alimentacion solo donde se leyo un documento, y con los cuatro e
   // Las variantes FortiWiFi y 4G/5G (2026-11-04) se cuentan aparte: su alimentacion es la de su
   // columna en la ficha por serie.
   const con = MODELS.filter((m) => !m.variante && m.redund !== undefined);
-  assert.strictEqual(con.length, 58, 'cobertura leida de fichas por serie y System Guides');
+  // 60 desde el 2026-12-15: 1200G y 1201G, con las dos fuentes intercambiables que publica su folleto.
+  assert.strictEqual(con.length, 60, 'cobertura leida de fichas por serie, System Guides y el folleto del 1200G');
   for (const v of MODELS.filter((m) => m.variante)) assert.match(v.psu.texto, /ficha F[GW]/, `${v.id}: su consumo cita su ficha`);
 
   // 1. El que no tiene dato se queda en `undefined`. Nunca en `false`, que seria inventar un

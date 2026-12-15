@@ -282,8 +282,8 @@ test('F2 · el SD-WAN Service sale de la price list y la familia se contrasta co
   // la lista hoy, y si baja es que un modelo perdio su SKU sin que nadie lo decida. Eran 54 con la
   // Q3 Mid y 52 con la Q4 Mid (2026-12-07), que ya no trae el hardware del 1000F ni del 1001F; desde el
   // 2026-12-14 el importador ancla los modelos fuera de venta por sus licencias y suma 70F, 100F, 200F,
-  // 600F, 1000F y 1001F.
-  assert.strictEqual(conSku.length, 58);
+  // 600F, 1000F y 1001F. 60 desde el 2026-12-15, con el 1200G y el 1201G (mejora 5).
+  assert.strictEqual(conSku.length, 60);
   const porOrigen = (o) => conSku.filter((m) => m.lic.sdwanSvc.origen === o).length;
   // 19 desde la edicion R32 (7-oct-2026), que ya no tabula el 1000F. Su SKU sale de la lista, que
   // remite el documento, y la linea lo dice.
@@ -489,10 +489,12 @@ test('el campo ssl es null explicito donde el catalogo no lo trae, nunca undefin
   const conDato = MODELS.filter((m) => !m.variante && m.ssl != null);
   assert.strictEqual(conDato.length, 58,
     '58 modelos con cifra oficial: 27 filas del Matrix + 24 variantes + 5 fichas por serie (100F, 200F, 400F, 600F, 1000F) + 2 variantes (401F, 1001F)');
-  // Ninguno sin dato desde el 2026-09-24. Se enumera igual: si manana uno lo perdiera, la
+  // Ninguno sin dato entre el 2026-09-24 y el 2026-12-15. Se enumera igual: si manana uno lo perdiera, la
   // prueba dice cual en vez de contar un total que cuadra.
+  // Desde el 2026-12-15 el 1200G y el 1201G: su unica fuente es un folleto con cifras objetivo,
+  // que no publica SSL Inspection (mejora 5 de la auditoria).
   const sinDato = MODELS.filter((m) => m.ssl == null).map((m) => m.id.replace('FortiGate ', ''));
-  assert.deepStrictEqual(sinDato.sort(), []);
+  assert.deepStrictEqual(sinDato.sort(), ['1200G', '1201G']);
   // Y los de ficha declaran DE QUE ficha salen, no del Matrix.
   for (const id of ['100F', '200F', '400F', '401F', '600F', '1000F', '1001F']) {
     assert.match(porId(`FortiGate ${id}`).limitesDe.fuente, /^ficha por serie FG-/, id);

@@ -3,10 +3,10 @@
 - **Tema:** Mejora 5 de la auditoria: alta del FortiGate 1200G y 1201G desde su ficha oficial
 - **Rama:** claude/fortinet-1200g
 - **Cuenta:** (no consta)
-- **Estado:** reservado
-- **Actualizado:** 2026-12-14 18:57
-- **Archivos que toca:** .github/workflows/traer-fortinet-pendientes.yml
-- **Siguiente paso:** el dueño decide si se da de alta con cifras objetivo o se espera la ficha final
+- **Estado:** en curso
+- **Actualizado:** 2026-12-15 00:30
+- **Archivos que toca:** .github/workflows/traer-fortinet-pendientes.yml, server/seed/legacyData/{fortinet,fortinetSkus,cotizadorCatalog,fuentes}.js, fuentes.lock.json, public/js/fortinet-motor.js, CLAUDE.md, RELEVO.md, pruebas de Fortinet
+- **Siguiente paso:** abrir el PR contra main (va despues de la #218) y esperar el si del dueño para fusionar
 
 ## Encargo del dueño
 
@@ -16,9 +16,15 @@
 
 - La ficha del 1200G entra al transporte (`fg-1200g-serie.pdf`), con la URL que enlazan la nota de prensa y la pagina NGFW de Fortinet.
 
+- 2026-12-15: el dueño eligio «Dar de alta con cifras». 1200G y 1201G en MODELS con las cifras objetivo
+  del folleto y la marca `cifrasObjetivo`; SSL, consumo, VDOM y topes en null. HW_SKU, licencias (G1K2G y
+  G12G1, lista Q4 2026), puertos, grupo ASIC NP7 + CP10, SKU regenerados (8164 refs, 71 equipos) y precio de
+  hardware en el catalogo del cotizador. Motor 7.6.0: aviso `cifras-objetivo` (warning) en toda cotizacion.
+  Folleto registrado en `fuentes.js` y en el lock.
+
 ## Falta
 
-- Con la ficha: modelo, cifras, puertos y licencias en `fortinet.js` (y sus SKU de la Q4 Mid), con pruebas. Ese paso toca archivos del PR #218: va despues de su fusion o encima de su rama.
+- Cuando Fortinet publique la ficha final: sustituir las cifras, completar SSL, consumo y plataforma, quitar la marca.
 
 ## Decisiones y hallazgos
 
@@ -37,3 +43,6 @@
 
 - Transporte: corrida 49424573986 en verde (traer y comparar).
 - Pruebas de los workflows (`comparar-fuente`, `traer-exploracion`, `workflows-permisos`): 128 pasan.
+- Fortinet (`fortinet-*`, importador, contrato de motores): 222 pasan. Bateria completa: los mismos 88 fallos
+  locales de antes (falta node_modules), ninguno nuevo. Equivalencia contra la rama de la #218: porque 1588
+  casos y pqc 3060 casos, 0 diferencias. eslint limpio.

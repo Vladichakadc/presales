@@ -49,7 +49,8 @@ test('la lista de modelos soportados es la de las Release Notes de 8.0.2, y cubr
   for (const c of ['FG-30G', 'FG-40F-3G4G', 'FG-50G-5G', 'FG-90G', 'FG-200G', 'FG-3800G', 'FG-7081F', 'FG-7121F', 'FWF-50G-5G', 'FWF-70G-POE']) assert.ok(V8.soportados.includes(c), c);
   for (const c of ['FWF-50G-5G-II', 'FG-3000D', 'FG-3700D', 'FG-5001E']) assert.ok(!V8.soportados.includes(c), `${c} no está en la lista de 8.0.2`);
   const fuera = CAT.models.filter((m) => { const x = M.soportadoEnVersion(m, { software: { fortiOS: '8.0' } }, F.FORTIOS); return x && !x.ok; }).map((m) => m.id);
-  assert.deepStrictEqual(fuera, ['FortiWiFi 50G-5G-II'], 'el único del catálogo que 8.0.2 no nombra');
+  // 1200G y 1201G (alta del 2026-12-15) son posteriores a esas Release Notes: no las nombran.
+  assert.deepStrictEqual(fuera, ['FortiGate 1200G', 'FortiGate 1201G', 'FortiWiFi 50G-5G-II'], 'los del catálogo que 8.0.2 no nombra');
   // Una rama sin lista no frena a nadie: no se sabe.
   assert.strictEqual(M.soportadoEnVersion(CAT.models[0], { software: { fortiOS: '7.6.3+' } }, F.FORTIOS), null);
 });

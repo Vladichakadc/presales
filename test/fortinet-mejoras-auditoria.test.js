@@ -5,6 +5,8 @@
 //   2 · renovacion: la serie instalada decide el modelo del BOM; un texto que no se reconoce bloquea.
 //   4 · fin de venta anunciado: avisa y baja de prioridad; y el segmento dice cuando cambio la eleccion.
 //   6 · sesiones por usuario: con usuarios se piden; TP con SSL profundo avisa que Fortinet no lo mide.
+//   5 · (2026-12-15, motor 7.6.0) 1200G y 1201G con las cifras objetivo de su folleto: sin SSL, y
+//       toda cotizacion con ellos sale con el aviso `cifras-objetivo`.
 const test = require('node:test');
 const assert = require('node:assert');
 
@@ -153,4 +155,39 @@ test('mejora 6 · TP con inspeccion SSL profunda avisa; sin SSL no', () => {
   const ng = con('ngfw', ['chkSsl']);
   assert.strictEqual(ng.detalle.capa.k, 'tp');
   assert.ok(avisa(ng));
+});
+
+test('mejora 5 · 1200G y 1201G entran con las cifras objetivo del folleto, sin SSL y con los SKU de la lista Q4', () => {
+  const por = (id) => fortinet.MODELS.find((m) => m.id === `FortiGate ${id}`);
+  for (const [id, cod, hw, ent] of [['1200G', 'G1K2G', 85000, 72250], ['1201G', 'G12G1', 100000, 85000]]) {
+    const m = por(id);
+    assert.ok(m, `${id} en el catalogo`);
+    assert.match(m.cifrasObjetivo.documento, /FG-1200G-PB-20260813/, `${id}: la fuente es el folleto`);
+    assert.match(m.cifrasObjetivo.nota, /Target performance, subject to final values/);
+    // Las siete cifras que el folleto publica; ninguna otra se inventa.
+    assert.deepStrictEqual([m.fw, m.vpn, m.ips, m.ngfw, m.tp, m.sess, m.cps], [397000, 102000, 54000, 45000, 40000, 40000000, 1000000]);
+    assert.strictEqual(m.ssl, null, `${id}: el folleto no publica SSL Inspection`);
+    assert.strictEqual(m.policies, null);
+    assert.strictEqual(m.psu.watts, undefined, `${id}: sin consumo publicado`);
+    assert.strictEqual(m.hwSku, `FG-${id}`);
+    assert.strictEqual(SKUS[m.id].find((x) => x.sku === m.hwSku).p, hw, `${id}: precio de lista del hardware`);
+    assert.strictEqual(m.lic.ent.sku, `FC-10-${cod}-809-02-DD`);
+    assert.strictEqual(m.lic.ent.y1, ent);
+    assert.strictEqual(m.lic.sdwanSvc.addon.sku, `FC-10-${cod}-1389-02-DD`);
+    assert.deepStrictEqual(m.puertos.map((p) => `${p.n}x${p.vel}`), ['8x10', '12x10', '4x25', '4x100']);
+  }
+});
+
+test('mejora 5 · una cotizacion con el 1200G nunca sale lista para enviar: lleva el aviso cifras-objetivo', () => {
+  const r = evaluar(sitio(35000, 'tp', 'dc'));
+  assert.strictEqual(r.recomendacion.id, 'FortiGate 1200G', 'centro de datos con TP a 35 Gbps');
+  const a = r.avisos.find((x) => x.codigo === 'cifras-objetivo');
+  assert.ok(a, 'avisa que son cifras objetivo');
+  assert.strictEqual(a.nivel, 'warning');
+  assert.match(a.fuente, /FG-1200G-PB-20260813/);
+  assert.notStrictEqual(r.quoteGate, 'READY');
+  // Un modelo con ficha publicada no lleva el aviso.
+  const otro = evaluar(sitio(20000, 'tp', 'dc'));
+  assert.ok(otro.recomendacion && !otro.recomendacion.modelo.cifrasObjetivo);
+  assert.ok(!otro.avisos.some((x) => x.codigo === 'cifras-objetivo'));
 });

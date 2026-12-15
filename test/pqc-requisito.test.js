@@ -115,9 +115,11 @@ test('MikroTik: la PPK basta para «clave» y no para ML-KEM; Huawei: nada docum
 test('Fortinet: el motor (navegador y servidor) bloquea con PQC_NO_CONSTA y su motivo', () => {
   const M = require('../public/js/fortinet-motor.js');
   const fortinet = require('../server/seed/legacyData/fortinet.js');
-  // Todos los FortiGate del catálogo documentan ML-KEM (Maximum Values Table o Release Notes);
-  // uno sin `pqc` es el caso que la regla tiene que bloquear.
-  assert.ok(fortinet.MODELS.filter((m) => !m.variante).every((m) => m.pqc && m.pqc.tipo === 'mlkem'));
+  // Los FortiGate del catálogo documentan ML-KEM (Maximum Values Table o Release Notes), salvo el
+  // 1200G y el 1201G (2026-12-15): solo hay un folleto con cifras objetivo, y ninguna de esas tablas
+  // los nombra. Uno sin `pqc` es el caso que la regla tiene que bloquear.
+  const sinPqc = fortinet.MODELS.filter((m) => !m.variante && !(m.pqc && m.pqc.tipo === 'mlkem')).map((m) => m.id);
+  assert.deepStrictEqual(sinPqc, ['FortiGate 1200G', 'FortiGate 1201G']);
   // Las variantes FortiWiFi y 4G/5G no tienen fila en la Maximum Values Table: la llevan las diez que
   // nombra «Supported models» de FortiOS 7.6.7 (2026-11-09); el 50G-5G-II, que esa lista no nombra, no.
   assert.deepStrictEqual(fortinet.MODELS.filter((m) => m.variante && m.pqc == null).map((m) => m.id), ['FortiWiFi 50G-5G-II']);

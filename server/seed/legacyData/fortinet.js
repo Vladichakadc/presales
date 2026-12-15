@@ -265,6 +265,14 @@ const MODELS=[
   {id:'FortiGate 600F', seg:'Campus / DC edge', fw:139000, ips:14000, ngfw:11500, tp:10500, vpn:55000, sess:8000000, cps:550000, ifaces:'4x25GE + 16x10GE', redund:true, psu:{watts:169, tipo:'doble fuente intercambiable en caliente (2 PSU de serie)', volts:'100-240 V AC, 50/60 Hz', amps:'6 A a 100 V', texto:'Consumo medio 169 W y máximo 255 W.'}},
   {id:'FortiGate 1000F', seg:'DC edge', fw:198000, ips:19000, ngfw:15000, tp:13000, vpn:55000, sess:7500000, cps:650000, ifaces:'4x100GE + 16x25GE + 16x10GE', redund:true, psu:{watts:210, tipo:'doble fuente de serie, intercambiable en caliente', volts:'100-240 V AC, 50/60 Hz', amps:'6 A @120 V · 3 A @240 V', texto:'Consumo medio 210 W y máximo 408 W.'}},
   {id:'FortiGate 1001F', seg:'DC edge', fw:198000, ips:19000, ngfw:15000, tp:13000, vpn:55000, sess:7500000, cps:650000, ifaces:'4x100GE + 16x25GE + 16x10GE + 960GB SSD onboard', redund:true, psu:{watts:215, tipo:'doble fuente de serie, intercambiable en caliente', volts:'100-240 V AC, 50/60 Hz', amps:'6 A @120 V · 3 A @240 V', texto:'Consumo medio 215 W y máximo 415 W.'}},
+  // 1200G y 1201G (mejora 5 de la auditoria, alta pedida por el dueño el 2026-12-15 «Dar de alta con cifras»):
+  // CIFRAS OBJETIVO. Fortinet no ha publicado su ficha; la unica fuente oficial es el folleto FG-1200G-PB-20260813
+  // (traido por traer-fortinet-pendientes.yml, corrida 49424573986), que avisa «Target performance, subject to
+  // final values». De ahi salen fw, vpn, ips, ngfw, tp, sess y cps. No publica SSL Inspection, consumo, unidades
+  // de rack, VDOM ni topes: quedan en null. `cifrasObjetivo` hace que toda cotizacion con ellos salga con
+  // advertencia (aviso `cifras-objetivo` del motor). El disco del 1201G es el de la price list Q4 («2TB (2x 960 GB)»).
+  {id:'FortiGate 1200G', seg:'DC edge', fw:397000, ips:54000, ngfw:45000, tp:40000, vpn:102000, sess:40000000, cps:1000000, ifaces:'4x100GE QSFP28 + 4x25GE SFP28 + 12x10GE SFP+ + 8x10GE RJ45', redund:true, psu:{tipo:'doble fuente AC de serie, intercambiable en caliente', volts:null, amps:null, texto:'El folleto publica dos fuentes intercambiables en caliente, sin consumo.'}, cifrasObjetivo:{documento:'Product Brochure FG-1200G-PB-20260813', nota:'Target performance, subject to final values'}},
+  {id:'FortiGate 1201G', seg:'DC edge', fw:397000, ips:54000, ngfw:45000, tp:40000, vpn:102000, sess:40000000, cps:1000000, ifaces:'4x100GE QSFP28 + 4x25GE SFP28 + 12x10GE SFP+ + 8x10GE RJ45 + 2x 960GB SSD onboard', redund:true, psu:{tipo:'doble fuente AC de serie, intercambiable en caliente', volts:null, amps:null, texto:'El folleto publica dos fuentes intercambiables en caliente, sin consumo.'}, cifrasObjetivo:{documento:'Product Brochure FG-1200G-PB-20260813', nota:'Target performance, subject to final values'}},
   // ─── Serie F — Alta gama / Datacenter / Carrier ────────────────
   {id:'FortiGate 1800F', seg:'DC / Enterprise', fw:198000, ips:22000, ngfw:17000, tp:15000, vpn:55000, sess:12000000, cps:750000, ifaces:'2x100GE QSFP28 + 12x25GE SFP28 + 8x10GE RJ45', redund:true, psu:{watts:410.9, tipo:'doble fuente AC de serie, intercambiable en caliente (1+1)', volts:'100-240 V AC, 50/60 Hz', amps:'7 A @100 V · 3 A @240 V', texto:'Consumo medio 410.9 W y máximo 459.1 W. Hay variante DC (-48 a -60 V, 20 A).'}},
   {id:'FortiGate 1801F', seg:'DC / Enterprise', fw:198000, ips:22000, ngfw:17000, tp:15000, vpn:55000, sess:12000000, cps:750000, ifaces:'2x100GE QSFP28 + 12x25GE SFP28 + 8x10GE RJ45 + 2x 960GB SSD onboard', redund:true, psu:{watts:414.9, tipo:'doble fuente AC de serie, intercambiable en caliente (1+1)', volts:'100-240 V AC, 50/60 Hz', amps:'7 A @100 V · 3 A @240 V', texto:'Consumo medio 414.9 W y máximo 463.1 W. Hay variante DC (-48 a -60 V, 20 A).'}},
@@ -298,10 +306,10 @@ const HW_SKU={
   '30G':'FG-30G', '50G':'FG-50G', '70G':'FG-70G', '90G':'FG-90G', '120G':'FG-120G', '200G':'FG-200G',
   '400G':'FG-400G', '700G':'FG-700G', '900G':'FG-900G', '3000G':'FG-3000G', '3500G':'FG-3500G', '3800G':'FG-3800G',
   '40F':'FG-40F', '60F':'FG-60F', '70F':null, '71F':'FG-71F', '80F':'FG-80F', '100F':null, '200F':null, '400F':'FG-400F', '600F':null,
-  '1000F':null, '1800F':'FG-1800F', '2600F':'FG-2600F', '3000F':'FG-3000F', '3200F':'FG-3200F',
+  '1000F':null, '1200G':'FG-1200G', '1800F':'FG-1800F', '2600F':'FG-2600F', '3000F':'FG-3000F', '3200F':'FG-3200F',
   '3500F':'FG-3500F', '3700F':'FG-3700F', '4200F':'FG-4200F', '4400F':'FG-4400F', '4800F':'FG-4800F',
   '7081F':'FG-7081F', '7121F':'FG-7121F',
-  '31G':'FG-31G', '51G':'FG-51G', '71G':'FG-71G', '91G':'FG-91G', '121G':'FG-121G', '201G':'FG-201G', '401G':'FG-401G', '701G':'FG-701G', '901G':'FG-901G', '3001G':'FG-3001G', '3501G':'FG-3501G', '3801G':'FG-3801G', '61F':'FG-61F', '81F':'FG-81F', '401F':'FG-401F', '1001F':null, '1801F':'FG-1801F', '2601F':'FG-2601F', '3001F':'FG-3001F', '3201F':'FG-3201F', '3501F':'FG-3501F', '3701F':'FG-3701F', '4201F':'FG-4201F', '4401F':'FG-4401F', '4801F':'FG-4801F',
+  '31G':'FG-31G', '51G':'FG-51G', '71G':'FG-71G', '91G':'FG-91G', '121G':'FG-121G', '201G':'FG-201G', '401G':'FG-401G', '701G':'FG-701G', '901G':'FG-901G', '3001G':'FG-3001G', '3501G':'FG-3501G', '3801G':'FG-3801G', '61F':'FG-61F', '81F':'FG-81F', '401F':'FG-401F', '1001F':null, '1201G':'FG-1201G', '1801F':'FG-1801F', '2601F':'FG-2601F', '3001F':'FG-3001F', '3201F':'FG-3201F', '3501F':'FG-3501F', '3701F':'FG-3701F', '4201F':'FG-4201F', '4401F':'FG-4401F', '4801F':'FG-4801F',
 };
 
 // Licencias FortiGuard (ent/utp/atp) + soporte FortiCare (essential/premium/elite) + FortiConverter por modelo.
@@ -361,6 +369,9 @@ const LICENSES={
   '81F': {ent:{sku:'FC-10-0081F-809-02-DD',y1:1848.75,y3:4991.63,y5:7857.19}, utp:{sku:'FC-10-0081F-950-02-DD',y1:1522.5,y3:4110.75,y5:6470.63}, atp:{sku:'FC-10-0081F-928-02-DD',y1:978.75,y3:2642.63,y5:4159.69}, entBdl:{sku:'FG-81F-BDL-809-DD',y1:4241.75,y3:7384.63,y5:10250.19}, utpBdl:{sku:'FG-81F-BDL-950-DD',y1:3915.5,y3:6503.75,y5:8863.63}, care:{essential:{sku:'FC-10-0081F-314-02-DD',y1:326.25,y3:978.75,y5:1631.25},premium:{sku:'FC-10-0081F-247-02-DD',y1:435,y3:1305,y5:2175},elite:{sku:'FC-10-0081F-284-02-DD',y1:543.75,y3:1631.25,y5:2718.75}}, converter:{sku:'FC-10-0081F-189-02-DD',fee:108.75}},
   '401F': {ent:{sku:'FC-10-0401F-809-02-DD',y1:14982.1,y3:44946.3,y5:74910.5}, utp:{sku:'FC-10-0401F-950-02-DD',y1:12338.2,y3:37014.6,y5:61691}, atp:{sku:'FC-10-0401F-928-02-DD',y1:7931.7,y3:23795.1,y5:39658.5}, entBdl:{sku:'FG-401F-BDL-809-DD',y1:36698.1,y3:66662.3,y5:96626.5}, utpBdl:{sku:'FG-401F-BDL-950-DD',y1:34054.2,y3:58730.6,y5:83407}, care:{essential:null,premium:{sku:'FC-10-0401F-247-02-DD',y1:3525.2,y3:10575.6,y5:17626},elite:{sku:'FC-10-0401F-284-02-DD',y1:4406.5,y3:13219.5,y5:22032.5}}, converter:{sku:'FC-10-0401F-189-02-DD',fee:881.3}},
   '1001F': {ent:{sku:'FC-10-F1K1F-809-02-DD',y1:48185.65,y3:144556.95,y5:240928.25}, utp:{sku:'FC-10-F1K1F-950-02-DD',y1:39682.3,y3:119046.9,y5:198411.5}, atp:{sku:'FC-10-F1K1F-928-02-DD',y1:25510.05,y3:76530.15,y5:127550.25}, entBdl:{sku:'FG-1001F-BDL-809-DD',y1:113661.65,y3:210032.95,y5:306404.25}, utpBdl:{sku:'FG-1001F-BDL-950-DD',y1:105158.3,y3:184522.9,y5:263887.5}, care:{essential:null,premium:{sku:'FC-10-F1K1F-247-02-DD',y1:11337.8,y3:34013.4,y5:56689},elite:{sku:'FC-10-F1K1F-284-02-DD',y1:14172.25,y3:42516.75,y5:70861.25}}, converter:{sku:'FC-10-F1K1F-189-02-DD',fee:2834.45}},
+  // 1200G y 1201G: SKU y precios de la price list Q4 (07-dic, «New Product/ Call for Availability»).
+  '1200G': {ent:{sku:'FC-10-G1K2G-809-02-DD',y1:72250,y3:216750,y5:361250}, utp:{sku:'FC-10-G1K2G-950-02-DD',y1:59500,y3:178500,y5:297500}, atp:{sku:'FC-10-G1K2G-928-02-DD',y1:38250,y3:114750,y5:191250}, entBdl:{sku:'FG-1200G-BDL-809-DD',y1:157250,y3:301750,y5:446250}, utpBdl:{sku:'FG-1200G-BDL-950-DD',y1:144500,y3:263500,y5:382500}, care:{essential:null,premium:{sku:'FC-10-G1K2G-247-02-DD',y1:17000,y3:51000,y5:85000},elite:{sku:'FC-10-G1K2G-284-02-DD',y1:21250,y3:63750,y5:106250}}, converter:{sku:'FC-10-G1K2G-189-02-DD',fee:4250}},
+  '1201G': {ent:{sku:'FC-10-G12G1-809-02-DD',y1:85000,y3:255000,y5:425000}, utp:{sku:'FC-10-G12G1-950-02-DD',y1:70000,y3:210000,y5:350000}, atp:{sku:'FC-10-G12G1-928-02-DD',y1:45000,y3:135000,y5:225000}, entBdl:{sku:'FG-1201G-BDL-809-DD',y1:185000,y3:355000,y5:525000}, utpBdl:{sku:'FG-1201G-BDL-950-DD',y1:170000,y3:310000,y5:450000}, care:{essential:null,premium:{sku:'FC-10-G12G1-247-02-DD',y1:20000,y3:60000,y5:100000},elite:{sku:'FC-10-G12G1-284-02-DD',y1:25000,y3:75000,y5:125000}}, converter:{sku:'FC-10-G12G1-189-02-DD',fee:5000}},
   '1801F': {ent:{sku:'FC-10-F18F1-809-02-DD',y1:51035.7,y3:153107.1,y5:255178.5}, utp:{sku:'FC-10-F18F1-950-02-DD',y1:42029.4,y3:126088.2,y5:210147}, atp:{sku:'FC-10-F18F1-928-02-DD',y1:27018.9,y3:81056.7,y5:135094.5}, entBdl:{sku:'FG-1801F-BDL-809-DD',y1:122366.7,y3:224438.1,y5:326509.5}, utpBdl:{sku:'FG-1801F-BDL-950-DD',y1:113360.4,y3:197419.2,y5:281478}, care:{essential:null,premium:{sku:'FC-10-F18F1-247-02-DD',y1:12008.4,y3:36025.2,y5:60042},elite:{sku:'FC-10-F18F1-284-02-DD',y1:15010.5,y3:45031.5,y5:75052.5}}, converter:{sku:'FC-10-F18F1-189-02-DD',fee:3002.1}},
   '2601F': {ent:{sku:'FC-10-F26F1-809-02-DD',y1:67132.15,y3:201396.45,y5:335660.75}, utp:{sku:'FC-10-F26F1-950-02-DD',y1:55285.3,y3:165855.9,y5:276426.5}, atp:{sku:'FC-10-F26F1-928-02-DD',y1:35540.55,y3:106621.65,y5:177702.75}, entBdl:{sku:'FG-2601F-BDL-809-DD',y1:160959.15,y3:295223.45,y5:429487.75}, utpBdl:{sku:'FG-2601F-BDL-950-DD',y1:149112.3,y3:259682.9,y5:370253.5}, care:{essential:null,premium:{sku:'FC-10-F26F1-247-02-DD',y1:15795.8,y3:47387.4,y5:78979},elite:{sku:'FC-10-F26F1-284-02-DD',y1:19744.75,y3:59234.25,y5:98723.75}}, converter:{sku:'FC-10-F26F1-189-02-DD',fee:3948.95}},
   '3001F': {ent:{sku:'FC-10-F3K1F-809-02-DD',y1:100728.4,y3:302185.2,y5:503642}, utp:{sku:'FC-10-F3K1F-950-02-DD',y1:82952.8,y3:248858.4,y5:414764}, atp:{sku:'FC-10-F3K1F-928-02-DD',y1:53326.8,y3:159980.4,y5:266634}, entBdl:{sku:'FG-3001F-BDL-809-DD',y1:237601.4,y3:439058.2,y5:640515}, utpBdl:{sku:'FG-3001F-BDL-950-DD',y1:219825.8,y3:385731.4,y5:551637}, care:{essential:null,premium:{sku:'FC-10-F3K1F-247-02-DD',y1:23700.8,y3:71102.4,y5:118504},elite:{sku:'FC-10-F3K1F-284-02-DD',y1:29626,y3:88878,y5:148130}}, converter:{sku:'FC-10-F3K1F-189-02-DD',fee:5000}},
@@ -777,6 +788,7 @@ const PUERTOS={
   '700G':  {puertos:[P(8,1,'RJ45'), P(16,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-700G-DAT-R14-202608 (Interfaces and Modules)'},
   '900G':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-900G-DAT-R22-202606 (Interfaces and Modules)'},
   '1000F': {puertos:[P(8,10,'RJ45'), P(16,10,'SFP+','SFP'), P(8,25,'SFP28','SFP+','SFP'), P(2,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-1000F-DAT-R17-202604 (Interfaces and Modules)'},
+  '1200G': {puertos:[P(8,10,'RJ45'), P(12,10,'SFP+'), P(4,25,'SFP28','SFP+'), P(4,100,'QSFP28','QSFP+')], fuente:'folleto FG-1200G-PB-20260813 (Interfaces; cifras objetivo)'},
   '1800F': {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(12,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-1800F-DAT-R46-202604 (Interfaces and Modules)'},
   '2600F': {puertos:[P(16,10,'RJ45'), P(16,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-2600F-DAT-R29-202604 (Interfaces and Modules)'},
   '3000F': {puertos:[P(16,10,'RJ45'), P(14,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3000F-DAT-R26-202604 (Interfaces and Modules)'},
@@ -792,7 +804,7 @@ const PUERTOS={
 };
 
 // La variante -1 (disco) comparte la tabla de interfaces de su base en la misma ficha.
-for (const b of ['200G','400F','400G','600F','700G','900G','1000F','1800F','2600F','3000F','3000G','3200F','3500F','3500G','3700F','3800G','4200F','4400F','4800F']) {
+for (const b of ['200G','400F','400G','600F','700G','900G','1000F','1200G','1800F','2600F','3000F','3000G','3200F','3500F','3500G','3700F','3800G','4200F','4400F','4800F']) {
   PUERTOS[b.replace(/0([A-Z])$/, '1$1')]=PUERTOS[b];
 }
 
@@ -1326,6 +1338,12 @@ const ASIC_GROUPS = [
   { asic: '3x NP7 + 8x CP10', np: 'NP7', cp: 'CP10', soc: false,
     src: 'docs.fortinet.com · fast path architecture (600 Gbps de NP)',
     models: ['3500G','3501G'] },
+
+  // 1200G/1201G: la descripcion de su SKU en la price list Q4 dice «SPU NP7 and CP10 hardware
+  // accelerated». No hay pagina de fast path ni ficha, asi que no consta cuantos de cada uno.
+  { asic: 'NP7 + CP10', np: 'NP7', cp: 'CP10', soc: false,
+    src: 'price list Q4 2026 (descripción de FG-1200G/FG-1201G; cantidad de NP/CP no publicada)',
+    models: ['1200G','1201G'] },
 
   { asic: '4x NP7 + 12x CP10', np: 'NP7', cp: 'CP10', soc: false,
     src: 'docs.fortinet.com · fast path architecture (800 Gbps de NP)',

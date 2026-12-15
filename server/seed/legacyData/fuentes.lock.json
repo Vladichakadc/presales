@@ -1302,6 +1302,13 @@
       "bytes": 6901208,
       "medido": "2026-09-03T11:42:42Z"
     },
+    "fortinet::https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-1200g-series.pdf": {
+      "documento": "Product Brochure FortiGate 1200G Series (FG-1200G-PB-20260813)",
+      "hashVerificado": "29352f08b2426c9808627b9ad2a474f3e1aec415fb71d33b5a325220156cefd7",
+      "clase": "bytes",
+      "bytes": 281327,
+      "medido": "2026-12-14T23:59:00Z"
+    },
     "fortinet::https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/ko_kr/ds-fortigate-200f-series_ko.pdf": {
       "documento": "Ficha por serie FortiGate 200F, edicion coreana oficial (FG-200F-DAT-R17-20230125)",
       "hashVerificado": "a47e3e2bf0974325b3419b78c7ea38c6af0ecf619ed5227173663778699b9bed",
