@@ -896,6 +896,8 @@
       if (co.cae) avisos.push('Sin cifra SD-WAN propia: se dimensiona con su IPsec, que no incluye DPI ni FNF.');
       if (/1\.400 B/.test(co.base || '')) avisos.push(`Su cifra de ${co.n} está medida con paquetes de 1.400 B: con tráfico real (IMIX) rinde menos.`);
       if (esMeraki(m) && d.total > 0) avisos.push('Meraki no publica el tamaño de paquete de sus cifras.');
+      const fva = avisoFinVentaAnunciado(m);
+      if (fva) avisos.push(fva);
       return { m, ok: !motivos.length, motivos, avisos, co, cd, u, capEq, piezas: [...rq.piezas, ...piezasEnlaces(en)], enlaces: en };
     });
     const candidatos = filas.filter((f) => f.ok).sort((a, b) => a.capEq - b.capEq
@@ -906,10 +908,36 @@
     const rango = typeof o.rango === 'function' ? o.rango : () => 0;
     // Orden estable: dentro de cada grupo de ciclo de vida queda el de `candidatos` (capacidad e id).
     const orden = candidatos.map((f) => f.m).sort((a, b) => rango(a) - rango(b));
-    const recomendado = typeof o.recomendar === 'function' ? o.recomendar(orden) : orden[0] || null;
+    // Fin de venta ANUNCIADO (1.1.0, 2026-12-15): hasta su último pedido el equipo es recomendable,
+    // pero proponerlo en un diseño nuevo cuando un vigente sin anuncio también cumple deja al cliente
+    // con un equipo que dejará de venderse en meses. Medido el 2026-12-15: 14 de los 60 escenarios del
+    // contrato con recomendado proponían un Catalyst 8200/8300/8500 cuyo boletín ya anuncia el fin de
+    // venta, con un Secure Router G2 sin anuncio que también cumplía. Misma regla que Fortinet 7.5.0
+    // (FIN_VENTA_ANUNCIADO): el anunciado se recomienda solo si ningún vigente sin anuncio cumple.
+    const sinAnuncio = (m) => !m.eolAnnounced;
+    const recomendado = typeof o.recomendar === 'function' ? o.recomendar(orden, sinAnuncio) : orden.find(sinAnuncio) || orden[0] || null;
+    // El que habría salido sin la regla, para decirlo en la página: el primero recomendable del orden.
+    const primero = typeof o.recomendar === 'function' ? o.recomendar(orden) : orden[0] || null;
+    const finVentaEvitado = primero && recomendado && primero !== recomendado && primero.eolAnnounced
+      ? { m: primero, lastOrder: primero.eolAnnounced.lastOrder || null, sucesor: primero.eolAnnounced.sucesor || null, url: primero.eolAnnounced.url || null }
+      : null;
     return { demanda: d, plataforma: plat, seguridad: seg, tlsEnRouter, filas, candidatos, apartados, orden, recomendado, topo, tunelesManual: num((p.escala || {}).tuneles) > 0,
       enlaces: enlacesValidos(p.enlaces), enlacesCaudal: enlacesFrenteCaudal(p),
-      ha: p.ha ? { tloc: !!p.haTloc, celular: enlacesValidos(p.enlaces).some((x) => x.tipo === 'celular') } : null };
+      ha: p.ha ? { tloc: !!p.haTloc, celular: enlacesValidos(p.enlaces).some((x) => x.tipo === 'celular') } : null,
+      finVentaEvitado };
+  }
+
+  // El aviso de un equipo con fin de venta anunciado y aún pedible: su último día de pedido y el
+  // sucesor que nombra el boletín de Cisco, si lo nombra. Con la fecha ya pasada no se avisa aquí:
+  // FICHA lo trata como fuera de venta (rango 2) y la página lo marca.
+  function avisoFinVentaAnunciado(m) {
+    const a = m && m.eolAnnounced;
+    if (!a || m.eol) return null;
+    const t = Date.parse(a.lastOrder);
+    if (Number.isFinite(t) && t < Date.now()) return null;
+    return `Fin de venta anunciado por Cisco: último día de pedido ${a.lastOrder || 'sin fecha en el boletín'}`
+      + (a.sucesor ? `; sucesor según el boletín: ${a.sucesor}` : '')
+      + '. Se recomienda solo cuando ningún modelo vigente sin anuncio cumple.';
   }
 
   // Los apartados agrupados por su primer motivo, con un rótulo sin cifras: la cifra de cada
@@ -1151,7 +1179,7 @@
 
   // Sube cuando una misma entrada puede dar otra recomendacion o otra lista; viaja a «Supuestos»
   // (fase 2 de la auditoria del 2026-11-09, ADR-1).
-  const VERSION_MOTOR = '1.0.0';
+  const VERSION_MOTOR = '1.1.0';
 
   /* LA LISTA DE MATERIALES (fase 2 de la auditoria del 2026-11-09, ADR-1, corte 3). Las filas que
      renderBom() armaba entre el pintado salen aqui, sin DOM ni estado: la pagina lee los modulos y la

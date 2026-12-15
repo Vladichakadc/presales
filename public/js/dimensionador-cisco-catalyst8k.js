@@ -556,6 +556,12 @@ function pintarAvisos(ev, p){
   if(p.seguridad === 'sse' && ev.demanda.diaNeed > 0) L.push('<div class="callout info" role="note"><p><b>Seguridad en la nube.</b> La salida a Internet viaja cifrada hasta el servicio SSE, así que el router la cuenta en su capa IPsec. La suscripción de Cisco Secure Access (por usuario o por sede) va en las licencias y en el BOM, de su guía de pedido; cada túnel lleva 1 Gbps y pide otro de respaldo.</p></div>');
   if(ev.ha) L.push(`<div class="callout info" role="note"><p><b>Sede con dos routers.</b> Si uno cae, el otro lleva el enrutamiento de toda la sede (guía de diseño de Catalyst SD-WAN): cada router se dimensiona para todo el tráfico y el BOM lleva dos, con sus licencias y su soporte.${ev.ha.tloc ? ' Con extensión TLOC, los enlaces se alternan entre los dos routers y cada uno suma una interfaz hacia el otro (cobre de 1G, supuesto).' : ' Cada router va a todos los transportes, que es lo habitual: cada enlace ocupa un puerto en los dos.'}${ev.ha.tloc && ev.ha.celular ? ' <b>Un enlace celular no se puede extender por TLOC</b>: cada router necesita su propio módem.' : ''}</p></div>`);
   if(ev.enlacesCaudal) L.push(`<div class="callout" role="note"><p><b>El caudal no cabe en la entrega de los enlaces principales.</b> Se declaran ${fmt(ev.enlacesCaudal.bw)} por sentido y los principales entregan ${fmt(ev.enlacesCaudal.cabe)}: revisar la entrega de los enlaces o el caudal.</p></div>`);
+  // Fin de venta anunciado (motor 1.1.0): el más ajustado tiene boletín de fin de venta y se propone
+  // un vigente sin anuncio; se dice cuál quedó atrás y por qué, para quien amplía un parque de ese modelo.
+  if(ev.finVentaEvitado && ev.recomendado){
+    const fv = ev.finVentaEvitado;
+    L.push(`<div class="callout info" role="note"><p><b>Se propone el ${esc(ev.recomendado.id)} y no el ${esc(fv.m.id)}.</b> El ${esc(fv.m.id)} también cumple y es el más ajustado, pero Cisco ya anunció su fin de venta (último día de pedido: <b>${esc(fv.lastOrder || 'sin fecha')}</b>${fv.sucesor ? `; sucesor según el boletín: ${esc(fv.sucesor)}` : ''}). Para ampliar un parque instalado de ese modelo se puede elegir a mano en la ficha.</p></div>`);
+  }
   if(p.plataforma === 'asr') L.push('<div class="callout" role="note"><p><b>ASR 1000: fuera de venta.</b> Los tres modelos pasaron su último día de pedido; se evalúan como referencia de parque instalado y nunca se recomiendan.</p></div>');
   $('avisosMotor').innerHTML = L.join('');
 }
