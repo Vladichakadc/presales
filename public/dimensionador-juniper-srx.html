@@ -218,7 +218,7 @@ code{background:var(--paper);padding:1px 5px;border-radius:2px;white-space:nowra
       <label>Capa contra la que se dimensiona</label>
       <div class="seg" id="capaSeg">
         <button type="button" data-v="fwImix" aria-pressed="false">Firewall<br>(IMIX)</button>
-        <button type="button" data-v="vpn"    aria-pressed="false">IPsec<br>VPN</button>
+        <button type="button" data-v="vpnImix" aria-pressed="false">IPsec<br>VPN</button>
         <button type="button" data-v="ips"    aria-pressed="true">IPS</button>
         <button type="button" data-v="atp"    aria-pressed="false">Threat<br>Prevention</button>
       </div>
@@ -230,14 +230,16 @@ code{background:var(--paper);padding:1px 5px;border-radius:2px;white-space:nowra
       <div class="checks">
         <label class="check"><input type="checkbox" id="chkIps"> <span>IPS / AppSecure<span class="sku">Fija el piso en la capa IPS.</span></span></label>
         <label class="check"><input type="checkbox" id="chkAtp"> <span>ATP Cloud, antivirus o URL Filtering<span class="sku">Fija el piso en Threat Prevention: es el stack completo.</span></span></label>
-        <label class="check"><input type="checkbox" id="chkVpn"> <span>Túnel IPsec de sede a sede<span class="sku">Fija el piso en la capa IPsec VPN.</span></span></label>
+        <label class="check"><input type="checkbox" id="chkVpn"> <span>Túnel IPsec de sede a sede<span class="sku">Fija el piso en la capa IPsec VPN (IMIX); con IPS o Threat Prevention, el caudal tiene que caber también en esa cifra.</span></span></label>
       </div>
     </div>
     <div class="field">
       <label for="users">Usuarios de la sede <span class="sku" style="text-transform:none;letter-spacing:0;font-weight:400">— opcional, para el eje de sesiones</span></label>
       <input type="number" id="users" min="0" step="10" autocomplete="off">
       <input type="number" id="sesUser" min="0" step="1" style="margin-top:8px" autocomplete="off" aria-label="Sesiones concurrentes por usuario">
-      <p class="hint">El segundo campo son las sesiones concurrentes por usuario (15&ndash;30 en un puesto corporativo). El eje solo se comprueba en los modelos cuyo catálogo trae la cifra de sesiones; en el resto se declara sin comprobar.</p>
+      <label for="vidaSes" style="margin-top:8px">Vida media de una sesión, en segundos <span class="sku" style="text-transform:none;letter-spacing:0;font-weight:400">— para las conexiones nuevas por segundo; 30 si va vacío</span></label>
+      <input type="number" id="vidaSes" min="1" step="1" placeholder="30" autocomplete="off">
+      <p class="hint">El segundo campo son las sesiones concurrentes por usuario (15&ndash;30 en un puesto corporativo). Con ellas se comprueban dos ejes de la ficha: las sesiones concurrentes y las conexiones nuevas por segundo (las sesiones entre su vida media). Un modelo cuyo catálogo no trae la cifra se aparta: no se da por bueno sin dato.</p>
     </div>
     <div class="field">
       <label for="natUsers">NAT de origen por bloques de puertos (PBA) <span class="sku" style="text-transform:none;letter-spacing:0;font-weight:400">— opcional</span></label>

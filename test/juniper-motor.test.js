@@ -118,10 +118,13 @@ test('con las cifras verificadas, 5 Gbps de IPS no los cumple un SRX1600 (la her
   assert.ok(r.candidatos.some((m) => m.id === 'SRX2300'));
 });
 
-test('candidatosSrx descarta por sesiones solo donde hay cifra', () => {
-  const r = M.candidatosSrx([{ id: 'A', ips: 9000, sess: 1000 }, { id: 'B', ips: 9000, sess: null }], 'ips', 100, 5000);
-  assert.deepStrictEqual(r.candidatos.map((m) => m.id), ['B']);
+// 1.1.0 (2026-12-15): antes un modelo sin cifra de sesiones cumplía cualquier cantidad. Ahora se
+// aparta y se cuenta, la misma regla que la cifra de la capa: no se da por bueno sin dato.
+test('candidatosSrx descarta por sesiones, y sin cifra de sesiones también aparta', () => {
+  const r = M.candidatosSrx([{ id: 'A', ips: 9000, sess: 1000 }, { id: 'B', ips: 9000, sess: null }, { id: 'C', ips: 9000, sess: 9000 }], 'ips', 100, 5000);
+  assert.deepStrictEqual(r.candidatos.map((m) => m.id), ['C']);
   assert.strictEqual(r.outBySess, 1);
+  assert.strictEqual(r.sinDatoEje, 1);
 });
 
 test('pool CGNAT por bloques: 50.000 usuarios con 1.024 puertos son 794 IPv4 en un /22', () => {

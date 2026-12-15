@@ -77,10 +77,11 @@ const numOr = (id, def) => {
 // Orden de profundidad creciente de inspección y throughput decreciente. `fw` (paquetes
 // grandes) queda deliberadamente FUERA de esta escala: no es una capa de inspección, es la
 // misma capa medida en el mejor caso.
-const CAPAS = ['fwImix', 'vpn', 'ips', 'atp'];
+// IPsec con su cifra IMIX (motor 1.1.0, 2026-12-15): la de paquetes grandes (`vpn`) es portada, como `fw`.
+const CAPAS = ['fwImix', 'vpnImix', 'ips', 'atp'];
 const CAPA_INFO = {
   fwImix: { n: 'Firewall (IMIX)', d: 'Sin inspección de contenido, con una mezcla de tamaños de paquete parecida al tráfico real. Es el techo honesto de un SRX que solo enruta y filtra por estado.' },
-  vpn:    { n: 'IPsec VPN',       d: 'Cifrado de sede a sede. Se mide aparte porque el motor criptográfico es otra ruta de procesamiento.' },
+  vpnImix: { n: 'IPsec VPN (IMIX)', d: 'Cifrado de sede a sede, con la cifra IMIX de la ficha. Se mide aparte porque el motor criptográfico es otra ruta de procesamiento; la cifra con paquetes grandes es portada y no dimensiona.' },
   ips:    { n: 'IPS',             d: 'Motor de prevención de intrusiones. Saca la sesión del camino rápido y por eso la cifra cae respecto al firewall.' },
   atp:    { n: 'Threat Prevention', d: 'Stack completo: IPS, AppSecure, antivirus y ATP Cloud. Es el número realista de una sucursal con seguridad avanzada activa, y con el que se debe dimensionar de verdad.' },
 };
@@ -89,7 +90,7 @@ const CAPA_INFO = {
 const PISO_POR_FUNCION = [
   { id: 'chkIps', capa: 'ips', n: 'IPS / AppSecure' },
   { id: 'chkAtp', capa: 'atp', n: 'ATP Cloud, antivirus o URL Filtering' },
-  { id: 'chkVpn', capa: 'vpn', n: 'túnel IPsec' },
+  { id: 'chkVpn', capa: 'vpnImix', n: 'túnel IPsec' },
 ];
 
 function capaEfectiva() {
@@ -163,7 +164,7 @@ $('capaSeg').addEventListener('click', (e) => {
   [...$('capaSeg').children].forEach((x) => x.setAttribute('aria-pressed', x === b));
   capa = b.dataset.v; render();
 });
-['bw', 'unit', 'head', 'reqPqc', 'users', 'sesUser', 'chkIps', 'chkAtp', 'chkVpn', 'natUsers', 'natBloque',
+['bw', 'unit', 'head', 'reqPqc', 'users', 'sesUser', 'vidaSes', 'chkIps', 'chkAtp', 'chkVpn', 'natUsers', 'natBloque',
   'ssrRol', 'ssrSpokes', 'ssrSimult', 'ssrBreakout', 'ssrCifrado', 'ssrDup', 'ssrSeg', 'ssrCapa', 'ssrAlcance']
   .forEach((id) => $(id).addEventListener('input', render));
 
@@ -260,10 +261,14 @@ function render() {
   // se explica. Sustituir una medición por otra es exactamente lo que produce el error de
   // factor 10 que esta herramienta existe para evitar.
   // El motor filtra, ordena (ciclo de vida, cifra y, en empate, el id) y recomienda: ADR-1.
-  const ev = JM.evaluar({ plat: 'srx', bwMbps, head, users, sesUser, k: ef.k, pqc: $('reqPqc').value },
+  // Túnel IPsec además de una capa más profunda: el motor exige también la cifra IPsec IMIX (1.1.0).
+  // Conexiones por segundo: derivadas de las sesiones con la vida media del campo (30 s si va vacío).
+  const ev = JM.evaluar({ plat: 'srx', bwMbps, head, users, sesUser, k: ef.k, pqc: $('reqPqc').value,
+    ipsec: $('chkVpn').checked, vidaSesionS: numOr('vidaSes', JM.VIDA_SESION_S) },
     { srx: MODELS }, { rango: FICHA.rango, recomendar: FICHA.recomendar });
   const { sessNeed } = ev;
   const { sinCifra, outBySess, outByPqc } = ev.apartados;
+  const ejes = { cpsNeed: ev.cpsNeed, vida: ev.vidaSesionS, tambien: ev.tambien };
   const ordenados = ev.candidatos;
   const pick = ev.recomendado;
   lastPick = pick;
@@ -277,6 +282,9 @@ function render() {
     if (ef.elevada) why.push(`<li>La capa se elevó de <b>${esc(CAPA_INFO[capa].n)}</b> a <b>${esc(CAPA_INFO[ef.k].n)}</b> por ${ef.elevan.map((f) => esc(f.n)).join(', ')}.</li>`);
     if (sinCifra) why.push(`<li><b>${sinCifra}</b> modelo(s) quedaron fuera porque <b>el catálogo no publica su cifra en esta capa</b>. No se sustituye por la de otra capa: son mediciones distintas y hacerlo es lo que produce propuestas que se quedan cortas por un orden de magnitud. Se pueden consultar en la pestaña de BOM.</li>`);
     if (outBySess) why.push(`<li><b>${outBySess}</b> modelo(s) descartado(s) por sesiones concurrentes: hacen falta ${miles(sessNeed)}.</li>`);
+    if (ev.apartados.outByCps) why.push(`<li><b>${ev.apartados.outByCps}</b> modelo(s) descartado(s) por conexiones nuevas por segundo: hacen falta ${miles(ev.cpsNeed)} (sesiones entre una vida media de ${ev.vidaSesionS} s).</li>`);
+    if (ev.apartados.outByTambien) why.push(`<li><b>${ev.apartados.outByTambien}</b> modelo(s) llegan a la capa pero no a la cifra <b>IPsec VPN (IMIX)</b>, que el túnel también exige.</li>`);
+    if (ev.apartados.sinDatoEje) why.push(`<li><b>${ev.apartados.sinDatoEje}</b> modelo(s) apartado(s) porque el catálogo no trae su cifra de sesiones o de conexiones por segundo: no se dan por buenos sin dato.</li>`);
     if (outByPqc.length) why.push(`<li><b>${outByPqc.length}</b> modelo(s) que cumplen la capa apartado(s) por la criptografía post-cuántica exigida: ${outByPqc.map((x) => `${esc(x.id)} (${esc(x.motivo)})`).join('; ')}.</li>`);
     why.push('<li>Si el diseño no exige inspección avanzada sobre todo el tráfico, evaluar una capa menos profunda o segmentar qué tráfico se inspecciona — es la palanca que más capacidad libera.</li>');
     FICHA.render({ ...FICHA_CFG, contenedor: 'verdict', candidatos: [], recomendado: null,
@@ -297,13 +305,13 @@ function render() {
     escalon: { metrica: (m) => m[ef.k] ?? null, fmt, nombre: CAPA_INFO[ef.k].n, precio: () => null },
     titulo: (m) => m.id,
     subtitulo: (m) => `${m.ser} · ${m.seg}`,
-    medidores: (m) => medidoresDe(m, ef.k, need, sessNeed),
-    porQue: (m) => porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc),
+    medidores: (m) => medidoresDe(m, ef.k, need, sessNeed, ejes),
+    porQue: (m) => porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc, ejes),
     secciones: (m) => seccionesDe(m),
     alCambiar: (id) => {
       const m = MODELS.find((x) => x.id === id);
       if (!m) return;
-      pintarPerf(m, ef.k); pintarResumen(m, ef, need, sessNeed);
+      pintarPerf(m, ef.k); pintarResumen(m, ef, need, sessNeed, ejes);
       pintarEscala(MODELS, ef.k, need, m, CAPA_INFO[ef.k].n);
       $('pickModel').value = id; renderBom();
     },
@@ -311,11 +319,17 @@ function render() {
   const elegido = MODELS.find((m) => m.id === FICHA.elegido('verdict')) || pick;
   if (elegido !== pick) pintarEscala(MODELS, ef.k, need, elegido, CAPA_INFO[ef.k].n);
   pintarPerf(elegido, ef.k);
-  pintarResumen(elegido, ef, need, sessNeed);
+  pintarResumen(elegido, ef, need, sessNeed, ejes);
 }
 
-function medidoresDe(m, k, need, sessNeed) {
+function medidoresDe(m, k, need, sessNeed, ejes) {
   const med = [{ etq: CAPA_INFO[k].n, val: need, tope: m[k], txt: `${fmt(need)} / ${fmt(m[k])}` }];
+  for (const t of (ejes && ejes.tambien) || []) {
+    if (m[t] != null) med.push({ etq: `${CAPA_INFO[t].n} (el túnel)`, val: need, tope: m[t], txt: `${fmt(need)} / ${fmt(m[t])}` });
+  }
+  if (ejes && ejes.cpsNeed && m.cps != null) {
+    med.push({ etq: 'Conexiones nuevas por segundo', val: ejes.cpsNeed, tope: m.cps, txt: `${miles(ejes.cpsNeed)} / ${miles(m.cps)}` });
+  }
   if (m.sess != null) {
     med.push({ etq: 'Sesiones concurrentes', val: sessNeed, tope: m.sess,
       txt: `${sessNeed ? `${miles(sessNeed)} / ` : ''}${miles(m.sess)}` });
@@ -323,7 +337,7 @@ function medidoresDe(m, k, need, sessNeed) {
   return med;
 }
 
-function porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc) {
+function porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc, ejes) {
   const f = [];
   if (outByPqc && outByPqc.length) {
     f.push(`<b>Criptografía post-cuántica exigida:</b> ${m.pqc ? `${esc(m.id)} la documenta (${esc(m.pqc.mecanismo)}).` : ''} Se apartan ${outByPqc.length} que llegan a la capa: ${outByPqc.map((x) => `${esc(x.id)} (${esc(x.motivo)})`).join('; ')}.`);
@@ -348,7 +362,12 @@ function porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc) {
       ? `<b class="warn">Manda la tabla de sesiones:</b> ${Math.round(oSe * 100)} % frente al ${Math.round(oTh * 100)} % de throughput. Perfil de muchas sesiones y poco caudal.`
       : `El throughput manda sobre las sesiones: ${Math.round(oTh * 100)} % de la capa frente a ${(oSe * 100).toFixed(2)} % de la tabla de sesiones.`);
   }
-  if (m.cps != null) f.push(`Conexiones nuevas por segundo publicadas: <b>${miles(m.cps)}</b>.`);
+  if (ejes && ejes.cpsNeed && m.cps != null) {
+    f.push(`Conexiones nuevas por segundo: hacen falta <b>${miles(ejes.cpsNeed)}</b> (las sesiones entre una vida media de ${ejes.vida} s, supuesto que se cambia en el campo) frente a <b>${miles(m.cps)}</b> publicadas: ${Math.round(ejes.cpsNeed / m.cps * 100)} %.`);
+  } else if (m.cps != null) f.push(`Conexiones nuevas por segundo publicadas: <b>${miles(m.cps)}</b>.`);
+  for (const t of (ejes && ejes.tambien) || []) {
+    if (m[t] != null) f.push(`El túnel IPsec también se comprueba con su cifra IMIX: <b>${fmt(need)}</b> frente a <b>${fmt(m[t])}</b>${m.vpn != null ? ` (la de paquetes grandes, ${fmt(m.vpn)}, es portada)` : ''}.`);
+  }
   if (sinCifra) f.push(`<b>${sinCifra}</b> modelo(s) del catálogo no aparecen en esta lista porque no publican cifra en la capa <b>${esc(CAPA_INFO[ef.k].n)}</b>. Están en la pestaña de BOM para consulta.`);
   return `<ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px">
     <li>Requerimiento <b>${fmt(need)}</b> en <b>${esc(CAPA_INFO[ef.k].n)}</b> contra capacidad <b>${fmt(m[ef.k])}</b> — holgura ${Math.round((1 - need / m[ef.k]) * 100)} %</li>
@@ -368,7 +387,8 @@ function seccionesDe(m) {
         ['Segmento', esc(m.seg)],
         ['Firewall (paquetes grandes)', `${fmt(m.fw)} <span class="warn">— cifra de portada</span>`],
         ['Firewall (IMIX)', fmt(m.fwImix)],
-        ['IPsec VPN', fmt(m.vpn)],
+        ['IPsec VPN (paquetes grandes)', `${fmt(m.vpn)} <span class="warn">— cifra de portada</span>`],
+        ['IPsec VPN (IMIX)', m.vpnImix != null ? fmt(m.vpnImix) : '<span class="warn">no está en el catálogo</span>'],
         ['IPS', fmt(m.ips)],
         ['<b>Threat Prevention</b>', m.atp != null ? `<b>${fmt(m.atp)}</b>` : '<span class="warn">no está en el catálogo</span>'],
         ['Sesiones concurrentes', m.sess != null ? miles(m.sess) : '<span class="warn">no está en el catálogo</span>'],
@@ -393,7 +413,8 @@ function pintarPerf(m, k) {
   const filas = [
     ['Firewall (paquetes grandes)', m.fw, false],
     ['Firewall (IMIX)', m.fwImix, k === 'fwImix'],
-    ['IPsec VPN', m.vpn, k === 'vpn'],
+    ['IPsec VPN (paquetes grandes)', m.vpn, false],
+    ['IPsec VPN (IMIX)', m.vpnImix, k === 'vpnImix'],
     ['IPS', m.ips, k === 'ips'],
     ['Threat Prevention', m.atp, k === 'atp'],
   ];
@@ -406,13 +427,15 @@ function pintarPerf(m, k) {
   $('perfNote').innerHTML = 'La primera fila es la cifra de portada, medida con paquetes grandes. Las demás son rutas de procesamiento distintas, no escenarios del mismo número: la herramienta elige con la capa efectiva, nunca con la primera.';
 }
 
-function pintarResumen(m, ef, need, sessNeed) {
+function pintarResumen(m, ef, need, sessNeed, ejes) {
+  const cps = ejes && ejes.cpsNeed;
   $('sizingBox').innerHTML = `<table class="ficha-tabla"><tbody>
     <tr><td>Capa efectiva</td><td class="n">${esc(CAPA_INFO[ef.k].n)}${ef.elevada ? ' <span class="warn">(elevada)</span>' : ''}</td></tr>
     <tr><td>Requerimiento final</td><td class="n"><b>${fmt(need)}</b></td></tr>
     <tr><td>Capacidad del modelo</td><td class="n">${fmt(m[ef.k])}</td></tr>
     <tr><td>Holgura</td><td class="n">${Math.round((1 - need / m[ef.k]) * 100)} %</td></tr>
     <tr><td>Sesiones concurrentes</td><td class="n">${sessNeed ? `${miles(sessNeed)} / ` : ''}${m.sess != null ? miles(m.sess) : '<span class="warn">sin dato</span>'}</td></tr>
+    ${cps ? `<tr><td>Conexiones nuevas / s</td><td class="n">${miles(cps)} / ${m.cps != null ? miles(m.cps) : '<span class="warn">sin dato</span>'}</td></tr>` : ''}
     <tr><td>Unidades a cotizar</td><td class="n">${$('chkHa').checked ? '2 (HA)' : '1'}</td></tr>
     ${filaNat()}
   </tbody></table>`;
@@ -724,7 +747,7 @@ $('xlsBtn').addEventListener('click', async () => {
 const VENDOR = 'juniper';
 // Lo que viaja en el enlace (ESTADO.vincular). Los campos del perfil salen de esta lista
 // (2026-10-30): se declara solo lo que el perfil no guarda y lo que solo guarda él.
-const CAMPOS_ENLACE = ['bw','unit','head','reqPqc','users','sesUser','chkIps','chkAtp','chkVpn','natUsers','natBloque',
+const CAMPOS_ENLACE = ['bw','unit','head','reqPqc','users','sesUser','vidaSes','chkIps','chkAtp','chkVpn','natUsers','natBloque',
   'ssrRol','ssrSpokes','ssrSimult','ssrBreakout','ssrCifrado','ssrDup','ssrSeg','ssrCapa','ssrAlcance',
   'platSeg','capaSeg','verdict-sel'];
 // `verdict-sel`: el equipo lo guarda el perfil aparte, en `modelo`.
@@ -744,6 +767,8 @@ function capturarCampos() {
 }
 function aplicarCampos(v) {
   // Primero la plataforma y la capa: su manejador cambia el panel visible y la lista de equipos.
+  // Un perfil guardado antes del 1.1.0 trae la capa IPsec como `vpn`: hoy es `vpnImix`.
+  if (v.capaSeg === 'vpn') v = { ...v, capaSeg: 'vpnImix' };
   SEGS_PERFIL.forEach((id) => { const b = v[id] != null && $(id).querySelector(`[data-v="${CSS.escape(v[id])}"]`); if (b) b.click(); });
   CAMPOS_PERFIL.forEach((id) => {
     const n = $(id);

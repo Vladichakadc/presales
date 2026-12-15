@@ -3,29 +3,32 @@
 - **Tema:** Juniper SRX dimensiona IPsec con la cifra IMIX y suma el eje de conexiones por segundo; un dato que falta ya no pasa en silencio; motor 1.1.0
 - **Rama:** claude/juniper-ipsec-imix-cps
 - **Cuenta:** (no consta)
-- **Estado:** reservado
+- **Estado:** en revisión (PR abierto; fusionar espera el sí del dueño)
 - **Actualizado:** 2026-12-14 21:30
-- **Archivos que toca:** public/js/juniper-motor.js, public/js/dimensionador-juniper-srx.js, test/juniper-ipsec-imix-cps.test.js
-- **Siguiente paso:** empezar: el tema está reservado y todavía no tiene código
+- **Archivos que toca:** public/js/juniper-motor.js, public/js/dimensionador-juniper-srx.js, public/dimensionador-juniper-srx.html, test/juniper-ipsec-imix-cps.test.js, test/juniper-motor.test.js, test/juniper-motor-orden.test.js
+- **Siguiente paso:** esperar CI y el sí del dueño para fusionar; al fusionar, entrega en docs/entregas, RELEVO/PENDIENTES y borrar este traspaso
 
 ## Encargo del dueño
 
-<Las palabras del dueño, literales, y lo que se entendió de ellas.>
+«Ahora avanza con la mejora de los dimensionadores de todos los fabricantes de presale utiliza los Skills e investiga en la web oficial de cada fabricante mejoras en el dimensionamiento como un arquitecto senior» (2026-12-14). Aquí, Juniper SRX. Fusionar y desplegar espera su sí.
 
 ## Hecho
 
-- <Lo terminado, con el commit que lo contiene.>
+- Motor Juniper 1.1.0: IPsec con `vpnImix`; con IPS o Threat Prevention y túnel, se exige también `vpnImix`; eje de conexiones por segundo (sesiones / vida media, 30 s por defecto, campo `vidaSes`); un eje pedido sin dato aparta (`sinDatoEje`). Página: capa IPsec `vpnImix`, medidores, porqué, resumen y ficha con las dos cifras IPsec; perfiles viejos con `capaSeg: vpn` se leen como `vpnImix`.
 
 ## Falta
 
-- <Lo pendiente de este tema, en orden.>
+- CI verde y el sí del dueño para fusionar.
+- Aparte (otro tema): el portal y la calculadora siguen usando `vpn` para IPsec de Juniper (test/servidor-produccion.test.js, mapa `ipsec`).
 
 ## Decisiones y hallazgos
 
 - La medición de equivalencias vigila `juniper-orden` (por public/js/juniper-motor.js, public/js/dimensionador-juniper-srx.js): se corre en cada PR; un cambio a propósito se declara con `equivalencia-acepta: <caso>: <motivo>`.
 
-- <Lo decidido y su porqué; lo medido; lo que no funcionó, para no repetirlo.>
+- Medido el 2026-12-15 en la página (13 caudales, 30 % de margen): con solo IPsec, 8 de 13 recomendaban un equipo cuya cifra IMIX no llega (100 Mbps: SRX300, 116 Mbps IMIX frente a 130 pedidos); con IPS o Threat Prevention más túnel, 3 de 26.
+- `juniper-orden`: 0 diferencias en 2.808 casos (sus casos usan `k: vpn` sin `ipsec`, y ningún caso llega a un tope de conexiones por segundo).
+- Las fichas de los 12 SRX traen `vpnImix`, `sess` y `cps`: la regla de «sin dato aparta» no aparta hoy a ninguno.
 
 ## Verificación
 
-- <Qué se corrió (`npm run verificar`, `auditar`, `pantallas`…) y con qué resultado.>
+- `node --test test/*.test.js` en el contenedor: sin fallos nuevos (los que fallan necesitan dependencias sin instalar). Lint, pantallas y visibles los corre CI.
