@@ -115,7 +115,8 @@ module.exports = [
   // FortiGate 1000F y 1001F ya no estan en esta lista (ultimo pedido 13-oct-2026, EOL_ANNOUNCED de fortinet.js): salen
   // de aqui y quedan eol:true en seedCatalog.js, como el 70F/100F/200F/600F.
   // FortiGate 1200G y 1201G son nuevos en esta lista ("New Product/ Call for Availability", FG-1200G 85.000 y FG-1201G
-  // 100.000) pero no entran: sin ficha traida no hay rendimiento ni interfaces verificadas, y aqui no se inventa un dato.
+  // 100.000). Entran el 2026-12-15 a pedido del dueño («Dar de alta con cifras») con las cifras OBJETIVO del folleto
+  // FG-1200G-PB-20260813: Fortinet no ha publicado su ficha, y toda cotizacion con ellos sale con advertencia.
   // elpN = precio de lista MSRP de la unidad de hardware base (hoja "FortiGate", columna Price), sin bundles de licencia/soporte.
   // FortiGate 100F/200F/600F no tienen precio en esta lista (200F con "End of Order Announcement" explícito; 100F/600F ya ausentes) — ver eol:true en seedCatalog.js.
   // FortiGate 70F: sin SKU de hardware nuevo vigente (solo renovación de servicios UTP/ATP a 1 año) — reemplazado por
@@ -141,6 +142,7 @@ module.exports = [
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 71F', seg:'Sucursal peq', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 10 GE RJ45 + 128GB SSD onboard', elp:'~ $1,416', elpN:1416},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 80F', seg:'Sucursal + PoE', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 8 GE + 2 SFP', elp:'~ $1,945', elpN:1945},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 400F', seg:'Campus / Agr', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 8 GE + 8 SFP + 8x10GE', elp:'~ $18,449', elpN:18449},
+  {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 1200G', seg:'DC edge', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 4x100GE QSFP28 + 4x25GE SFP28 + 12x10GE SFP+ + 8x10GE RJ45 (cifras objetivo)', elp:'~ $85,000', elpN:85000},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 1800F', seg:'DC / Enterprise', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 2x100GE QSFP28 + 12x25GE SFP28 + 8x10GE RJ45', elp:'~ $69,136', elpN:69136},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 2600F', seg:'DC / Carrier', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 4x100GE QSFP28/40GE + 16x25GE SFP28 + 16x10GE SFP+', elp:'~ $90,741', elpN:90741},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 3000F', seg:'Carrier grade', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 6x100GE QSFP28/40GE + 18x10GE RJ45', elp:'~ $136,076', elpN:136076},
@@ -169,6 +171,7 @@ module.exports = [
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 61F', seg:'Sucursal peq', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 10 GE + Wi-Fi opcional + 128GB SSD onboard', elp:'~ $1,375', elpN:1375},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 81F', seg:'Sucursal + PoE', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 8 GE + 2 SFP + 128GB SSD onboard', elp:'~ $2,513', elpN:2513},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 401F', seg:'Campus / Agr', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 8 GE + 8 SFP + 8x10GE + 960GB SSD onboard', elp:'~ $22,802', elpN:22802},
+  {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 1201G', seg:'DC edge', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 4x100GE QSFP28 + 4x25GE SFP28 + 12x10GE SFP+ + 8x10GE RJ45 + 2x 960GB SSD onboard (cifras objetivo)', elp:'~ $100,000', elpN:100000},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 1801F', seg:'DC / Enterprise', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 2x100GE QSFP28 + 12x25GE SFP28 + 8x10GE RJ45 + 2x 960GB SSD onboard', elp:'~ $74,898', elpN:74898},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 2601F', seg:'DC / Carrier', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 4x100GE QSFP28/40GE + 16x25GE SFP28 + 16x10GE SFP+ + 2x 960GB SSD onboard', elp:'~ $98,519', elpN:98519},
   {vendor:'Fortinet',color:'#EE3124',model:'FortiGate 3001F', seg:'Carrier grade', spec:'FW {fw} · NGFW {ngfw} · IPsec {vpn} · 6x100GE QSFP28/40GE + 18x10GE RJ45 + 2x 960GB SSD onboard', elp:'~ $143,717', elpN:143717},

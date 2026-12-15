@@ -38,8 +38,9 @@
    recomendado pasa del 60F al 50G, con el mismo `need` y el mismo numero de candidatos: es un
    cambio DECLARADO del orden por ciclo de vida, no del builder, y por eso va fechado aqui. */
 const BASE_LINEA = [
-  { n: 'sin sdwan, 500 Mbps',          bw: 500,   rol: 'none',  pct: 100, recomendado: 'FortiGate 50G',  need: '650 Mbps', nCandidatos: 49 },
-  { n: 'sin sdwan, 2.5 Gbps',          bw: 2500,  rol: 'none',  pct: 100, recomendado: 'FortiGate 200G', need: '3.3 Gbps', nCandidatos: 36 },
+  // 2026-12-15 (PR #219, motor 7.6.0, mejora 5): el 1200G y el 1201G entran con cifras objetivo; sin SSL ni topes publicados, solo compiten donde el escenario no pide esos ejes. +2 candidatos; recomendado y need iguales.
+  { n: 'sin sdwan, 500 Mbps',          bw: 500,   rol: 'none',  pct: 100, recomendado: 'FortiGate 50G',  need: '650 Mbps', nCandidatos: 51 },
+  { n: 'sin sdwan, 2.5 Gbps',          bw: 2500,  rol: 'none',  pct: 100, recomendado: 'FortiGate 200G', need: '3.3 Gbps', nCandidatos: 38 },
   { n: 'spoke 100% overlay, 500',      bw: 500,   rol: 'spoke', pct: 100, recomendado: 'FortiGate 50G',  need: '689 Mbps', nCandidatos: 49 },
   { n: 'spoke 70% overlay, 500',       bw: 500,   rol: 'spoke', pct: 70,  recomendado: 'FortiGate 50G',  need: '677 Mbps', nCandidatos: 49 },
   { n: 'spoke 30% overlay, 2.5 Gbps',  bw: 2500,  rol: 'spoke', pct: 30,  recomendado: 'FortiGate 200G', need: '3.3 Gbps', nCandidatos: 36 },

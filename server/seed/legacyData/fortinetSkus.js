@@ -12,7 +12,7 @@
 // advertencia que el resto del catalogo. `t` es el tipo que declara el documento: HW, Service
 // o SaaS.
 //
-// Fecha de extraccion: 2026-12-14 · 8010 referencias sobre 69 equipos.
+// Fecha de extraccion: 2026-12-15 · 8164 referencias sobre 71 equipos.
 
 module.exports = {
  "FortiGate 30G": [
@@ -24580,6 +24580,934 @@ module.exports = {
    "sku": "FC-10-FD4H1-301-02-60",
    "d": "5 Year SRMA SVC",
    "p": 6940.5,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 1200G": [
+  {
+   "sku": "FG-1200G",
+   "d": "HW FG-1200G",
+   "p": 85000,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1200G-BDL-809-12",
+   "d": "1 Year HW, FC Premium & ENT BDL SVC 7.4",
+   "p": 157250,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1200G-BDL-809-36",
+   "d": "3 Year HW, FC Premium & ENT BDL SVC 7.4",
+   "p": 301750,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1200G-BDL-809-60",
+   "d": "5 Year HW, FC Premium & ENT BDL SVC 7.4",
+   "p": 446250,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1200G-BDL-950-12",
+   "d": "1 Year HW, FC Premium & UTP BDL SVC",
+   "p": 144500,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1200G-BDL-950-36",
+   "d": "3 Year HW, FC Premium & UTP BDL SVC",
+   "p": 263500,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1200G-BDL-950-60",
+   "d": "5 Year HW, FC Premium & UTP BDL SVC",
+   "p": 382500,
+   "t": "HW"
+  },
+  {
+   "sku": "FC-10-G1K2G-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 72250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-809-02-36",
+   "d": "3 Year Enterprise Protection SVC 7.4",
+   "p": 216750,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-809-02-60",
+   "d": "5 Year Enterprise Protection SVC 7.4",
+   "p": 361250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 59500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-950-02-36",
+   "d": "3 Year FC Premium & UTP BDL SVC",
+   "p": 178500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-950-02-60",
+   "d": "5 Year FC Premium & UTP BDL SVC",
+   "p": 297500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 38250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-928-02-36",
+   "d": "3 Year FC Premium & ATP BDL SVC",
+   "p": 114750,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-928-02-60",
+   "d": "5 Year FC Premium & ATP BDL SVC",
+   "p": 191250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 17000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-100-02-36",
+   "d": "3 Year AMP SVC",
+   "p": 51000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-100-02-60",
+   "d": "5 Year AMP SVC",
+   "p": 85000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 25500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-577-02-36",
+   "d": "3 Year FG AI based Sandbox SVC",
+   "p": 76500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-577-02-60",
+   "d": "5 Year FG AI based Sandbox SVC",
+   "p": 127500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 17000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-108-02-36",
+   "d": "3 Year IPS SVC",
+   "p": 51000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-108-02-60",
+   "d": "5 Year IPS SVC",
+   "p": 85000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 25500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-112-02-36",
+   "d": "3 Year WF & VF SVC",
+   "p": 76500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-112-02-60",
+   "d": "5 Year WF & VF SVC",
+   "p": 127500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 17000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-159-02-36",
+   "d": "3 Year IS SVC",
+   "p": 51000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-159-02-60",
+   "d": "5 Year IS SVC",
+   "p": 85000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-1428-02-12",
+   "d": "1 Year Agentic AI Operations Service",
+   "p": 12750,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-1428-02-36",
+   "d": "3 Year Agentic AI Operations Service",
+   "p": 38250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-1428-02-60",
+   "d": "5 Year Agentic AI Operations Service",
+   "p": 63750,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-1435-02-12",
+   "d": "1 Year Inline AI SCT SVC",
+   "p": 25500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1435-02-36",
+   "d": "3 Year Inline AI SCT SVC",
+   "p": 76500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1435-02-60",
+   "d": "5 Year Inline AI SCT SVC",
+   "p": 127500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 42500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1329-02-36",
+   "d": "3 Year SD-WAN BDL SVC",
+   "p": 127500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1329-02-60",
+   "d": "5 Year SD-WAN BDL SVC",
+   "p": 212500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 29750,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1389-02-36",
+   "d": "3 Year SD-WAN BDL SVC",
+   "p": 89250,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-1389-02-60",
+   "d": "5 Year SD-WAN BDL SVC",
+   "p": 148750,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 17000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-589-02-36",
+   "d": "3 Year Data Loss Prevention SVC",
+   "p": 51000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-589-02-60",
+   "d": "5 Year Data Loss Prevention SVC",
+   "p": 85000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 25500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-585-02-36",
+   "d": "3 Year Sub to CLD based Central Logging",
+   "p": 76500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-585-02-60",
+   "d": "5 Year Sub to CLD based Central Logging",
+   "p": 127500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 48875,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-464-02-36",
+   "d": "3 Year FAZ SOCaaS SVC",
+   "p": 146625,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-464-02-60",
+   "d": "5 Year FAZ SOCaaS SVC",
+   "p": 244375,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 39000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-660-02-36",
+   "d": "3 Year Managed 24x7 Service",
+   "p": 107000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-660-02-60",
+   "d": "5 Year Managed 24x7 Service",
+   "p": 175000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G1K2G-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 4250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 17000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-247-02-36",
+   "d": "3 Year FC Premium SVC",
+   "p": 51000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-247-02-60",
+   "d": "5 Year FC Premium SVC",
+   "p": 85000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 21250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-284-02-36",
+   "d": "3 Year FC Elite SVC",
+   "p": 63750,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-284-02-60",
+   "d": "5 Year FC Elite SVC",
+   "p": 106250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 4250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-204-02-36",
+   "d": "3 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 12750,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-204-02-60",
+   "d": "5 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 21250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-210-02-12",
+   "d": "1 Year NDD Delivery PRMA SVC",
+   "p": 4250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-210-02-36",
+   "d": "3 Year NDD Delivery PRMA SVC",
+   "p": 12750,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-210-02-60",
+   "d": "5 Year NDD Delivery PRMA SVC",
+   "p": 21250,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-211-02-12",
+   "d": "1 Year 4HRS Delivery PRMA SVC",
+   "p": 10200,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-211-02-36",
+   "d": "3 Year 4HRS Delivery PRMA SVC",
+   "p": 30600,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-211-02-60",
+   "d": "5 Year 4HRS Delivery PRMA SVC",
+   "p": 51000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-212-02-12",
+   "d": "1 Year 4HRS Onsite PRMA SVC",
+   "p": 18700,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-212-02-36",
+   "d": "3 Year 4HRS Onsite PRMA SVC",
+   "p": 56100,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-212-02-60",
+   "d": "5 Year 4HRS Onsite PRMA SVC",
+   "p": 93500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-301-02-12",
+   "d": "1 Year SRMA SVC",
+   "p": 6375,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-301-02-36",
+   "d": "3 Year SRMA SVC",
+   "p": 19125,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G1K2G-301-02-60",
+   "d": "5 Year SRMA SVC",
+   "p": 31875,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 1201G": [
+  {
+   "sku": "FG-1201G",
+   "d": "HW FG-1201G",
+   "p": 100000,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1201G-BDL-809-12",
+   "d": "1 Year HW, FC Premium & ENT BDL SVC 7.4",
+   "p": 185000,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1201G-BDL-809-36",
+   "d": "3 Year HW, FC Premium & ENT BDL SVC 7.4",
+   "p": 355000,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1201G-BDL-809-60",
+   "d": "5 Year HW, FC Premium & ENT BDL SVC 7.4",
+   "p": 525000,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1201G-BDL-950-12",
+   "d": "1 Year HW, FC Premium & UTP BDL SVC",
+   "p": 170000,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1201G-BDL-950-36",
+   "d": "3 Year HW, FC Premium & UTP BDL SVC",
+   "p": 310000,
+   "t": "HW"
+  },
+  {
+   "sku": "FG-1201G-BDL-950-60",
+   "d": "5 Year HW, FC Premium & UTP BDL SVC",
+   "p": 450000,
+   "t": "HW"
+  },
+  {
+   "sku": "FC-10-G12G1-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 85000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-809-02-36",
+   "d": "3 Year Enterprise Protection SVC 7.4",
+   "p": 255000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-809-02-60",
+   "d": "5 Year Enterprise Protection SVC 7.4",
+   "p": 425000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 70000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-950-02-36",
+   "d": "3 Year FC Premium & UTP BDL SVC",
+   "p": 210000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-950-02-60",
+   "d": "5 Year FC Premium & UTP BDL SVC",
+   "p": 350000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 45000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-928-02-36",
+   "d": "3 Year FC Premium & ATP BDL SVC",
+   "p": 135000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-928-02-60",
+   "d": "5 Year FC Premium & ATP BDL SVC",
+   "p": 225000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 20000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-100-02-36",
+   "d": "3 Year AMP SVC",
+   "p": 60000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-100-02-60",
+   "d": "5 Year AMP SVC",
+   "p": 100000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 30000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-577-02-36",
+   "d": "3 Year FG AI based Sandbox SVC",
+   "p": 90000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-577-02-60",
+   "d": "5 Year FG AI based Sandbox SVC",
+   "p": 150000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 20000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-108-02-36",
+   "d": "3 Year IPS SVC",
+   "p": 60000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-108-02-60",
+   "d": "5 Year IPS SVC",
+   "p": 100000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 30000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-112-02-36",
+   "d": "3 Year WF & VF SVC",
+   "p": 90000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-112-02-60",
+   "d": "5 Year WF & VF SVC",
+   "p": 150000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 20000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-159-02-36",
+   "d": "3 Year IS SVC",
+   "p": 60000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-159-02-60",
+   "d": "5 Year IS SVC",
+   "p": 100000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-1428-02-12",
+   "d": "1 Year Agentic AI Operations Service",
+   "p": 15000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-1428-02-36",
+   "d": "3 Year Agentic AI Operations Service",
+   "p": 45000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-1428-02-60",
+   "d": "5 Year Agentic AI Operations Service",
+   "p": 75000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-1435-02-12",
+   "d": "1 Year Inline AI SCT SVC",
+   "p": 30000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1435-02-36",
+   "d": "3 Year Inline AI SCT SVC",
+   "p": 90000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1435-02-60",
+   "d": "5 Year Inline AI SCT SVC",
+   "p": 150000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 50000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1329-02-36",
+   "d": "3 Year SD-WAN BDL SVC",
+   "p": 150000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1329-02-60",
+   "d": "5 Year SD-WAN BDL SVC",
+   "p": 250000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 35000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1389-02-36",
+   "d": "3 Year SD-WAN BDL SVC",
+   "p": 105000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-1389-02-60",
+   "d": "5 Year SD-WAN BDL SVC",
+   "p": 175000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 20000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-589-02-36",
+   "d": "3 Year Data Loss Prevention SVC",
+   "p": 60000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-589-02-60",
+   "d": "5 Year Data Loss Prevention SVC",
+   "p": 100000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 30000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-585-02-36",
+   "d": "3 Year Sub to CLD based Central Logging",
+   "p": 90000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-585-02-60",
+   "d": "5 Year Sub to CLD based Central Logging",
+   "p": 150000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 57500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-464-02-36",
+   "d": "3 Year FAZ SOCaaS SVC",
+   "p": 172500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-464-02-60",
+   "d": "5 Year FAZ SOCaaS SVC",
+   "p": 287500,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 45000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-660-02-36",
+   "d": "3 Year Managed 24x7 Service",
+   "p": 125000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-660-02-60",
+   "d": "5 Year Managed 24x7 Service",
+   "p": 205000,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-G12G1-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 5000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 20000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-247-02-36",
+   "d": "3 Year FC Premium SVC",
+   "p": 60000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-247-02-60",
+   "d": "5 Year FC Premium SVC",
+   "p": 100000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 25000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-284-02-36",
+   "d": "3 Year FC Elite SVC",
+   "p": 75000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-284-02-60",
+   "d": "5 Year FC Elite SVC",
+   "p": 125000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 5000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-204-02-36",
+   "d": "3 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 15000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-204-02-60",
+   "d": "5 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 25000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-210-02-12",
+   "d": "1 Year NDD Delivery PRMA SVC",
+   "p": 5000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-210-02-36",
+   "d": "3 Year NDD Delivery PRMA SVC",
+   "p": 15000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-210-02-60",
+   "d": "5 Year NDD Delivery PRMA SVC",
+   "p": 25000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-211-02-12",
+   "d": "1 Year 4HRS Delivery PRMA SVC",
+   "p": 12000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-211-02-36",
+   "d": "3 Year 4HRS Delivery PRMA SVC",
+   "p": 36000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-211-02-60",
+   "d": "5 Year 4HRS Delivery PRMA SVC",
+   "p": 60000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-212-02-12",
+   "d": "1 Year 4HRS Onsite PRMA SVC",
+   "p": 22000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-212-02-36",
+   "d": "3 Year 4HRS Onsite PRMA SVC",
+   "p": 66000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-212-02-60",
+   "d": "5 Year 4HRS Onsite PRMA SVC",
+   "p": 110000,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-301-02-12",
+   "d": "1 Year SRMA SVC",
+   "p": 7500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-301-02-36",
+   "d": "3 Year SRMA SVC",
+   "p": 22500,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-G12G1-301-02-60",
+   "d": "5 Year SRMA SVC",
+   "p": 37500,
    "t": "Service"
   }
  ],

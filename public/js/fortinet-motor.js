@@ -55,7 +55,10 @@
   // (`porPrecio`); un fin de venta anunciado avisa y cede ante un vigente; el segmento dice cuándo subió la elección
   // (`porSegmento`); la renovación se arma con la serie instalada (`instalado`, `modeloInstalado`); con usuarios se
   // piden las sesiones por usuario; y Threat Protection con SSL profundo avisa que Fortinet no publica esa cifra.
-  const VERSION_MOTOR = '7.5.0';
+  // 7.6.0 (2026-12-15): mejora 5 de la auditoría. Un modelo con `cifrasObjetivo` (1200G y 1201G, que Fortinet solo
+  // publica en un folleto con cifras objetivo) se dimensiona con ellas y toda cotización con él sale con el aviso
+  // `cifras-objetivo`.
+  const VERSION_MOTOR = '7.6.0';
   const ESQUEMA = 1;
   // Encapsulacion ESP sobre la fraccion que viaja por el overlay. Supuesto de la herramienta,
   // no una cifra de Fortinet, y por eso se declara en `supuestos` en cada evaluacion.
@@ -1222,6 +1225,15 @@
           av.push({ codigo: 'tp-con-ssl-sin-cifra', nivel: 'warning',
             mensaje: 'Threat Protection con inspección SSL profunda: Fortinet publica Threat Protection (sin descifrar) y SSL Inspection (IPS sobre HTTPS) como cifras separadas, y no mide las dos juntas. '
               + 'Se comprueba cada eje contra su cifra; el rendimiento con todo activo sobre tráfico descifrado se valida con PoC.' });
+          bajar('media');
+        }
+        // Mejora 5 de la auditoria (7.6.0): el modelo solo tiene cifras objetivo del fabricante
+        // (folleto sin ficha). Se cotiza, pero nunca como lista para enviar.
+        if (sel.modelo.cifrasObjetivo) {
+          const co = sel.modelo.cifrasObjetivo;
+          av.push({ codigo: 'cifras-objetivo', nivel: 'warning', fuente: co.documento,
+            mensaje: `${sel.id} se dimensiona con cifras objetivo: Fortinet aún no publica su ficha, y su folleto avisa «${co.nota}». `
+              + 'Sin cifra de inspección SSL, consumo ni topes. Confirmar el rendimiento con Fortinet antes de comprometerlo.' });
           bajar('media');
         }
         if (s.topologia.rol === 'hub') {

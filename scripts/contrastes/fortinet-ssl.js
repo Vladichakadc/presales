@@ -52,12 +52,13 @@ const BASE_LINEA = [
   // conserva como punto de la escalera de gama media.
   { n: 'SSL 2.000 Mbps — gama media', bw: 2000, ssl: true, techo: '100',
     recomendado: 'FortiGate 120G', need: '2.6 Gbps', nCandidatos: 38 },
+  // 2026-12-15 (PR #219, motor 7.6.0, mejora 5): el 1200G y el 1201G entran con cifras objetivo; sin SSL ni topes publicados, solo compiten donde el escenario no pide esos ejes. +2 candidatos; recomendado y need iguales.
   { n: 'control sin SSL, 800 Mbps', bw: 800, ssl: false, techo: '100',
-    recomendado: 'FortiGate 50G', need: '1.0 Gbps', nCandidatos: 44 },
+    recomendado: 'FortiGate 50G', need: '1.0 Gbps', nCandidatos: 46 },
   { n: 'SSL 800 Mbps con techo del 70 %', bw: 800, ssl: true, techo: '70',
     recomendado: 'FortiGate 90G', need: '1.0 Gbps', nCandidatos: 40 },
   { n: 'control sin SSL, 800 Mbps con techo del 70 %', bw: 800, ssl: false, techo: '70',
-    recomendado: 'FortiGate 90G', need: '1.0 Gbps', nCandidatos: 40 },
+    recomendado: 'FortiGate 90G', need: '1.0 Gbps', nCandidatos: 42 },
 ];
 
 module.exports = {
