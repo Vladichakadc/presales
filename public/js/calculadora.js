@@ -110,7 +110,7 @@
   // Los campos son los de `/api/catalog`, que NO es `legacyData/indexPR.js`:
   // `seedCatalog.js` funde en la misma fila lo que trae el catálogo del portal y
   // lo que trae el dimensionador de ese fabricante, así que Cisco llega con
-  // `sdwan` numérico y los SRX de la generación 2024 con `vpn`, `ips` y `atp`.
+  // `sdwan` numérico y los SRX de la generación 2024 con `vpnImix`, `ips` y `atp`.
   // Escribir este mapa contra `indexPR.js` fue el primer error de este módulo:
   // apartaba a Cisco entero del perfil SD-WAN por un dato que sí estaba, que es
   // el mismo fallo que el comparador cometió diciendo «IPS: no aplica» de un
@@ -135,15 +135,16 @@
     },
     ipsec: {
       etq: 'IPsec VPN',
-      mide: 'Tráfico cifrado en túnel IPsec. También se mide con paquetes grandes, así que no cubre la inspección de lo que sale del túnel.',
+      mide: 'Tráfico cifrado en túnel IPsec, con la misma cifra con que dimensiona el dimensionador de cada fabricante (en Juniper, la IMIX). No cubre la inspección de lo que sale del túnel.',
       falta: 'el catálogo no publica su cifra de IPsec',
       capa: {
         hw_ar: (d) => ({ n: 'IPsec', v: d.ipsec }),
         cisco: (d) => (esSecureFirewall(d) ? { n: 'IPsec (Secure Firewall, TCP de 1.024 B)', v: d.ipsec } : { n: 'IPsec', v: d.ipsec }),
         fortinet: (d) => ({ n: 'IPsec VPN', v: d.vpn }),
-        // Solo los SRX que traen cifra propia. Uno sin `vpn` no se dimensiona con
-        // su firewall: en el SRX380 son 20 Gbps de firewall frente a 4,4 de IPsec.
-        juniper: (d) => ({ n: 'IPsec VPN', v: d.vpn }),
+        // La cifra IMIX, la misma con que dimensiona el motor Juniper desde el 1.1.0 (2026-12-15):
+        // la de paquetes grandes (`vpn`) es portada; en el SRX380 son 4,4 Gbps frente a 1,4 IMIX.
+        // Un SRX sin `vpnImix` no se dimensiona con su firewall: se aparta, como en el dimensionador.
+        juniper: (d) => ({ n: 'IPsec VPN (IMIX)', v: d.vpnImix }),
         mikrotik: (d) => ({ n: 'IPsec (AES-CBC)', v: d.ipsec }),
         aruba: (d) => ({ n: 'IPsec', v: d.ipsec }),
       },

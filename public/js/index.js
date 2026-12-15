@@ -85,7 +85,7 @@ function buildAll(){
     tp:parseRange(p.fw),tpL:'FW: '+p.fw,ipsec:parseRange(p.vpn),ipsecL:p.vpn,
     sdwan:'Sí (FortiOS nativo)',ports:p.ifaces,color:'#EE3124'}));
   PR.juniper.forEach(p=>ALL.push({grupo:'juniper',raw:p,vendor:'Juniper',model:p.model,series:p.ser,seg:p.seg,
-    tp:parseCap(p.cap),tpL:p.cap,ipsec:0,ipsecL:'—',
+    tp:parseCap(p.cap),tpL:p.cap,ipsec:p.vpnImix||0,ipsecL:p.vpnImix?fmtMbps(p.vpnImix)+' IMIX':'—',
     sdwan:p.use.includes('SD-WAN')?'Sí':'—',ports:p.ports,color:'#84B135'}));
   (PR.mikrotik||[]).forEach(p=>ALL.push({grupo:'mikrotik',raw:p,vendor:'MikroTik',model:p.model,series:p.ser,seg:p.seg,
     tp:p.fwd||0,tpL:fmtMbps(p.fwd),ipsec:p.ipsec||0,ipsecL:p.ipsec?fmtMbps(p.ipsec):'—',

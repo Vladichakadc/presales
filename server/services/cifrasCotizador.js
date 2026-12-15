@@ -44,7 +44,9 @@ const CONTRASTE_COTIZADOR = {
   // 2026-10-02 la lista no estaba aquí y sus cinco líneas salían «sin pareja».
   // Desde el 2026-10-19 `cap` es, por sus fichas, la capa «sin cifrar» en IMIX; la línea cita
   // también la de «cifrado + HMAC», que es la que dimensiona por defecto.
-  juniper: { mod: 'juniper', listas: ['MODELS', 'SDWAN'], campos: { FW: 'fw', IPsec: 'vpn', BASE: 'cap', HMAC: 'capHmac' } },
+  // Desde el 2026-12-15 el «IPsec» de un SRX es su cifra IMIX (`vpnImix`), la misma con que dimensiona
+  // el motor Juniper 1.1.0; la de paquetes grandes (`vpn`) es portada.
+  juniper: { mod: 'juniper', listas: ['MODELS', 'SDWAN'], campos: { FW: 'fw', IPsec: 'vpnImix', BASE: 'cap', HMAC: 'capHmac' } },
   aruba: { mod: 'aruba', listas: ['MODELS'], campos: { WAN_MIN: 'wanMin', WAN_MAX: 'wanMax', FW: 'fw' } },
   // Nokia guarda la capacidad en Gbps (ver `legacyData/nokia.js`), no en Mbps.
   nokia: { mod: 'nokia', listas: ['MODELS', 'MODELS_ROUTER'], campos: { BASE: 'cap' }, escala: { cap: 1000 } },
@@ -184,7 +186,7 @@ function proyectarFila(spec, m, cfg) {
    revision» de `proyectarFila`, y `npm run catalogo` lo lista. */
 const ROTULO_SEGMENTO = {
   cap: 'Capacidad', fwd: 'FWD', ipsec: 'IPsec', typ: 'SD-WAN', sdwan: 'SD-WAN', mpps: 'Mpps',
-  fw: 'FW', ngfw: 'NGFW', vpn: 'IPsec', wanMin: 'WAN', wanMax: 'WAN',
+  fw: 'FW', ngfw: 'NGFW', vpn: 'IPsec', vpnImix: 'IPsec', wanMin: 'WAN', wanMax: 'WAN',
 };
 const HUECO_CAMPO = /\{([^{}]*)\}/g;
 
@@ -302,7 +304,7 @@ const CONTRASTE_PORTAL = {
   cisco: { vendor: 'cisco', campos: { fwd: 'fwd', ipsec: 'ipsec', sdwan: 'sdwan', cap: 'fwd' } },
   nokia: { vendor: 'nokia', campos: { cap: 'cap' } },
   fortinet: { vendor: 'fortinet', campos: { fw: 'fw', ips: 'ips', ngfw: 'ngfw', tp: 'tp', ssl: 'ssl', vpn: 'vpn' } },
-  juniper: { vendor: 'juniper', campos: { cap: ['fw', 'cap'], fw: 'fw', vpn: 'vpn', ips: 'ips', atp: 'atp' } },
+  juniper: { vendor: 'juniper', campos: { cap: ['fw', 'cap'], fw: 'fw', vpn: 'vpn', vpnImix: 'vpnImix', ips: 'ips', atp: 'atp' } },
   mikrotik: { vendor: 'mikrotik', campos: { fwd: 'fwd', ipsec: 'ipsec' } },
   aruba: { vendor: 'aruba', campos: { fwd: ['wanMax', 'fw'], fw: 'fw', wanMax: 'wanMax' } },
 };
@@ -378,7 +380,7 @@ const PORTADA = {
 // adivina: la alternativa queda «ilegible».
 const CAMPO_ETIQUETA = { FW: 'fw', FWD: 'fwd' };
 const ETIQUETA_PORTADA = new Set(['WAN']);
-const ROTULO_CAMPO = { cap: 'capacidad', fwd: 'FWD', fw: 'FW', wanMax: 'WAN', ngfw: 'NGFW', vpn: 'IPsec', ipsec: 'IPsec', typ: 'SD-WAN', sdwan: 'SD-WAN' };
+const ROTULO_CAMPO = { cap: 'capacidad', fwd: 'FWD', fw: 'FW', wanMax: 'WAN', ngfw: 'NGFW', vpn: 'IPsec', vpnImix: 'IPsec IMIX', ipsec: 'IPsec', typ: 'SD-WAN', sdwan: 'SD-WAN' };
 
 // El hueco de una alternativa: `{cifra}` o `{cifra ETIQUETA}`, con las etiquetas de las cifras
 // escritas («FW», «FWD», «NGFW», «WAN»).

@@ -35,7 +35,7 @@ const IXRD1 = dev('nokia', 'Nokia', { model: '7220 IXR-D1', cap: 88 });
 const ECS = dev('aruba', 'Aruba', { model: 'EC-S', fwd: 3000, ipsec: 0, sdwan: 'Foundation/Advanced + Boost', wanMin: 10, wanMax: 3000 });
 const ASR = dev('cisco', 'Cisco', { model: 'ASR 1006-X', ser: 'ASR 1000', fwd: 200000, ipsec: 78000, sdwan: 20000 });
 const ISR = dev('cisco', 'Cisco', { model: 'ISR 1111-8P', ser: 'ISR 1000', fwd: 300, ipsec: 200 });
-const SRX1600 = dev('juniper', 'Juniper', { model: 'SRX1600', ser: 'SRX 1600', cap: '24 Gbps FW', fw: 24000, vpn: 18000, ips: 4500, atp: 2000 });
+const SRX1600 = dev('juniper', 'Juniper', { model: 'SRX1600', ser: 'SRX 1600', cap: '24 Gbps FW', fw: 24000, vpn: 18000, vpnImix: 8000, ips: 4500, atp: 2000 });
 const SRX345 = dev('juniper', 'Juniper', { model: 'SRX 345', ser: 'SRX 300', cap: '5 Gbps FW' });
 const MX204 = dev('juniper', 'Juniper', { model: 'MX204', ser: 'MX', cap: '400 Gbps' });
 const SSR1200 = dev('juniper', 'Juniper', { model: 'SSR1200', ser: 'SSR 1000', cap: 10000 });
@@ -143,7 +143,9 @@ test('los seis perfiles son seis capas distintas del mismo equipo', () => {
   // pantalla ocultaba al dimensionarlo todo con la cifra de portada.
   const escalera = (d, capas) => capas.map((c) => CALC.capaDe(d, c).mbps);
   const srx = escalera(SRX1600, ['fwd', 'ipsec', 'ngfw', 'tp']);
-  assert.deepStrictEqual(srx, [24000, 18000, 4500, 2000]);
+  // El IPsec de un SRX es su cifra IMIX (8 Gbps en el SRX1600), la del dimensionador desde el
+  // motor Juniper 1.1.0; la de paquetes grandes (18 Gbps) es portada.
+  assert.deepStrictEqual(srx, [24000, 8000, 4500, 2000]);
   const fg = escalera(FG120G, ['fwd', 'ipsec', 'ngfw', 'tp']);
   assert.deepStrictEqual(fg, [39000, 35000, 3100, 2800]);
   // Doce veces entre la cifra que se cita y la que aguanta con inspeccion completa.
