@@ -12,6 +12,8 @@
 //     lo borraba de fortinetSkus.js en la siguiente extraccion) y el codigo se comprueba contra la
 //     lista en vez de sugerirse.
 //   · FortiExtender (2026-11-06): nombre o codigo de su FortiCare, y algun SKU de su ficha.
+//   · FortiGate fuera de venta (2026-12-14): sin SKU de hardware, su nombre Y el codigo de sus
+//     licencias ya verificado; ni el nombre solo ni el codigo solo arrastran filas.
 const test = require('node:test');
 const assert = require('node:assert');
 
@@ -124,4 +126,28 @@ test('FortiExtender: por nombre o por el código de su FortiCare, con algún SKU
 
 test('una lista sin la fila de cabeceras no se lee', () => {
   assert.throws(() => extraer({ filas: [['nada']], modelos: [], precioDe: new Map() }), /cabeceras/);
+});
+
+test('FortiGate fuera de venta: entra por su nombre Y el codigo de sus licencias, solo servicios', () => {
+  // Codigos PRB… inventados: sin SKU de hardware el ancla es el codigo ya verificado en LICENSES.
+  const filas = [...LISTA,
+    fila('FortiGate-70Z', 'FC-10-PRB7Z-809-02-12', '1 Year Enterprise Protection', 'Service', 300),
+    fila('FortiGate-70Z', 'FC-10-PRB7Z-950-02-12', '1 Year Unified Threat Protection', 'Service', 350),
+    // El mismo nombre con el codigo de otro modelo no entra.
+    fila('FortiGate-70Z', 'FC-10-PRBXX-809-02-12', '1 Year Enterprise Protection', 'Service', 999),
+    // El codigo correcto bajo otro nombre tampoco.
+    fila('FortiGate-700Z', 'FC-10-PRB7Z-928-02-12', '1 Year Advanced Threat Protection', 'Service', 999),
+  ];
+  const modelos = [...MODELOS,
+    { id: 'FortiGate 70Z', hwSku: null, lic: { ent: { sku: 'FC-10-PRB7Z-809-02-DD' } } },
+    { id: 'FortiGate 80Z', hwSku: null, lic: { ent: { sku: 'FC-10-PRB8Z-809-02-DD' } } },
+    { id: 'FortiGate 90Z', hwSku: null, lic: {} },
+  ];
+  const r = correr({ filas, modelos });
+  assert.deepStrictEqual(r.salida['FortiGate 70Z'].map((x) => x.sku), ['FC-10-PRB7Z-809-02-12', 'FC-10-PRB7Z-950-02-12']);
+  assert.ok(!('FortiGate 80Z' in r.salida));
+  assert.ok(r.rechazos.some((x) => /FortiGate 80Z: fuera de venta, sin filas FC-10-PRB8Z-/.test(x)));
+  assert.ok(r.rechazos.some((x) => /FortiGate 90Z: fuera de venta y sin codigo de licencias verificado/.test(x)));
+  // Los que tienen SKU de hardware siguen igual.
+  assert.deepStrictEqual(r.salida['FortiGate 30G'], correr().salida['FortiGate 30G']);
 });

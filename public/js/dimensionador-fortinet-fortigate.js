@@ -863,8 +863,8 @@ function pintarControles(r) {
   const MOTIVO = {
     nueva: 'Compra nueva: equipo y primer bundle en el <b>SKU combinado</b> de la price list; los equipos fuera de venta no se ofrecen.',
     ampliacion: 'Ampliación: el equipo y sus servicios se cotizan por separado. Un modelo fuera de venta se admite solo con justificación escrita.',
-    renovacion: 'Renovación: <b>solo servicios</b> del equipo instalado —no se cotiza la caja—. Hace falta su modelo y serie.',
-    coterm: 'Co-term: <b>solo servicios</b>, alineados al vencimiento del contrato instalado. Hace falta su modelo y serie.',
+    renovacion: 'Renovación: <b>solo servicios</b> del equipo instalado —no se cotiza la caja—. Hace falta su modelo y serie: los servicios se arman con ese modelo.',
+    coterm: 'Co-term: <b>solo servicios</b>, alineados al vencimiento del contrato instalado. Hace falta su modelo y serie: los servicios se arman con ese modelo.',
   };
   $('motivoHint').innerHTML = MOTIVO[s.comercial.motivo] || '';
   // Bundles que no cubren lo pedido se ROTULAN (T08): elegirlos igual es posible, y la puerta
@@ -1460,7 +1460,7 @@ function pintarBom() {
   let html = `<section class="panel"><h2>Equipo validado</h2>
     <div class="model" style="font-size:28px">${esc(m.id)}</div>
     <p class="family">${esc(m.seg)} · ${r.bom.nodos} nodo(s) · ${esc({ nueva: 'compra nueva', ampliacion: 'ampliación', renovacion: 'renovación', coterm: 'co-term' }[s.comercial.motivo])}${r.override && r.override.elegible ? ' · <b>elegido a mano y revalidado</b>' : ''}</p>
-    ${sinEquipo ? `<p class="hint"><b>Solo servicios:</b> la caja ya está instalada${s.comercial.serieInstalada ? ` (${esc(s.comercial.serieInstalada)})` : ''} y no se cotiza.</p>` : ''}
+    ${sinEquipo ? `<p class="hint"><b>Solo servicios:</b> la caja ya está instalada${s.comercial.serieInstalada ? ` (${esc(s.comercial.serieInstalada)})` : ''} y no se cotiza${r.instalado && r.instalado.id === m.id ? '; los servicios son los de ese modelo' : ''}.</p>` : ''}
     ${bdl ? `<p class="hint">En compra nueva el equipo, ${bDef ? esc(bDef.n) : 'el bundle'} y FortiCare Premium van en el <b>SKU combinado <code>${esc(bdl.sku)}</code></b>: una línea en vez de dos (el bundle ya trae FortiCare Premium). En la lista vigente cuesta exactamente lo mismo que por separado.</p>` : ''}
     <div class="scroll"><table><thead><tr><th>Métrica</th><th>Valor</th></tr></thead><tbody>
     <tr><td>SKU hardware</td><td class="n">${m.hwSku ? `<code>${esc(m.hwSku)}</code>` : '<span class="warn">Descontinuado — sin SKU nuevo vigente</span>'}</td></tr>

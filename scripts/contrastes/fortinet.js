@@ -33,11 +33,15 @@
        leer las fichas por serie del 400F, 600F y 1000F: los que antes se apartaban por no
        traerlo compiten, salvo los fuera de venta. Con SD-WAN: 48 → 51 y 34 → 38.
    Medido con el motor unico en el arbol de la etapa 7 sobre ec2f803. */
+/* 2026-12-14 (PR #218, motor 7.5.0, mejora 4 de la auditoria): el 60F tiene fin de venta
+   anunciado y ahora cede ante un vigente que cumple. En los tres escenarios de 500 Mbps el
+   recomendado pasa del 60F al 50G, con el mismo `need` y el mismo numero de candidatos: es un
+   cambio DECLARADO del orden por ciclo de vida, no del builder, y por eso va fechado aqui. */
 const BASE_LINEA = [
-  { n: 'sin sdwan, 500 Mbps',          bw: 500,   rol: 'none',  pct: 100, recomendado: 'FortiGate 60F',  need: '650 Mbps', nCandidatos: 49 },
+  { n: 'sin sdwan, 500 Mbps',          bw: 500,   rol: 'none',  pct: 100, recomendado: 'FortiGate 50G',  need: '650 Mbps', nCandidatos: 49 },
   { n: 'sin sdwan, 2.5 Gbps',          bw: 2500,  rol: 'none',  pct: 100, recomendado: 'FortiGate 200G', need: '3.3 Gbps', nCandidatos: 36 },
-  { n: 'spoke 100% overlay, 500',      bw: 500,   rol: 'spoke', pct: 100, recomendado: 'FortiGate 60F',  need: '689 Mbps', nCandidatos: 49 },
-  { n: 'spoke 70% overlay, 500',       bw: 500,   rol: 'spoke', pct: 70,  recomendado: 'FortiGate 60F',  need: '677 Mbps', nCandidatos: 49 },
+  { n: 'spoke 100% overlay, 500',      bw: 500,   rol: 'spoke', pct: 100, recomendado: 'FortiGate 50G',  need: '689 Mbps', nCandidatos: 49 },
+  { n: 'spoke 70% overlay, 500',       bw: 500,   rol: 'spoke', pct: 70,  recomendado: 'FortiGate 50G',  need: '677 Mbps', nCandidatos: 49 },
   { n: 'spoke 30% overlay, 2.5 Gbps',  bw: 2500,  rol: 'spoke', pct: 30,  recomendado: 'FortiGate 200G', need: '3.3 Gbps', nCandidatos: 36 },
   { n: 'spoke 100% overlay, 2.5 Gbps', bw: 2500,  rol: 'spoke', pct: 100, recomendado: 'FortiGate 200G', need: '3.4 Gbps', nCandidatos: 36 },
   { n: 'hub 100% overlay, 10 Gbps',    bw: 10000, rol: 'hub',   pct: 100, recomendado: 'FortiGate 200G', need: '4.8 Gbps', nCandidatos: 36 },

@@ -71,7 +71,10 @@ test('T01 · el escenario auditado recomienda 90G con TP ~50 % y SSL ~42 % (tole
   assert.strictEqual(r.detalle.cps, 1138, 'y sus sesiones nuevas por segundo');
   assert.ok(Math.abs(r.detalle.effectiveNeed - 1100) < 10, `la demanda presentada es ~1,1 Gbps (${r.detalle.effectiveNeed})`);
   assert.ok(Math.abs(r.multiplicador.total - 1.857) < 0.001, 'el multiplicador combinado crecimiento/techo se expone');
-  assert.strictEqual(r.quoteGate, 'READY');
+  // Desde 7.5.0 (mejora 6 de la auditoria del 2026-12-14): pide Threat Protection con inspeccion SSL
+  // profunda, y esa combinacion no la mide Fortinet. Cada eje se comprueba y el escenario avisa.
+  assert.ok(r.avisos.some((a) => a.codigo === 'tp-con-ssl-sin-cifra'), 'TP con SSL profundo avisa');
+  assert.strictEqual(r.quoteGate, 'WARNING');
 });
 
 test('T02 · forzar el 40F bloquea, muestra el deficit de TP y SSL, y no toca el modelo validado', () => {
@@ -323,8 +326,35 @@ test('T19 · los puertos se comparan por cantidad, velocidad y medio', () => {
     { rj45_1g: 10, sfpp_10g: 1 });
   assert.strictEqual(mezcla.length, 1, 'diez RJ45 y un SFP+ no caben en 8 + 2 compartidos');
   assert.ok(tres.candidatos.find((x) => x.id === 'FortiGate 120G').elegible, 'el 120G trae 4 SFP+ dedicados');
-  const sinEstructura = tres.candidatos.find((x) => x.id === 'FortiGate 200G');
-  assert.ok(sinEstructura.avisos.some((a) => a.codigo === 'PUERTOS_SIN_ESTRUCTURAR'), 'donde no hay dato, se declara');
+  // Desde el 2026-12-14 el 200G trae su tabla de la ficha (8 ranuras 10 GE SFP+): ya se comprueba.
+  const c200 = tres.candidatos.find((x) => x.id === 'FortiGate 200G');
+  assert.ok(!c200.avisos.some((a) => a.codigo === 'PUERTOS_SIN_ESTRUCTURAR'), 'el 200G ya tiene puertos estructurados');
+  assert.ok(!c200.bloqueos.some((b) => b.codigo === 'PUERTOS_INSUFICIENTES'), 'tres SFP+ caben en las ocho del 200G');
+  // Donde no hay dato (100F y 200F sin ficha, chasis modulares) se sigue declarando.
+  const sinDato = tres.candidatos.filter((x) => x.modelo.puertos == null);
+  assert.ok(sinDato.length > 0, 'quedan modelos sin puertos estructurados en el barrido');
+  for (const x of sinDato) {
+    assert.ok(x.avisos.some((a) => a.codigo === 'PUERTOS_SIN_ESTRUCTURAR'), `${x.id}: donde no hay dato, se declara`);
+  }
+});
+
+test('T19b · los puertos de las fichas por serie descartan modelos (mejora 3, 2026-12-14)', () => {
+  const sin = fortinet.MODELS.filter((m) => !m.puertos).map((m) => m.id).sort();
+  assert.deepStrictEqual(sin, ['FortiGate 100F', 'FortiGate 200F', 'FortiGate 7081F', 'FortiGate 7121F'],
+    'solo quedan sin puertos los que no tienen ficha y los chasis');
+  for (const m of fortinet.MODELS.filter((x) => x.puertos)) {
+    assert.ok(m.puertosFuente, `${m.id}: puertos sin fuente`);
+    for (const p of m.puertos) assert.ok(p.n > 0 && p.vel > 0 && p.medios.length > 0, `${m.id}: puerto mal formado`);
+  }
+  // Pedir dos 100 GE QSFP28 descarta los equipos que no los traen y deja los que si.
+  const r = evaluar(con(CU01(), { 'fisico.puertos.qsfp28_100g': 2 }));
+  const c = (id) => r.candidatos.find((x) => x.id === id);
+  assert.ok(c('FortiGate 700G').bloqueos.some((b) => b.codigo === 'PUERTOS_INSUFICIENTES'), '700G no trae QSFP28');
+  assert.ok(!c('FortiGate 1000F').bloqueos.some((b) => b.codigo === 'PUERTOS_INSUFICIENTES'), '1000F trae 2x 100 GE');
+  // El 3000F publica 16 SFP28 «incluidas 2 HA»: quedan 14 de datos.
+  const p3000 = fortinet.MODELS.find((m) => m.id === 'FortiGate 3000F').puertos;
+  assert.strictEqual(M.asignarPuertos(p3000, { sfp28_25g: 14 }).length, 0, 'caben 14 SFP28');
+  assert.strictEqual(M.asignarPuertos(p3000, { sfp28_25g: 15 }).length, 1, 'no caben 15: dos de las 16 son HA');
 });
 
 test('T20 · un chasis no emite BOM automatico', () => {
@@ -390,7 +420,7 @@ test('T30 · la huella es determinista, ignora el orden de las claves y cambia c
 });
 
 test('el esquema rechaza campos desconocidos, tipos invalidos y valores fuera de rango', () => {
-  const r = evaluar({ ...CU01(), inventado: 1, escala: { usuarios: 'muchos' }, politica: { techoPct: 5 } });
+  const r = evaluar({ ...CU01(), inventado: 1, escala: { usuarios: 'muchos', sesionesPorUsuario: 20 }, politica: { techoPct: 5 } });
   const codigos = r.errores.map((e) => `${e.codigo}:${e.campo}`);
   assert.ok(codigos.includes('campo-desconocido:inventado'));
   assert.ok(codigos.includes('tipo-invalido:escala.usuarios'));

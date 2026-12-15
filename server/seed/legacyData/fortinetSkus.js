@@ -5,13 +5,14 @@
 // GENERADO por scripts/importar-skus-fortinet.js desde la price list oficial
 // "2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx". NO SE EDITA A MANO: se regenera pasando la lista nueva al
 // importador, que ancla cada bloque antes de aceptarlo (FortiGate: hwSku y precio ya verificados;
-// FortiWiFi y FortiExtender: nombre y SKU de su ficha).
+// FortiGate fuera de venta: nombre y codigo de sus licencias; FortiWiFi y FortiExtender: nombre y
+// SKU de su ficha).
 //
 // El precio (`p`) es de lista y excluye descuentos de canal, impuestos y promociones — la misma
 // advertencia que el resto del catalogo. `t` es el tipo que declara el documento: HW, Service
 // o SaaS.
 //
-// Fecha de extraccion: 2026-12-14 · 7900 referencias sobre 63 equipos.
+// Fecha de extraccion: 2026-12-14 · 8010 referencias sobre 69 equipos.
 
 module.exports = {
  "FortiGate 30G": [
@@ -42367,6 +42368,678 @@ module.exports = {
    "sku": "FC-10-7CF1D-301-02-60",
    "d": "5 Year SRMA SVC",
    "p": 259597.5,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 70F": [
+  {
+   "sku": "FC-10-0070F-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 892.93,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 735.35,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 472.73,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 210.1,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 315.15,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0070F-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 210.1,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 315.15,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 210.1,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 525.25,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0070F-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 367.68,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0070F-595-02-12",
+   "d": "1 Year FortiSASE Cloud Management SVC",
+   "p": 367.68,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0070F-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 210.1,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 315.15,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0070F-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 604.04,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0070F-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 2280.3,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0070F-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 55,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-314-02-12",
+   "d": "1 Year FC Ess CTC",
+   "p": 157.58,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 210.1,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 262.63,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0070F-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 52.53,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 100F": [
+  {
+   "sku": "FC-10-F100F-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 3029.4,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 2494.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 1603.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 712.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 1069.2,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F100F-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 712.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 1069.2,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 712.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 1782,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F100F-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 1247.4,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F100F-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 712.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 1069.2,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F100F-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 2049.3,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F100F-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 3788.4,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F100F-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 178.2,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 712.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 891,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F100F-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 178.2,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 200F": [
+  {
+   "sku": "FC-10-F200F-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 6220.56,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 5122.81,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 3293.24,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 1463.66,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 2195.49,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F200F-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 1463.66,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 2195.49,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 1463.66,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 3659.15,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F200F-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 2561.41,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F200F-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 1463.66,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 2195.49,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F200F-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 4208.03,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F200F-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 5493.24,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F200F-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 365.92,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 1463.66,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 1829.58,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F200F-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 365.92,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 600F": [
+  {
+   "sku": "FC-10-0600F-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 20670.98,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 17023.16,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 10943.46,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 4863.76,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 7295.64,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0600F-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 4863.76,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 7295.64,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 4863.76,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 12159.4,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0600F-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 8511.58,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0600F-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 4863.76,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 7295.64,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0600F-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 13983.31,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0600F-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 13143.46,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-0600F-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 1215.94,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 4863.76,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 6079.7,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-0600F-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 1215.94,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 1000F": [
+  {
+   "sku": "FC-10-F1K0F-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 45125.65,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 37162.3,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 23890.05,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 10617.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 15926.7,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K0F-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 10617.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 15926.7,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 10617.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 26544.5,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K0F-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 18581.15,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K0F-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 10617.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 15926.7,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K0F-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 30526.17,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K0F-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 26235.6,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K0F-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 2654.45,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 10617.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 13272.25,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K0F-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 2654.45,
+   "t": "Service"
+  }
+ ],
+ "FortiGate 1001F": [
+  {
+   "sku": "FC-10-F1K1F-809-02-12",
+   "d": "1 Year Enterprise Protection SVC 7.4",
+   "p": 48185.65,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-950-02-12",
+   "d": "1 Year FC Premium & UTP BDL SVC",
+   "p": 39682.3,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-928-02-12",
+   "d": "1 Year FC Premium & ATP BDL SVC",
+   "p": 25510.05,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-100-02-12",
+   "d": "1 Year AMP SVC",
+   "p": 11337.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-577-02-12",
+   "d": "1 Year FG AI based Sandbox SVC",
+   "p": 17006.7,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K1F-108-02-12",
+   "d": "1 Year IPS SVC",
+   "p": 11337.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-112-02-12",
+   "d": "1 Year WF & VF SVC",
+   "p": 17006.7,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-159-02-12",
+   "d": "1 Year IS SVC",
+   "p": 11337.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-1329-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 28344.5,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K1F-1389-02-12",
+   "d": "1 Year SD-WAN BDL SVC",
+   "p": 19841.15,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K1F-589-02-12",
+   "d": "1 Year Data Loss Prevention SVC",
+   "p": 11337.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-585-02-12",
+   "d": "1 Year Sub to CLD based Central Logging",
+   "p": 17006.7,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K1F-464-02-12",
+   "d": "1 Year FAZ SOCaaS SVC",
+   "p": 32596.17,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K1F-660-02-12",
+   "d": "1 Year Managed 24x7 Service",
+   "p": 27675.6,
+   "t": "SaaS"
+  },
+  {
+   "sku": "FC-10-F1K1F-189-02-12",
+   "d": "1 Year FCT SVC",
+   "p": 2834.45,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-247-02-12",
+   "d": "1 Year FC Premium SVC",
+   "p": 11337.8,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-284-02-12",
+   "d": "1 Year FC Elite SVC",
+   "p": 14172.25,
+   "t": "Service"
+  },
+  {
+   "sku": "FC-10-F1K1F-204-02-12",
+   "d": "1 Year Upgrade FortiCare Premium to Elite (Require FortiCare Premium)",
+   "p": 2834.45,
    "t": "Service"
   }
  ],

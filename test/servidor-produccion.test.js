@@ -449,7 +449,7 @@ const CU01 = () => ({
 const pedir = (cookie, cuerpo) => fetch(EVAL, { method: 'POST',
   headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(cuerpo) });
 
-test('evaluaciones Fortinet: sin sesion no hay API, y con sesion el CU-01 da el 90G listo', async () => {
+test('evaluaciones Fortinet: sin sesion no hay API, y con sesion el CU-01 da el 90G con advertencia', async () => {
   assert.strictEqual((await pedir(null, { scenario: CU01() })).status, 401);
   const bruno = await sesionDe('bruno', 'contrasena-de-bruno-larga');
   const res = await pedir(bruno, { scenario: CU01() });
@@ -458,7 +458,9 @@ test('evaluaciones Fortinet: sin sesion no hay API, y con sesion el CU-01 da el 
   assert.strictEqual(r.recommendation.id, 'FortiGate 90G');
   assert.strictEqual(r.selectedValidatedModel.id, 'FortiGate 90G');
   assert.strictEqual(r.bom.modelo, 'FortiGate 90G', 'el BOM sale del modelo validado');
-  assert.strictEqual(r.quoteGate, 'READY');
+  // Desde el motor 7.5.0 el CU-01 sale con advertencia: pide Threat Protection con inspeccion SSL
+  // profunda, una combinacion que Fortinet no mide (mejora 6 de la auditoria del 2026-12-14).
+  assert.strictEqual(r.quoteGate, 'WARNING');
   assert.match(r.scenarioHash, /^sha256:[0-9a-f]{64}$/);
   assert.match(r.datasetVersion, /^fortinet@[0-9a-f]{16}$/);
   assert.ok(!('models' in r), 'la respuesta no arrastra el catalogo entero');

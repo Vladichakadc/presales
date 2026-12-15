@@ -584,9 +584,10 @@ Módulos compartidos:
   cada dimensionador.
 - **Fuera de venta se muestra, pero no se recomienda.** `eol` oculta el equipo del portal, el
   cotizador y la guía; en un dimensionador sigue visible para el parque instalado. Un fin de venta
-  anunciado (`eolAnnounced: {pid, lastOrder, sucesor, url}`) se marca y sigue siendo recomendable
-  hasta su `lastOrder`, y después cae solo. Un conjunto de fuera de venta que no casa con ningún
-  modelo avisa al arrancar.
+  anunciado (`eolAnnounced: {pid, lastOrder, sucesor, url}`) se marca y sigue siendo elegible
+  hasta su `lastOrder`, y después cae solo; desde el motor Fortinet 7.5.0 (2026-12-14) avisa
+  (`FIN_VENTA_ANUNCIADO`) y no se recomienda mientras un vigente cumpla. Un conjunto de fuera de
+  venta que no casa con ningún modelo avisa al arrancar.
 - **Precios:** `elp` (texto) con `elpN` (número), sin descuento de canal ni impuestos. Fortinet sale
   de una sola lista firmada (`2026Q4 Mid Price list_AMER_FINAL_EFF 120726.xlsx`, vigente desde el 07-dic-2026): lo que no trae
   queda sin precio, marcado `fueraDeLista`, nunca con otra edición. Aruba tiene List Price del
@@ -638,6 +639,14 @@ salen siempre del motor, que recibe la regla de FICHA en `opciones` (`rango`, `r
   Excel, copiar y enviar con un P0, un SKU sin casar o la lista vencida, y el override exige motivo.
   Si el override solo choca con `CICLO_VIDA` (cumple el escenario), su caja ofrece declarar ampliación o
   renovación en un clic (`motivo-ciclo`), que lleva a la justificación sin escribirla.
+  **Auditoría del 2026-12-14 (motor 7.5.0):** entre los que cumplen, uno más barato de lista con la misma
+  holgura o más gana al del segmento (`porPrecio`, sin chasis ni variantes no pedidas), y cuando el segmento
+  sube la elección por encima de uno menor que cumple, lo dice (`porSegmento`). En renovación y co-term el
+  modelo del BOM es el de `comercial.serieInstalada` (`modeloInstalado`); un texto que no nombra un modelo
+  del catálogo bloquea. Con usuarios se piden las sesiones por usuario o las medidas (bloquea la cotización,
+  no el diseño), y Threat Protection con SSL profundo avisa: Fortinet no publica esa combinación. Los
+  FortiGate fuera de venta traen de la lista sus servicios a 12 meses: `npm run skus` los ancla por el
+  nombre y el código de sus licencias (`test/fortinet-mejoras-auditoria.test.js`).
   Un SKU nunca se busca con el marcador `-DD`. Figuras desde la página «Hardware» de cada ficha; los diez FortiWiFi, con su propio dibujo de las fichas FGFWF (`fwf-*.webp`, 2026-11-09, PR #148), nunca el de su FortiGate, y los FortiGate con módem (40F-3G4G, 50G-5G y 51G-5G) con el suyo (PR #188). En una página con dos dibujos casi iguales, la caja se confirma por un detalle que solo tiene uno (rótulo, antenas), no por la correlación: la trasera del FortiWiFi 50G-5G-II y el frontal del FortiWiFi 50G tuvieron la caja del dibujo del FortiGate de su misma página hasta el PR #188. Desde el PR #191, `npm run figuras-fortinet` frena dos cajas de la misma página que se solapan más de la mitad de la menor, salvo las de `SOLAPES_DECLARADOS` con su motivo. Y `--rehacer` compara cada recorte con las demás figuras de su documento solo donde las dos difieren (PR #202): si se parece más a la vecina sale DUDOSA y no se aplica (`--aunque-dudosa` la fuerza); dos figuras sin nada que las distinga se dicen «indistinguibles» (las traseras del 30G). La imagen entera no sirve para eso: el ruido de remuestrear pesa más que el rótulo. **Cada figura está en `scripts/figuras-fortinet.lock.json`** (2026-11-09, PR #149): documento y rama `fuente/*`, página, caja en puntos PDF —medida por correlación con la figura servida, no escrita—, tamaño y huella; `npm run figuras-fortinet` frena una figura sin lock, tocada a mano o de otra página que su pie (`test/figuras-fortinet.test.js`), y `--rehacer` la saca de nuevo de su PDF (Poppler y `cwebp` o Pillow) y dice si la ficha es de otra edición. **El vigía las vigila** (PR #152): cada documento lleva su `url` y `urlDe` (de qué informe de `fuente/*` sale; el vigía solo mide las que tienen entrada en `fuentes.js`), y el job `contrastar_figuras` las baja cada lunes con `--traer`: misma edición, nada; otra, rehace sus figuras y el issue dice IGUAL o DISTINTA; lo que no baja es ERROR. **Cada ficha o guía de hardware que `fuentes.js` cita es una entrada con un solo documento, con URL y estable** (PR #155; once), y entra al lock del vigía con la huella de la copia leída, nunca con la de la primera medición (`test/fuentes-fichas-fortinet.test.js`); y la URL de cada una es la misma en el lock de figuras, por nombre de archivo (PR #158; las coreanas de 100F y 200F, sin figuras, declaradas aparte).
   **HA y FortiGuard** (F3, 2026-10-28): una suscripción por nodo, salvo en activo-pasivo de las
   series que la guía de FortiOS 7.6.6 nombra (`haLicenciaUnica`: 40F, 60F, 70F, 80F, 100F y

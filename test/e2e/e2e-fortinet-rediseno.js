@@ -60,7 +60,10 @@ const CU01 = new URLSearchParams({
   const ssl = pctDe('Inspección SSL');
   t.ok(tp != null && Math.abs(tp - 50) <= 2 && ssl != null && Math.abs(ssl - 42) <= 2,
     `T01: reproduce las utilizaciones del informe con ±2 puntos (TP ${tp} %, SSL ${ssl} %)`);
-  t.ok(/Lista para cotizar/i.test(e.gate), 'T01: sin bloqueos, la puerta está lista');
+  // Desde el motor 7.5.0 (PR #218, mejora 6) el CU-01 pide Threat Protection con inspección SSL
+  // profunda, que avisa `tp-con-ssl-sin-cifra`: sin bloqueos, la puerta queda cotizable con
+  // advertencias (WARNING), no lista.
+  t.ok(/Cotizable con advertencias/i.test(e.gate) && /sin bloqueos/i.test(e.gate), 'T01: sin bloqueos, la puerta queda cotizable con advertencias');
   t.ok(e.bomModelo === 'FortiGate 90G', 'T03: la lista de materiales es la del modelo validado');
 
   /* ── T02 / T03 / T25 · OVERRIDE QUE NO CUMPLE ─────────────────────────────────────── */
@@ -77,7 +80,7 @@ const CU01 = new URLSearchParams({
   await page.click('#overrideAviso [data-corregir]');
   await asentar(page);
   e = await estado();
-  t.ok(!e.xls && !e.cot && /Lista para cotizar/i.test(e.gate), 'T02: «Volver al recomendado» reabre la puerta');
+  t.ok(!e.xls && !e.cot && /Cotizable con advertencias/i.test(e.gate), 'T02: «Volver al recomendado» reabre la puerta');
   t.ok(await page.$eval('#pickModel', (s) => s.value) === '', 'y el selector vuelve a «seguir la recomendación»');
 
   // Un override que SI cumple se revalida y pasa a ser el modelo del BOM.
@@ -394,7 +397,7 @@ const CU01 = new URLSearchParams({
     page.click('#xlsBtn'),
   ]);
   const j = await resp.json();
-  t.ok(resp.status() === 200 && j.permitida === true && j.quoteGate === 'READY',
+  t.ok(resp.status() === 200 && j.permitida === true && j.quoteGate === 'WARNING',
     'la exportación a Excel la confirma el servidor antes de generarse');
   t.ok(j.auditada === true, 'y queda registrada en la auditoría de acciones comerciales');
   // El servidor no se fía del navegador: una huella distinta, o una acción que la puerta no
@@ -430,10 +433,27 @@ const CU01 = new URLSearchParams({
   const movil = await page.evaluate(() => {
     const f = document.getElementById('dimForm');
     const bar = document.getElementById('resMovil');
+    // Si algo se sale por la derecha, el fallo nombra el elemento más profundo que lo hace:
+    // en CI solo se ve la anotación, no la captura.
+    // Lo que vive dentro de una fila con scroll propio (las pestañas superiores) no cuenta:
+    // se desplaza en su fila y no ensancha la página.
+    const recortado = (el) => {
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX !== 'visible') return true;
+      }
+      return false;
+    };
+    const fuera = [...document.querySelectorAll('body *')].filter((el) => {
+      const b = el.getBoundingClientRect();
+      return b.width > 0 && b.right > window.innerWidth + 1 && getComputedStyle(el).position !== 'fixed' && !recortado(el);
+    });
+    const hoja = fuera.filter((el) => !fuera.some((o) => o !== el && el.contains(o)))[0];
+    const quien = hoja ? `${hoja.tagName.toLowerCase()}${hoja.id ? '#' + hoja.id : ''}${hoja.className && typeof hoja.className === 'string' ? '.' + hoja.className.trim().split(/\s+/).join('.') : ''}`
+      + ` «${(hoja.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60)}» hasta ${Math.round(hoja.getBoundingClientRect().right)} px` : '';
     return { ancho: document.documentElement.scrollWidth, vista: window.innerWidth, anidado: f.scrollHeight > f.clientHeight + 1,
-      barra: getComputedStyle(bar).display, rol: bar.getAttribute('role'), txt: bar.innerText };
+      barra: getComputedStyle(bar).display, rol: bar.getAttribute('role'), txt: bar.innerText, quien };
   });
-  t.ok(movil.ancho <= movil.vista, `T27: sin desplazamiento horizontal (${movil.ancho} ≤ ${movil.vista})`);
+  t.ok(movil.ancho <= movil.vista, `T27: sin desplazamiento horizontal (${movil.ancho} ≤ ${movil.vista})${movil.quien ? ' · se sale ' + movil.quien : ''}`);
   t.ok(!movil.anidado, 'T27: el formulario no tiene scroll propio');
   t.ok(movil.barra !== 'none' && movil.rol === 'region' && /90G/.test(movil.txt), 'T27: el resumen de una línea sigue a la vista y es una región con nombre');
   // Las cinco pestañas del panel se VEN, no solo se pueden desplazar: a 1024 px la quinta
