@@ -340,11 +340,18 @@
   // ultimo pedido el equipo se pide con normalidad, asi que sigue siendo recomendable y
   // solo se marca con su fecha. Pasada esa fecha cae solo a rango 2, sin que nadie tenga
   // que acordarse de editar el catalogo — que es como estos avisos se quedan obsoletos.
-  function eosVencido(m) {
-    const f = m && m.eolAnnounced && m.eolAnnounced.lastOrder;
-    if (!f) return false;
-    const t = Date.parse(f);
-    return Number.isFinite(t) && t < Date.now();
+  // EL ÚLTIMO DÍA DE PEDIDO SE CUENTA EN BOGOTÁ (2026-12-15, encargo del dueño: «Arregla también la
+  // fecha»). Los `lastOrder` son fechas AAAA-MM-DD: el último día en que se pide. Antes se comparaba la
+  // fecha leída con `Date.parse` contra `Date.now()`, y '2027-07-31' leída así es las 00:00 UTC, las 19:00
+  // del 30 de julio en Bogotá: el equipo caía como vencido cinco horas antes de su último día y ese día entero.
+  // Ahora vence cuando el día de Bogotá ya es posterior. Colombia no tiene horario de verano desde
+  // 1993, así que el desfase fijo de -5 h es exacto. Mismo criterio en bom.js, cisco-motor.js,
+  // comparador.js, catalogProjection.js, cacheRespuestas.js y catalogo-check.js.
+  const DESFASE_BOGOTA_MS = 5 * 3600 * 1000;
+  const diaBogota = (ahora = Date.now()) => new Date(ahora - DESFASE_BOGOTA_MS).toISOString().slice(0, 10);
+  const pedidoVencido = (f, ahora = Date.now()) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) && f < diaBogota(ahora);
+  function eosVencido(m, ahora) {
+    return pedidoVencido(m && m.eolAnnounced && m.eolAnnounced.lastOrder, ahora);
   }
   function rango(m) {
     if (!m) return 0;
@@ -1324,6 +1331,9 @@
     // La regla se expone para que las cinco paginas ordenen y elijan con el mismo criterio
     // en vez de reimplementarlo cada una a su manera, que es como se llego a tres.
     rango,
+    eosVencido,
+    diaBogota,
+    pedidoVencido,
     recomendable,
     marca,
     cicloOpcion,

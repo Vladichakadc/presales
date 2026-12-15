@@ -69,12 +69,17 @@ function normalizeName(model) {
 // de Aruba) y el cotizador ofrecia el ASR 1006-X, cuyo segmento decia literalmente «hasta EoS
 // Jul-2026». El dimensionador los degradaba solo; las otras dos pantallas no. Una prueba exige
 // que esta funcion y la de `ficha.js` digan lo mismo de cada modelo del catalogo.
+// Desde el 2026-12-15 el último día de pedido vence al terminar ese día en Bogotá (UTC-5, sin
+// horario de verano), como `pedidoVencido` de ficha.js; antes vencía a las 00:00 UTC, las 19:00
+// del día anterior en Bogotá.
+const DESFASE_BOGOTA_MS = 5 * 3600 * 1000;
+function diaBogota(ahora = Date.now()) {
+  return new Date(ahora - DESFASE_BOGOTA_MS).toISOString().slice(0, 10);
+}
 function fueraDeVenta(eol, specs, ahora = Date.now()) {
   if (eol) return true;
   const f = specs && specs.eolAnnounced && specs.eolAnnounced.lastOrder;
-  if (!f) return false;
-  const t = Date.parse(f);
-  return Number.isFinite(t) && t < ahora;
+  return typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) && f < diaBogota(ahora);
 }
 
 // El mismo equipo puede vivir en dos filas: la del portal («SRX 1500», con espacio) y la del

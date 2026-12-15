@@ -739,8 +739,10 @@
   function cicloDelEquipo(c, hoy) {
     if (!c || !(c.eol || c.legacy || c.eolAnnounced)) return null;
     const a = c.eolAnnounced || null;
-    const t = a && a.lastOrder ? Date.parse(a.lastOrder) : NaN;
-    const vencido = Number.isFinite(t) && t < (hoy == null ? Date.now() : hoy);
+    // Vence cuando el día de Bogotá ya pasó el último día de pedido (el criterio de ficha.js).
+    const f = a && a.lastOrder;
+    const diaBog = new Date((hoy == null ? Date.now() : hoy) - 5 * 3600 * 1000).toISOString().slice(0, 10);
+    const vencido = typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) && f < diaBog;
     const filas = [];
     let linea;
     if (c.eol) {

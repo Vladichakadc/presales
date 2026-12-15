@@ -935,8 +935,9 @@
   function avisoFinVentaAnunciado(m) {
     const a = m && m.eolAnnounced;
     if (!a || m.eol) return null;
-    const t = Date.parse(a.lastOrder);
-    if (Number.isFinite(t) && t < Date.now()) return null;
+    // Vencido = el día de Bogotá ya pasó el último día de pedido (el criterio de ficha.js).
+    if (typeof a.lastOrder === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.lastOrder)
+      && a.lastOrder < new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10)) return null;
     return `Fin de venta anunciado por Cisco: último día de pedido ${a.lastOrder || 'sin fecha en el boletín'}`
       + (a.sucesor ? `; sucesor según el boletín: ${a.sucesor}` : '')
       + '. Se recomienda solo cuando ningún modelo vigente sin anuncio cumple.';
