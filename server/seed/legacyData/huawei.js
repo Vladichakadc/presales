@@ -770,6 +770,65 @@ FICHAS['NE8000 F1A-C'] = NE('NetEngine 8000 F1A-C Datasheet',
   [['Tensión', 'DC –40 a –72 V; AC 90–290 V; HVDC 190–290 V'], ['Reloj', 'Ethernet síncrono, 1588v2, G.8275.1, G.8275.2, SMPTE-2059'], ['Temperatura de operación (largo plazo)', '–5 °C a 45 °C']]);
 for (const m of MODELS) if (FICHAS[m.id]) m.ficha = FICHAS[m.id];
 
+// LA MISMA CAPA A OTROS TAMAÑOS DE PAQUETE (2026-12-16, mejora aprobada por el dueño al cerrar el PR #227).
+// Las fichas AR publican IPsec y SD-WAN típico en IMIX y además a 512 y 1.400 (o 1.420) bytes; el motor
+// solo comparaba con la IMIX, así que con un perfil de paquetes grandes proponía un equipo mayor del
+// necesario. `porTamano` lleva esas cifras, leídas de las MISMAS filas de la ficha transcrita arriba
+// (nunca escritas a mano), y solo de una capa cuya columna IMIX casa con la cifra del catálogo (`ipsec`,
+// `typ`): es el anclaje que caza una fila desplazada o de otra serie. Sin anclaje, la capa no entra y el
+// motor sigue con la IMIX. Solo los tamaños mayores que el IMIX (340 B): a uno menor ya lo cubre el
+// factor del perfil. Suma de los dos sentidos, como la cifra IMIX. `DESANCLADOS_TAMANO` dice lo que no casó.
+const CAPA_DE_FILA = { 'SD-WAN típico': 'typ', 'IPsec': 'ipsec' };
+const numeroFicha = (s) => Number(/^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s.replace(',', '.'));
+// «900 Mbps / 1,2 / 3 Gbps» → [900, 1200, 3000]: una cifra sin unidad lleva la de la siguiente que la trae.
+function cifrasFicha(valor) {
+  const t = String(valor).split('/').map((x) => /^\s*([\d.,]+)\s*(Mbps|Gbps)?\s*$/.exec(x));
+  if (t.some((x) => !x)) return null;
+  let unidad = null;
+  const out = [];
+  for (let i = t.length - 1; i >= 0; i -= 1) {
+    unidad = t[i][2] || unidad;
+    if (!unidad) return null;
+    out[i] = numeroFicha(t[i][1]) * (unidad === 'Gbps' ? 1000 : 1);
+  }
+  return out;
+}
+// «IPsec, IMIX / 512 B / 1420 B» o «IPsec, 512 bytes» → { capa, tamanos: ['IMIX', 512, 1420] }.
+function tamanosFila(etiqueta) {
+  const i = etiqueta.indexOf(',');
+  if (i < 0) return null;
+  const capa = CAPA_DE_FILA[etiqueta.slice(0, i).trim()];
+  if (!capa) return null;
+  const tamanos = etiqueta.slice(i + 1).split('/').map((x) => x.trim()).map((x) => (x === 'IMIX' ? 'IMIX' : (/^(\d+)\s*(B|bytes)$/.exec(x) || [])[1]));
+  if (tamanos.some((x) => !x)) return null;
+  return { capa, tamanos: tamanos.map((x) => (x === 'IMIX' ? x : Number(x))) };
+}
+const DESANCLADOS_TAMANO = [];
+function porTamanoDe(m) {
+  const leido = {};
+  for (const g of (m.ficha && m.ficha.grupos) || []) {
+    if (!/^Rendimiento/.test(g.t)) continue;
+    for (const [etq, val] of g.f) {
+      const fila = tamanosFila(etq), cifras = fila && cifrasFicha(val);
+      if (!fila || !cifras || cifras.length !== fila.tamanos.length) continue;
+      leido[fila.capa] = leido[fila.capa] || {};
+      fila.tamanos.forEach((t, k) => { leido[fila.capa][t] = cifras[k]; });
+    }
+  }
+  const out = {};
+  for (const [capa, t] of Object.entries(leido)) {
+    const grandes = Object.keys(t).filter((k) => k !== 'IMIX' && Number(k) > 340).map(Number).sort((a, b) => a - b);
+    if (!grandes.length) continue;
+    if (t.IMIX == null || m[capa] == null || Math.abs(t.IMIX - m[capa]) > 0.5) {
+      DESANCLADOS_TAMANO.push(`${m.id} · ${capa}: la ficha da ${t.IMIX ?? 'sin IMIX'} en IMIX y el catálogo ${m[capa]}`);
+      continue;
+    }
+    out[capa] = grandes.map((b) => [b, t[b]]);
+  }
+  return Object.keys(out).length ? out : null;
+}
+for (const m of MODELS) { const p = porTamanoDe(m); if (p) m.porTamano = p; }
+
 // CAPACIDADES SD-WAN DE LA LINEA AR (2026-10-14, encargo del dueño: «el dimensionador no trae de la
 // ficha las capacidades de SD-WAN, como la cantidad de tuneles o EVPN»). Todo sale de las mismas
 // fichas de serie que ya respaldan `fwd`/`ipsec`/`typ` (`fuentes.js`), releidas enteras con
@@ -915,4 +974,4 @@ const PQC_GESTION_AR6710L = {
 };
 for (const m of MODELS) if (m.ser === 'AR6700-L') m.pqcGestion = PQC_GESTION_AR6710L;
 
-module.exports = { OPTICS, OPTIC_LABEL, PARTS, MODELS, HICARE };
+module.exports = { OPTICS, OPTIC_LABEL, PARTS, MODELS, HICARE, DESANCLADOS_TAMANO };

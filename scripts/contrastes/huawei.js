@@ -232,6 +232,10 @@ module.exports = {
     const traficoMigrado = await p.$eval('#trafico', (e) => e.value).catch(() => null);
     out.push({ n: 'Supuestos · enlace con trama de 64 B: perfil «64 bytes», 520 Mbps ÷ (64/340) = 2.8 Gbps',
       ok: traficoMigrado === 'p64' && trama.need === '2.8 Gbps' && !(await p.$('#frame')), detalle: `perfil ${traficoMigrado}, necesidad ${trama.need}` });
+    // CIFRA AL TAMAÑO DEL PERFIL (2026-12-16, motor 1.3.0): la necesidad no cambia y el aviso dice con qué se compara.
+    const dciTam = await sup('bw=300&trafico=dci');
+    out.push({ n: 'Supuestos · perfil DCI: 780 Mbps sin factor, comparado con la cifra de la ficha a 1.400 o 512 bytes',
+      ok: dciTam.need === '780 Mbps' && /Perfil de paquetes de 1400 bytes/.test(dciTam.avisos) && /Nunca se interpola/.test(dciTam.avisos), detalle: `necesidad ${dciTam.need}` });
     const fec = await sup('bw=300&fec=1');
     out.push({ n: 'Supuestos · A-FEC: 300 Mbps × 2 × 1,3 × 1,2 = 936 Mbps', ok: fec.need === '936 Mbps' && /A-FEC activo: \+20 %/.test(fec.avisos), detalle: `necesidad ${fec.need}` });
     const utm = await sup('bw=300&sUtm=1');
