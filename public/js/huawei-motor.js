@@ -56,15 +56,33 @@
          de un equipo limitado por paquetes; el 0,55 de antes no tenía fuente y pedía más que ese
          peor caso.
      Los Mpps se calculan con la necesidad SIN el factor: el límite de paquetes ya compara a ese
-     tamaño, y dividir antes por el factor penalizaba dos veces el paquete corto. */
+     tamaño, y dividir antes por el factor penalizaba dos veces el paquete corto.
+     UN SOLO TAMAÑO DE PAQUETE (2026-12-16, encargo del dueño). Hasta ahora la página tenía además
+     «Tamaño de trama para el cálculo de paquetes» (`frame`: 64, 340 o 1.500 B): decía lo mismo que
+     este perfil, solo movía los Mpps y el perfil la pisaba en silencio cuando no era IMIX (VoIP con
+     trama de 1.500 B medía los Mpps a 250). Se retira y sus dos extremos pasan a ser perfiles
+     (`p64`, `p1500`), con la misma regla que los demás. `frame` solo se lee en la línea base legada.
+     EL FACTOR SOLO EN LO QUE SE PUBLICA EN IMIX. Las cifras de los AR (y del vCPE) son caudal de
+     servicio IMIX: ahí el paquete corto baja el caudal. En A800 E y NE8000 la cifra es capacidad de
+     conmutación a velocidad de línea y el paquete corto ya lo mide el límite de Mpps: dividir
+     además la capacidad lo cobraba dos veces (`factorTrafico` = 1 en transporte). */
   const IMIX_BYTES = 340;
   const factorPorBytes = (b) => (b ? Math.min(1, b / IMIX_BYTES) : 1);
   const TRAFICO = {
-    imix: { n: 'IMIX de la ficha (≈ 340 bytes)', factor: 1, bytes: null },
+    p64: { n: 'Peor caso: 64 bytes (voz G.729, señalización)', factor: factorPorBytes(64), bytes: 64 },
     voip: { n: 'VoIP / fintech (≈ 250 bytes)', factor: factorPorBytes(250), bytes: 250 },
+    imix: { n: 'IMIX de la ficha (≈ 340 bytes)', factor: 1, bytes: null },
     ent: { n: 'Empresa estándar (≈ 570 bytes)', factor: factorPorBytes(570), bytes: 570 },
     isp: { n: 'Internet / ISP (≈ 700 bytes)', factor: factorPorBytes(700), bytes: 700 },
     dci: { n: 'DCI y respaldos (≈ 1.400 bytes)', factor: factorPorBytes(1400), bytes: 1400 },
+    p1500: { n: 'Tramas completas: 1.500 bytes (transferencias, respaldo)', factor: factorPorBytes(1500), bytes: 1500 },
+  };
+  // Escenarios anteriores al 2026-12-16 (perfil IMIX con trama de 64 o 1.500 B): la trama era el
+  // tamaño de los Mpps, que ahora fija el perfil. Un perfil distinto de IMIX ya la pisaba.
+  const TRAFICO_DE_TRAMA = { 64: 'p64', 1500: 'p1500' };
+  const traficoDe = (esc) => {
+    if (TRAFICO[esc.trafico] && esc.trafico !== 'imix') return esc.trafico;
+    return TRAFICO_DE_TRAMA[Number(esc.frame)] || 'imix';
   };
   // Valores por defecto de los supuestos editables (porcentajes).
   const SUPUESTOS = { dia: 70, fec: 20, utm: 45 };
@@ -167,8 +185,9 @@
     }
     // ── SUPUESTOS DE DISEÑO (opcionales, editables; con los valores por defecto no cambian nada) ──
     const pct = (v, def) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : def; };
-    const trafico = !legado && TRAFICO[esc.trafico] ? esc.trafico : 'imix';
-    const factorTrafico = TRAFICO[trafico].factor;
+    const trafico = legado ? 'imix' : traficoDe(esc);
+    // En transporte la capacidad es de conmutación y el paquete corto lo mide el límite de Mpps.
+    const factorTrafico = transporte ? 1 : TRAFICO[trafico].factor;
     const fecPct = !legado && esc.fec ? pct(esc.fecPct, SUPUESTOS.fec) : 0;
     const utmPct = !legado && !transporte && svc.utm ? pct(esc.utmPct, SUPUESTOS.utm) : 0;
     // El breakout local solo existe en una sucursal AR (enlace unico): una parte del trafico sale
@@ -178,7 +197,7 @@
     const needSinPerfil = necesidadPura * (1 + fecPct / 100) * (1 + utmPct / 100);
     const need = needSinPerfil / factorTrafico;
     const needTun = dia ? need * (1 - diaPct / 100) : need;   // lo que cruza el motor de cifrado
-    const bytesMpps = (TRAFICO[trafico].bytes) || frame;
+    const bytesMpps = legado ? frame : (TRAFICO[trafico].bytes || IMIX_BYTES);
     // Sin el factor del perfil: el límite de paquetes ya se mide a `bytesMpps` (ver TRAFICO).
     const needMpps = needSinPerfil / (bytesMpps * 8);
     const distribucion = { fisico, dia: dia ? fisico * diaPct / 100 : 0, tuneles: dia ? fisico * (1 - diaPct / 100) : fisico, sobrecarga: Math.max(0, need - fisico) };
@@ -214,7 +233,8 @@
     else if (!legado && crit >= 4) avisos.push('Criticidad «misión crítica» sin alta disponibilidad: con un solo equipo por sitio, una falla del chasis deja el sitio sin servicio hasta que llegue el repuesto. Marca «Alta disponibilidad 1+1» para cotizar el par.');
     if (virtual) avisos.push('vCPE AR6700V-L: las cifras son las que Huawei midió en un RH2288X V5 con Xeon Gold 6238R a 2,2 GHz y tarjeta Intel X710 con SR-IOV. En otra nube, otro tipo de instancia o con VirtIO el rendimiento cambia: confírmalo con una prueba en la instancia real antes de cotizar.');
     if (svc.utm && !legado) avisos.push(`UTM (IPS, filtrado URL, antivirus): este catálogo no trae cifra de inspección para ningún modelo AR. Se dimensiona contra SD-WAN típico con un +${utmPct} % de carga, que es un SUPUESTO DE DISEÑO declarado y editable (no una cifra de Huawei); confírmalo con una prueba de concepto antes de cotizar.`);
-    if (trafico !== 'imix') avisos.push(factorTrafico < 1
+    if (trafico !== 'imix' && transporte) avisos.push(`Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps exigidos se calculan a ${bytesMpps} bytes y se comparan con el límite de paquetes de cada equipo. La capacidad de conmutación no se divide: es a velocidad de línea y el paquete corto ya lo cuenta el límite de Mpps. Es un supuesto de diseño, no una cifra de Huawei.`);
+    else if (trafico !== 'imix') avisos.push(factorTrafico < 1
       ? `Perfil de tráfico «${TRAFICO[trafico].n}»: paquetes más cortos que el IMIX de la ficha, así que la necesidad se divide entre ${factorTrafico.toFixed(2)} (${bytesMpps} ÷ ${IMIX_BYTES} bytes: el equipo procesa los mismos paquetes por segundo, el peor caso) y los Mpps se calculan a ${bytesMpps} bytes. Es un supuesto de diseño, no una cifra de Huawei.`
       : `Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps se calculan a ${bytesMpps} bytes y el caudal se compara con la cifra IMIX de la ficha, sin factor: con paquetes más grandes que el IMIX las fichas de Huawei dan más caudal, nunca menos. Es un supuesto de diseño, no una cifra de Huawei.`);
     if (fecPct) avisos.push(`A-FEC activo: +${fecPct} % de paridad sobre el caudal. Es el sobrecoste de la corrección de errores que declaras; ninguna ficha publica la cifra de rendimiento con A-FEC encendido.`);
@@ -660,7 +680,9 @@
   // (fase 2 de la auditoria del 2026-11-09, ADR-1).
   // 1.1.0 (2026-12-15): el factor del perfil de tráfico sale del tamaño de paquete (`min(1, bytes / 340)`)
   // y los Mpps se miden sin él; antes 570 y 700 B pedían más equipo que el IMIX.
-  const VERSION_MOTOR = '1.1.0';
+  // 1.2.0 (2026-12-16): un solo tamaño de paquete (el perfil de tráfico; la trama se retira y sus 64 y
+  // 1.500 B pasan a perfiles) y el factor no divide la capacidad de conmutación de A800 E y NE8000.
+  const VERSION_MOTOR = '1.2.0';
 
   /* LA LISTA DE MATERIALES (fase 2 de la auditoria del 2026-11-09, ADR-1, corte 5). Las filas que
      filasBom() armaba en la pagina, sin DOM: lo que la pagina calcula (las piezas de piezasBom, las
@@ -699,5 +721,5 @@
     return filas;
   }
 
-  return { VERSION_MOTOR, lineasBom, N1_SOLO_ADVANCED, REQUISITOS, estadoRequisito, PLATAFORMAS, TRAFICO, IMIX_BYTES, SUPUESTOS, UMBRAL_NGFW_MBPS, CAPAS, PROFILE, PISO_POR_FUNCION, capaEfectiva, evaluar, licencias, piezasBom, opticasBom, ROL_PIEZA, respaldoBidireccional, formulaBidireccional, resumenApartados, ETIQUETA_CUELLO, memoria, fmt };
+  return { VERSION_MOTOR, TRAFICO_DE_TRAMA, traficoDe, lineasBom, N1_SOLO_ADVANCED, REQUISITOS, estadoRequisito, PLATAFORMAS, TRAFICO, IMIX_BYTES, SUPUESTOS, UMBRAL_NGFW_MBPS, CAPAS, PROFILE, PISO_POR_FUNCION, capaEfectiva, evaluar, licencias, piezasBom, opticasBom, ROL_PIEZA, respaldoBidireccional, formulaBidireccional, resumenApartados, ETIQUETA_CUELLO, memoria, fmt };
 });

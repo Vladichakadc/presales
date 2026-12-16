@@ -84,7 +84,7 @@ $('dirSeg').addEventListener('click', e => {
   [...$('dirSeg').children].forEach(x => x.setAttribute('aria-pressed', x === b));
   dirMult = +b.dataset.v; render();
 });
-['bw','unit','sites','conc','head','frame','profile','lan','aps','sSdwan','sUtm','sSlice','rPoe','rWan','rWifi','crit','onsite','remote','chkHa','anios',
+['bw','unit','sites','conc','head','profile','lan','aps','sSdwan','sUtm','sSlice','rPoe','rWan','rWifi','crit','onsite','remote','chkHa','anios',
   'trafico','fec','fecPct','sDia','diaPct','sNgfw','utmPct','rutasBgp','cgnat','bng','rSrv6','rMpls','rMcast','rDsvpn','rCompr','reqPqc']
   .forEach(id => $(id).addEventListener('input', render));
 ['pickModel','qty','plazoMrr','margenFin','feeMsp'].forEach(id => $(id).addEventListener('input', renderBom));
@@ -130,7 +130,7 @@ function render(){
   // consumen el MISMO resultado en vez de releer el formulario cada uno por su lado.
   const ev = HuaweiMotor.evaluar({
     bw:$('bw').value, unit:$('unit').value, mode, sites:$('sites').value, conc, head, dirMult,
-    frame:$('frame').value, profile:$('profile').value, lan:$('lan').value, aps:$('aps').value,
+    profile:$('profile').value, lan:$('lan').value, aps:$('aps').value,
     svc:{sdwan:$('sSdwan').checked, utm:$('sUtm').checked, slice:$('sSlice').checked},
     want:{poe:$('rPoe').checked, wan:$('rWan').checked, wifi:$('rWifi').checked},
     ha:$('chkHa').checked, crit:$('crit').value, plataforma,
@@ -818,7 +818,7 @@ $('copyBtn').addEventListener('click', async () => {
    multiplica por sedes: el modelo comercial de Huawei no declara pools ni lineas unicas. */
 // Lo que viaja en el enlace (ESTADO.vincular). Los campos del perfil salen de esta lista
 // (2026-10-30): se declara solo lo que el perfil no guarda y lo que solo guarda él.
-const CAMPOS_ENLACE = ['bw','unit','sites','conc','head','frame','profile','lan','aps','sSdwan','sUtm','sSlice','rPoe','rWan','rWifi','crit','onsite','remote','chkHa','anios','opticasData','selDescuento','dtoCustom','platSeg','dirSeg','modeSeg','verdict-sel',
+const CAMPOS_ENLACE = ['bw','unit','sites','conc','head','profile','lan','aps','sSdwan','sUtm','sSlice','rPoe','rWan','rWifi','crit','onsite','remote','chkHa','anios','opticasData','selDescuento','dtoCustom','platSeg','dirSeg','modeSeg','verdict-sel',
   'trafico','fec','fecPct','sDia','diaPct','sNgfw','utmPct','rutasBgp','cgnat','bng','rSrv6','rMpls','rMcast','rDsvpn','rCompr','reqPqc','plazoMrr','margenFin','feeMsp'];
 // `verdict-sel`: el equipo lo guarda el perfil aparte, en `modelo`.
 // Descuento (`selDescuento`, `dtoCustom`): el consolidado aplica el de la página.
@@ -837,7 +837,9 @@ function capturarCampos(){
 }
 function aplicarCampos(v0){
   // Un perfil de antes de H3 con «nodo de núcleo» se carga como plataforma NE8000.
-  const v = v0 && v0.modeSeg === 'core' ? {...v0, modeSeg:'link', platSeg:v0.platSeg || 'ne8000'} : (v0 || {});
+  const v1 = v0 && v0.modeSeg === 'core' ? {...v0, modeSeg:'link', platSeg:v0.platSeg || 'ne8000'} : (v0 || {});
+  // Un perfil de antes del 2026-12-16 guarda «Tamaño de trama» (`frame`): pasa al perfil de tráfico.
+  const v = v1.frame != null ? {...v1, trafico:HuaweiMotor.traficoDe(v1)} : v1;
   CAMPOS_PERFIL.forEach(id => {
     const n = $(id);
     if(!n || v[id] == null) return;
@@ -932,6 +934,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // plataforma NE8000 con cálculo de enlace. Se traduce en vez de dejar el enlace mudo.
   const qs0 = new URLSearchParams(location.search);
   const veniaDeCore = qs0.get('modeSeg') === 'core' && !qs0.has('platSeg');
+  // Enlaces anteriores al 2026-12-16: «Tamaño de trama» (`frame`) se retiró y el tamaño de paquete
+  // lo fija solo el perfil de tráfico. Con perfil IMIX, una trama de 64 o 1.500 B pasa al perfil del
+  // mismo tamaño (HuaweiMotor.traficoDe); con otro perfil la trama ya no contaba. Se traduce antes de
+  // restaurar para que el enlace no aterrice en otro escenario sin decirlo.
+  if (qs0.has('frame')) {
+    const traf = HuaweiMotor.traficoDe({ trafico: qs0.get('trafico'), frame: qs0.get('frame') });
+    qs0.delete('frame');
+    if (traf !== 'imix') qs0.set('trafico', traf);
+    const q = qs0.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    console.info(`[huawei] enlace con «Tamaño de trama» traducido al perfil de tráfico «${traf}».`);
+  }
   const st = ESTADO.vincular({ campos: CAMPOS_ENLACE });
   if (veniaDeCore) {
     $('platSeg').querySelector('[data-v="ne8000"]').click();
