@@ -709,7 +709,7 @@ salen siempre del motor, que recibe la regla de FICHA en `opciones` (`rango`, `r
 - **Huawei** (`huawei-motor.js`; revisión en `docs/revision-huawei-2026-09-29.md`). La plataforma se
   elige antes que el caudal (`#platSeg`: NetEngine AR, A800 E, NE8000). El reenvío (`fwd`) no
   dimensiona SD-WAN (`typ`); las cifras SD-WAN e IPsec de los AR son de los dos sentidos
-  (`respaldoBidireccional`). En Huawei **EOS no es fin de venta**: EOM es el último pedido. El BOM
+  (`respaldoBidireccional`). **Un solo tamaño de paquete** (2026-12-16, PR #227): el perfil de tráfico (`TRAFICO`, de 64 a 1.500 B) fija los Mpps y, solo en AR y vCPE, divide el caudal IMIX por `min(1, bytes/340)`; en A800 E y NE8000 la capacidad no se divide (el paquete corto lo mide su límite de Mpps). La antigua trama (`frame`) solo la lee la línea base legada; `traficoDe()` traduce enlaces y perfiles viejos. En Huawei **EOS no es fin de venta**: EOM es el último pedido. El BOM
   sale de la «Ordering Information» (el AR8700-8 pide su SPU-700H; el AR6710-H su SRU-700S y una
   fuente PAC300S12-CL o PDC260S12-CL/-DL) y marca `base` lo que hace falta para encender el chasis,
   con su motivo y sin afirmar cuántas fuentes vienen de serie. Cada modelo apartado trae `motivos`

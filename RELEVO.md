@@ -428,6 +428,13 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
+- **Usar la cifra de la ficha al tamaño del perfil en la serie AR** (propuesta al cerrar el PR #227). Las fichas AR
+  publican cada capa a IMIX, 512 B y 1.400 B (`ficha` en `legacyData/huawei.js`; el AR5710-H da SD-WAN típico de
+  900 Mbps IMIX, 1,2 Gbps a 512 B y 3 Gbps a 1.400 B), y el motor solo compara con la IMIX: con un perfil de 570, 700
+  o 1.400 B propone un equipo mayor del necesario. Propuesta: comparar con la cifra publicada al tamaño más cercano
+  por debajo del perfil, nunca interpolar ni extrapolar. Evita sobredimensionar sedes de DCI o respaldo; cuesta pasar
+  las cifras de `FICHAS` a campos del modelo con su anclaje y cambia recomendaciones hacia equipos menores, así que se
+  mide con `npm run equivalencia` y lo decide el dueño. Mal hecho, daría crédito de 1.400 B a tráfico IMIX.
 - **Un techo de utilización común en todos los dimensionadores** (propuesta al cerrar el PR #225). Hoy todos menos
   Fortinet diseñan hasta el 100 % de la cifra de ficha (con un 30 % de crecimiento, ≈77 % el primer día); solo Fortinet
   deja elegir el techo (`#techoUtil`). Cisco recomienda dejar margen (Cisco Live BRKSEC-2239: en clúster, 80 % del caudal).
