@@ -428,13 +428,13 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
-- **Usar la cifra de la ficha al tamaño del perfil en la serie AR** (propuesta al cerrar el PR #227). Las fichas AR
-  publican cada capa a IMIX, 512 B y 1.400 B (`ficha` en `legacyData/huawei.js`; el AR5710-H da SD-WAN típico de
-  900 Mbps IMIX, 1,2 Gbps a 512 B y 3 Gbps a 1.400 B), y el motor solo compara con la IMIX: con un perfil de 570, 700
-  o 1.400 B propone un equipo mayor del necesario. Propuesta: comparar con la cifra publicada al tamaño más cercano
-  por debajo del perfil, nunca interpolar ni extrapolar. Evita sobredimensionar sedes de DCI o respaldo; cuesta pasar
-  las cifras de `FICHAS` a campos del modelo con su anclaje y cambia recomendaciones hacia equipos menores, así que se
-  mide con `npm run equivalencia` y lo decide el dueño. Mal hecho, daría crédito de 1.400 B a tráfico IMIX.
+- **Contrastar con el PDF las cifras por tamaño de las fichas AR** (propuesta al cerrar el PR #228). Desde el motor
+  1.3.0 las cifras a 512 y 1.400 B de `FICHAS` (legacyData/huawei.js) deciden recomendaciones, y hasta ahora solo eran
+  texto de la tarjeta: se transcribieron a mano y el único anclaje es que su columna IMIX casa con el catálogo. Propuesta:
+  un `npm run huawei -- --tamanos <carpeta fuente/*>` que lea con pdftotext las tablas «Performance» de las fichas ya
+  traídas por Actions y compare celda a celda con `porTamano`, como `npm run cisco`; solo compara, falla cerrado. Evita
+  que una errata de transcripción a 512 o 1.400 B recomiende un equipo corto; cuesta el lector de tablas por serie (cinco
+  formatos de ficha). Mal hecho, daría «todo casa» con una ficha que no se pudo leer.
 - **Un techo de utilización común en todos los dimensionadores** (propuesta al cerrar el PR #225). Hoy todos menos
   Fortinet diseñan hasta el 100 % de la cifra de ficha (con un 30 % de crecimiento, ≈77 % el primer día); solo Fortinet
   deja elegir el techo (`#techoUtil`). Cisco recomienda dejar margen (Cisco Live BRKSEC-2239: en clúster, 80 % del caudal).
