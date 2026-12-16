@@ -218,24 +218,17 @@ tr.sel td{background:rgba(199,0,11,.05);font-weight:600}
       <input type="range" id="head" min="0" max="100" step="5" value="30" autocomplete="off">
     </div>
     <div class="field">
-      <label for="frame">Tamaño de trama para el cálculo de paquetes</label>
-      <select id="frame">
-        <option value="64">64 bytes — peor caso, voz y señalización</option>
-        <option value="340" selected>IMIX ≈ 340 bytes — mezcla realista</option>
-        <option value="1500">1500 bytes — datos y respaldo</option>
-      </select>
-      <p class="hint">Determina los Mpps exigidos. Es el límite real en nodos de núcleo.</p>
-    </div>
-    <div class="field">
-      <label for="trafico">Perfil de tráfico</label>
+      <label for="trafico">Perfil de tráfico (tamaño medio de paquete)</label>
       <select id="trafico">
-        <option value="imix" selected>IMIX de la ficha (≈ 340 bytes) — sin factor</option>
-        <option value="voip">VoIP / fintech (≈ 250 bytes) — factor 0,74 (250 ÷ 340)</option>
-        <option value="ent">Empresa estándar (≈ 570 bytes) — sin factor</option>
-        <option value="isp">Internet / ISP (≈ 700 bytes) — sin factor</option>
-        <option value="dci">DCI y respaldos (≈ 1.400 bytes) — sin factor</option>
+        <option value="p64">Peor caso: 64 bytes (voz G.729, señalización)</option>
+        <option value="voip">VoIP / fintech (≈ 250 bytes)</option>
+        <option value="imix" selected>IMIX de la ficha (≈ 340 bytes)</option>
+        <option value="ent">Empresa estándar (≈ 570 bytes)</option>
+        <option value="isp">Internet / ISP (≈ 700 bytes)</option>
+        <option value="dci">DCI y respaldos (≈ 1.400 bytes)</option>
+        <option value="p1500">Tramas completas: 1.500 bytes (transferencias, respaldo)</option>
       </select>
-      <p class="hint" id="traficoHint"><b>Supuesto de diseño</b>, no una cifra de Huawei: las fichas publican su caudal en IMIX (≈ 340 bytes) y el caudal sube con el tamaño de paquete. Solo un perfil con paquetes más cortos que el IMIX divide la necesidad (bytes ÷ 340); con paquetes más grandes se compara con la cifra IMIX sin factor y solo cambian los Mpps.</p>
+      <p class="hint" id="traficoHint"><b>Supuesto de diseño</b>, no una cifra de Huawei. Un solo tamaño de paquete fija los <b>Mpps exigidos</b> y, en la serie AR y el vCPE, el caudal: sus fichas publican en IMIX (≈ 340 bytes), así que un perfil más corto divide la necesidad (bytes ÷ 340) y uno más largo se compara con la cifra IMIX sin factor. En A800 E y NE8000 la capacidad de conmutación no se divide: el paquete corto lo mide su límite de Mpps, que es el techo real en un nodo de núcleo.</p>
     </div>
     <div class="field">
       <div class="checks">

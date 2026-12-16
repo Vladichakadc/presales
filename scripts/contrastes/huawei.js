@@ -226,6 +226,12 @@ module.exports = {
     };
     const voip = await sup('bw=200&trafico=voip');
     out.push({ n: 'Supuestos · perfil VoIP: 200 Mbps × 2 × 1,3 ÷ (250/340) = 707 Mbps', ok: voip.need === '707 Mbps' && /supuesto de diseño/.test(voip.avisos), detalle: `necesidad ${voip.need}` });
+    // UN SOLO TAMAÑO DE PAQUETE (2026-12-16): un enlace viejo con trama de 64 B y perfil IMIX llega
+    // como perfil «64 bytes» y divide la necesidad como cualquier perfil corto.
+    const trama = await sup('bw=200&frame=64');
+    const traficoMigrado = await p.$eval('#trafico', (e) => e.value).catch(() => null);
+    out.push({ n: 'Supuestos · enlace con trama de 64 B: perfil «64 bytes», 520 Mbps ÷ (64/340) = 2.8 Gbps',
+      ok: traficoMigrado === 'p64' && trama.need === '2.8 Gbps' && !(await p.$('#frame')), detalle: `perfil ${traficoMigrado}, necesidad ${trama.need}` });
     const fec = await sup('bw=300&fec=1');
     out.push({ n: 'Supuestos · A-FEC: 300 Mbps × 2 × 1,3 × 1,2 = 936 Mbps', ok: fec.need === '936 Mbps' && /A-FEC activo: \+20 %/.test(fec.avisos), detalle: `necesidad ${fec.need}` });
     const utm = await sup('bw=300&sUtm=1');

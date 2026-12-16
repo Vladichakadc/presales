@@ -432,6 +432,45 @@ test('2026-10-12 · el perfil de paquetes cortos divide la necesidad y fija los 
   assert.ok(r.avisos.some((a) => /supuesto de diseño/.test(a)));
 });
 
+test('2026-12-16 · un solo tamaño de paquete: la trama de antes pasa al perfil y no se pisa en silencio', () => {
+  // Trama de 64 o 1.500 B con perfil IMIX: el perfil del mismo tamaño.
+  assert.strictEqual(M.traficoDe({ trafico: 'imix', frame: 64 }), 'p64');
+  assert.strictEqual(M.traficoDe({ frame: '1500' }), 'p1500');
+  assert.strictEqual(M.traficoDe({ frame: 340 }), 'imix');
+  // Con otro perfil, la trama ya no contaba y sigue sin contar.
+  assert.strictEqual(M.traficoDe({ trafico: 'voip', frame: 1500 }), 'voip');
+  const r64 = ev({ frame: 64 });
+  assert.strictEqual(r64.trafico, 'p64');
+  assert.strictEqual(r64.bytesMpps, 64);
+  assert.ok(Math.abs(r64.factorTrafico - 64 / 340) < 1e-12);
+  // IMIX mide los Mpps a 340 B aunque llegue otra trama que no es un perfil.
+  const rImix = ev({ trafico: 'imix', frame: 512 });
+  assert.strictEqual(rImix.bytesMpps, 340);
+  // Cada perfil tiene un tamaño distinto: no hay dos controles que digan lo mismo.
+  const tam = Object.values(M.TRAFICO).map((t) => t.bytes || M.IMIX_BYTES);
+  assert.strictEqual(new Set(tam).size, tam.length);
+});
+
+test('2026-12-16 · en transporte el perfil fija los Mpps y no divide la capacidad de conmutación', () => {
+  const imix = ev({ plataforma: 'ne8000', trafico: 'imix' });
+  const voip = ev({ plataforma: 'ne8000', trafico: 'voip' });
+  assert.strictEqual(voip.factorTrafico, 1);
+  assert.strictEqual(voip.need, imix.need);
+  assert.strictEqual(voip.bytesMpps, 250);
+  assert.ok(Math.abs(voip.needMpps - voip.need / (250 * 8)) < 1e-9);
+  assert.ok(voip.avisos.some((a) => /no se divide/.test(a) && /supuesto de diseño/.test(a)));
+  // En la serie AR el mismo perfil sí divide el caudal IMIX.
+  assert.ok(ev({ trafico: 'voip' }).factorTrafico < 1);
+});
+
+test('2026-12-16 · la página ofrece un solo control de tamaño de paquete, con los perfiles del motor', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'dimensionador-huawei-netengine.html'), 'utf8');
+  assert.ok(!/id="frame"/.test(html), 'la trama se retiró');
+  const sel = html.slice(html.indexOf('<select id="trafico">'), html.indexOf('</select>', html.indexOf('<select id="trafico">')));
+  const vals = [...sel.matchAll(/value="([^"]+)"/g)].map((x) => x[1]);
+  assert.deepStrictEqual(vals.sort(), Object.keys(M.TRAFICO).sort());
+});
+
 test('2026-12-15 · un perfil con paquetes más grandes que el IMIX no pide más equipo', () => {
   // Ficha AR5710-H R26C00: el caudal sube con el tamaño de paquete (IMIX < 512 B < 1400 B).
   for (const trafico of ['ent', 'isp', 'dci']) {
