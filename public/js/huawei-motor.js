@@ -65,13 +65,20 @@
      EL FACTOR SOLO EN LO QUE SE PUBLICA EN IMIX. Las cifras de los AR (y del vCPE) son caudal de
      servicio IMIX: ahí el paquete corto baja el caudal. En A800 E y NE8000 la cifra es capacidad de
      conmutación a velocidad de línea y el paquete corto ya lo mide el límite de Mpps: dividir
-     además la capacidad lo cobraba dos veces (`factorTrafico` = 1 en transporte). */
+     además la capacidad lo cobraba dos veces (`factorTrafico` = 1 en transporte).
+     LOS 340 BYTES SON UN SUPUESTO, NO UN DATO DE LA FICHA (2026-12-16, validación del dueño). Las
+     fichas AR rotulan sus cifras «IMIX» sin decir qué mezcla es: ni la AR5710-H, ni la AR6710-L, ni la
+     página de producto del AR5710I-RU-NRGL traen nota al pie con tamaños, proporción o tamaño medio
+     (sus notas solo dicen la función medida y que es la suma de los dos sentidos). 340 B es el Simple
+     IMIX de la industria (paquetes IP de 40, 576 y 1.500 B en proporción 7:4:1: 4.084 / 12 = 340,3 B).
+     Si Huawei midiera con tramas Ethernet de 64, 594 y 1.518 B (362 B), el factor de un perfil corto
+     cambiaría un 6 %. Por eso la etiqueta dice «supuesto» y no «de la ficha». */
   const IMIX_BYTES = 340;
   const factorPorBytes = (b) => (b ? Math.min(1, b / IMIX_BYTES) : 1);
   const TRAFICO = {
     p64: { n: 'Peor caso: 64 bytes (voz G.729, señalización)', factor: factorPorBytes(64), bytes: 64 },
     voip: { n: 'VoIP / fintech (≈ 250 bytes)', factor: factorPorBytes(250), bytes: 250 },
-    imix: { n: 'IMIX de la ficha (≈ 340 bytes)', factor: 1, bytes: null },
+    imix: { n: 'IMIX de las fichas (Huawei no lo define; supuesto: Simple IMIX ≈ 340 bytes)', factor: 1, bytes: null },
     ent: { n: 'Empresa estándar (≈ 570 bytes)', factor: factorPorBytes(570), bytes: 570 },
     isp: { n: 'Internet / ISP (≈ 700 bytes)', factor: factorPorBytes(700), bytes: 700 },
     dci: { n: 'DCI y respaldos (≈ 1.400 bytes)', factor: factorPorBytes(1400), bytes: 1400 },
@@ -249,7 +256,7 @@
     if (svc.utm && !legado) avisos.push(`UTM (IPS, filtrado URL, antivirus): este catálogo no trae cifra de inspección para ningún modelo AR. Se dimensiona contra SD-WAN típico con un +${utmPct} % de carga, que es un SUPUESTO DE DISEÑO declarado y editable (no una cifra de Huawei); confírmalo con una prueba de concepto antes de cotizar.`);
     if (trafico !== 'imix' && transporte) avisos.push(`Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps exigidos se calculan a ${bytesMpps} bytes y se comparan con el límite de paquetes de cada equipo. La capacidad de conmutación no se divide: es a velocidad de línea y el paquete corto ya lo cuenta el límite de Mpps. Es un supuesto de diseño, no una cifra de Huawei.`);
     else if (trafico !== 'imix') avisos.push(factorTrafico < 1
-      ? `Perfil de tráfico «${TRAFICO[trafico].n}»: paquetes más cortos que el IMIX de la ficha, así que la necesidad se divide entre ${factorTrafico.toFixed(2)} (${bytesMpps} ÷ ${IMIX_BYTES} bytes: el equipo procesa los mismos paquetes por segundo, el peor caso) y los Mpps se calculan a ${bytesMpps} bytes. Es un supuesto de diseño, no una cifra de Huawei.`
+      ? `Perfil de tráfico «${TRAFICO[trafico].n}»: paquetes más cortos que el IMIX de las fichas (supuesto: ${IMIX_BYTES} bytes, Simple IMIX; Huawei no publica el tamaño de su IMIX), así que la necesidad se divide entre ${factorTrafico.toFixed(2)} (${bytesMpps} ÷ ${IMIX_BYTES} bytes: el equipo procesa los mismos paquetes por segundo, el peor caso) y los Mpps se calculan a ${bytesMpps} bytes. Es un supuesto de diseño, no una cifra de Huawei.`
       : `Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps se calculan a ${bytesMpps} bytes y la necesidad no se divide: con paquetes más grandes que el IMIX las fichas de Huawei dan más caudal, nunca menos. Es un supuesto de diseño, no una cifra de Huawei.`);
     if (!legado && !transporte && bytesMpps > IMIX_BYTES) {
       const conTam = modelos.filter((m) => PLATAFORMAS[plataforma].de(m) && cifraCapa(m, pk, bytesMpps).base !== 'IMIX').length;
@@ -653,7 +660,7 @@
     if (ev.utmPct) L.push(`| UTM | +${ev.utmPct} % de carga de inspección (supuesto declarado, no cifra de Huawei) | ${f(ev.need)} |`);
     if (ev.dia) L.push(`| Local breakout | ${ev.diaPct} % a Internet en claro; ${100 - ev.diaPct} % por túneles | túneles: ${f(ev.needTun)} |`);
     L.push(`| **Necesidad de diseño** | | **${f(ev.need)}** |`);
-    L.push(`| Paquetes por segundo | necesidad ÷ (${ev.bytesMpps} B × 8) | ${ev.needMpps.toFixed(2)} Mpps |`);
+    L.push(`| Paquetes por segundo | necesidad ÷ (${ev.bytesMpps} B × 8)${ev.bytesMpps === IMIX_BYTES ? ' (supuesto: Simple IMIX; las fichas de Huawei no publican el tamaño de su IMIX)' : ''} | ${ev.needMpps.toFixed(2)} Mpps |`);
     if (ev.tuneles) L.push(`| Túneles IPsec | ${ev.sites} sedes terminando en el equipo | ${ev.tuneles} (Huawei no publica el tope por modelo: ni fichas ni Info-Finder; pedirlo a Huawei) |`);
     L.push('');
     if (ev.carrier && (ev.carrier.bgp || ev.carrier.cgnat || ev.carrier.bng)) {

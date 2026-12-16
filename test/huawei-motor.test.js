@@ -701,3 +701,18 @@ test('2026-10-15 · el vCPE trae su SD-WAN IPsec IMIX (ficha R25C00) y sus paque
   const L2 = M.licencias(r.pick, { anios: 2, need: r.need, aps: 0, svc: r.svc, pk: r.pk, req: r.req });
   assert.ok(L2.some((l) => /1, 3 o 5 años/.test(l.d) && !l.sku));
 });
+
+// 2026-12-16: las fichas AR rotulan «IMIX» sin definir la mezcla; los 340 B son el Simple IMIX (7:4:1 de
+// 40, 576 y 1.500 B), un supuesto. Ni el motor ni la página pueden volver a atribuirlo a la ficha.
+test('el IMIX de 340 bytes se declara como supuesto, nunca como dato de la ficha', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const M = require('../public/js/huawei-motor.js');
+  assert.equal(M.IMIX_BYTES, 340);
+  assert.match(M.TRAFICO.imix.n, /supuesto/i);
+  assert.doesNotMatch(M.TRAFICO.imix.n, /de la ficha/i);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'dimensionador-huawei-netengine.html'), 'utf8');
+  const opcion = /<option value="imix"[^>]*>([^<]*)<\/option>/.exec(html)[1];
+  assert.match(opcion, /supuesto/i);
+  assert.match(html, /7:4:1/);
+});
