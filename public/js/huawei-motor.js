@@ -49,8 +49,8 @@
          siempre crece con el paquete: el AR5710-H da SD-WAN típico de 900 Mbps en IMIX, 1,2 Gbps a
          512 B y 3 Gbps a 1.400 B (ficha R26C00, `F_H` en legacyData/huawei.js). Hasta el 2026-12-15 «empresa»
          (570 B) dividía entre 0,70 e «ISP» (700 B) entre 0,85: pedían más equipo con paquetes más
-         grandes, al revés que la ficha. Ahora no se les aplica factor (tampoco se les da el crédito
-         de la cifra a 512 o 1.400 B: el catálogo guarda la IMIX y con ella se compara).
+         grandes, al revés que la ficha. Ahora no se les aplica factor, y desde el 2026-12-16 (motor
+         1.3.0) se comparan con la cifra que la ficha publica a 512 o 1.400 B (`cifraCapa`).
        · Más corto que el IMIX: la cota prudente es que el equipo procese los mismos paquetes por
          segundo, así que el caudal cae en proporción al tamaño (250 / 340 = 0,74). Es el peor caso
          de un equipo limitado por paquetes; el 0,55 de antes no tenía fuente y pedía más que ese
@@ -80,6 +80,20 @@
   // Escenarios anteriores al 2026-12-16 (perfil IMIX con trama de 64 o 1.500 B): la trama era el
   // tamaño de los Mpps, que ahora fija el perfil. Un perfil distinto de IMIX ya la pisaba.
   const TRAFICO_DE_TRAMA = { 64: 'p64', 1500: 'p1500' };
+  /* LA CIFRA AL TAMAÑO DEL PERFIL (2026-12-16, mejora aprobada al cerrar el PR #227). Las fichas AR
+     publican IPsec y SD-WAN típico también a 512 y 1.400 (o 1.420) bytes (`m.porTamano`, leído de la
+     ficha y anclado a la cifra IMIX en legacyData/huawei.js). Con un perfil de paquetes más grandes que
+     el IMIX se compara con la cifra publicada al MAYOR tamaño que no pase del perfil: 570 y 700 B usan la
+     de 512 B, 1.400 y 1.500 B la de 1.400 B (y la de 1.420 B solo con 1.500 B). Nunca se interpola ni se
+     extrapola, y sin cifra a ese tamaño se queda la IMIX. Solo AR y vCPE: en transporte manda la
+     capacidad de conmutación. Devuelve { cap, base } con `base` 'IMIX' o el tamaño en bytes. */
+  function cifraCapa(m, capa, bytes) {
+    const imix = { cap: m[capa], base: 'IMIX' };
+    const lista = m.porTamano && m.porTamano[capa];
+    if (!lista || !(bytes > IMIX_BYTES) || m[capa] == null) return imix;
+    const fila = lista.filter(([b, v]) => b <= bytes && v > m[capa]).pop();
+    return fila ? { cap: fila[1], base: fila[0] } : imix;
+  }
   const traficoDe = (esc) => {
     if (TRAFICO[esc.trafico] && esc.trafico !== 'imix') return esc.trafico;
     return TRAFICO_DE_TRAMA[Number(esc.frame)] || 'imix';
@@ -236,7 +250,13 @@
     if (trafico !== 'imix' && transporte) avisos.push(`Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps exigidos se calculan a ${bytesMpps} bytes y se comparan con el límite de paquetes de cada equipo. La capacidad de conmutación no se divide: es a velocidad de línea y el paquete corto ya lo cuenta el límite de Mpps. Es un supuesto de diseño, no una cifra de Huawei.`);
     else if (trafico !== 'imix') avisos.push(factorTrafico < 1
       ? `Perfil de tráfico «${TRAFICO[trafico].n}»: paquetes más cortos que el IMIX de la ficha, así que la necesidad se divide entre ${factorTrafico.toFixed(2)} (${bytesMpps} ÷ ${IMIX_BYTES} bytes: el equipo procesa los mismos paquetes por segundo, el peor caso) y los Mpps se calculan a ${bytesMpps} bytes. Es un supuesto de diseño, no una cifra de Huawei.`
-      : `Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps se calculan a ${bytesMpps} bytes y el caudal se compara con la cifra IMIX de la ficha, sin factor: con paquetes más grandes que el IMIX las fichas de Huawei dan más caudal, nunca menos. Es un supuesto de diseño, no una cifra de Huawei.`);
+      : `Perfil de tráfico «${TRAFICO[trafico].n}»: los Mpps se calculan a ${bytesMpps} bytes y la necesidad no se divide: con paquetes más grandes que el IMIX las fichas de Huawei dan más caudal, nunca menos. Es un supuesto de diseño, no una cifra de Huawei.`);
+    if (!legado && !transporte && bytesMpps > IMIX_BYTES) {
+      const conTam = modelos.filter((m) => PLATAFORMAS[plataforma].de(m) && cifraCapa(m, pk, bytesMpps).base !== 'IMIX').length;
+      avisos.push(conTam
+        ? `Perfil de paquetes de ${bytesMpps} bytes: se compara con la cifra que la ficha de cada AR publica al mayor tamaño que no pasa del perfil (512 o 1.400 bytes) en «${CAPA_CORTA[pk]}», no con la IMIX: las fichas dan más caudal con paquetes más grandes. ${conTam} modelos de la plataforma la publican; el resto se compara con su cifra IMIX. Nunca se interpola. Confírmalo con el tráfico real: si la mezcla trae paquetes cortos, manda la IMIX.`
+        : `Perfil de paquetes de ${bytesMpps} bytes: ningún modelo de la plataforma publica «${CAPA_CORTA[pk]}» a ese tamaño, así que se compara con la cifra IMIX.`);
+    }
     if (fecPct) avisos.push(`A-FEC activo: +${fecPct} % de paridad sobre el caudal. Es el sobrecoste de la corrección de errores que declaras; ninguna ficha publica la cifra de rendimiento con A-FEC encendido.`);
     if (dia) avisos.push(`Local Internet Breakout: el ${diaPct} % del tráfico sale a Internet en claro y solo el ${100 - diaPct} % cruza los túneles cifrados. El equipo debe reenviar todo el tráfico (reenvío) y cifrar solo esa parte (capa SD-WAN/IPsec). El reparto es un supuesto declarado.`);
 
@@ -249,9 +269,11 @@
     // Mismo orden en los dos: `motivos[0]` es el cuello que la tabla pinta primero.
     const exigidoCapa = (isWan) => (dia && !isWan && pk !== 'fwd' ? needTun : need);
     const rows = enPlataforma.map((m) => {
-      const isWan = m.cls === 'WAN', cap = isWan ? m.cap : m[pk], miss = [], motivos = [];
+      const isWan = m.cls === 'WAN', miss = [], motivos = [];
+      const cifra = isWan || legado ? { cap: isWan ? m.cap : m[pk], base: 'IMIX' } : cifraCapa(m, pk, bytesMpps);
+      const cap = cifra.cap, capBase = cifra.base;
       const apartar = (tipo, corto, largo) => { miss.push(corto); motivos.push({ tipo, texto: largo || corto }); };
-      const capaTxt = isWan ? 'capacidad de conmutación' : CAPA_CORTA[pk];
+      const capaTxt = isWan ? 'capacidad de conmutación' : CAPA_CORTA[pk] + (capBase === 'IMIX' ? '' : ` a ${capBase} bytes`);
       if (isWan && !wanOk) apartar('plataforma', 'serie de transporte: no hace SD-WAN, UTM ni WAC');
       if (cap == null) apartar('sinCifra', 'sin cifra publicada para este perfil', `el catálogo no trae su cifra en «${capaTxt}» y no se sustituye por la de otra capa`);
       else if (cap < exigidoCapa(isWan)) {
@@ -285,7 +307,9 @@
           else if (e === 'nc') sinConfirmar.push(REQUISITOS[k].n);
         }
       }
-      return { m, cap, miss, motivos, isWan, sinConfirmar };
+      // `capImix` ordena (el tamaño del equipo); `cap` decide si cumple. Ordenar por la cifra a otro
+      // tamaño ponía delante a un modelo sin cifras por tamaño (un gateway industrial) solo por no tenerlas.
+      return { m, cap, capBase, capImix: isWan ? m.cap : m[pk], miss, motivos, isWan, sinConfirmar };
     });
     // Se ordena por el rango del MODELO (no de la fila) y despues por capacidad.
     // Empate de capacidad (la serie AR5710-S publica la misma cifra en ocho variantes): sin un
@@ -300,7 +324,7 @@
     const flexeAntes = (a, b) => (!legado && transporte && svc.slice ? (b.m.flexe === true) - (a.m.flexe === true) : 0);
     // Igual con los requisitos SD-WAN: va antes el que la ficha confirma en todos.
     const confirmadoAntes = (a, b) => (req.length ? (a.sinConfirmar || []).length - (b.sinConfirmar || []).length : 0);
-    const fit = rows.filter((r) => !r.miss.length).sort((a, b) => rango(a.m) - rango(b.m) || flexeAntes(a, b) || confirmadoAntes(a, b) || a.cap - b.cap
+    const fit = rows.filter((r) => !r.miss.length).sort((a, b) => rango(a.m) - rango(b.m) || flexeAntes(a, b) || confirmadoAntes(a, b) || a.capImix - b.capImix
       || extras(a.m) - extras(b.m) || a.m.id.localeCompare(b.m.id, 'en', { numeric: true }));
     const pick = fit.find((r) => recomendable(r.m)) || null;
     const next = fit.filter((r) => recomendable(r.m))[1] || null;
@@ -609,7 +633,7 @@
     if (m) {
       L.push(`- Equipo propuesto: **${m.id}** (serie ${m.ser}, ${m.fam}).`);
       L.push(`- Necesidad de diseño: **${f(ev.need)}** y **${ev.needMpps.toFixed(2)} Mpps** a ${ev.bytesMpps} bytes.`);
-      if (ev.pick) L.push(`- Capacidad publicada en la capa «${ev.transporte ? 'conmutación' : PROFILE[ev.pk]}»: **${f(ev.pick.cap)}** (${Math.min(100, (ev.dia && ev.pk !== 'fwd' ? ev.needTun : ev.need) / ev.pick.cap * 100).toFixed(0)} % de ocupación).`);
+      if (ev.pick) L.push(`- Capacidad publicada en la capa «${ev.transporte ? 'conmutación' : PROFILE[ev.pk]}»${ev.pick.capBase && ev.pick.capBase !== 'IMIX' ? `, a ${ev.pick.capBase} bytes` : ''}: **${f(ev.pick.cap)}** (${Math.min(100, (ev.dia && ev.pk !== 'fwd' ? ev.needTun : ev.need) / ev.pick.cap * 100).toFixed(0)} % de ocupación).`);
       if (ev.unidades > 1) L.push(`- Alta disponibilidad 1+1: ${ev.unidades} equipos por sitio.`);
     } else {
       L.push('- Ningún modelo del catálogo cumple el escenario; ver los avisos.');
@@ -680,9 +704,11 @@
   // (fase 2 de la auditoria del 2026-11-09, ADR-1).
   // 1.1.0 (2026-12-15): el factor del perfil de tráfico sale del tamaño de paquete (`min(1, bytes / 340)`)
   // y los Mpps se miden sin él; antes 570 y 700 B pedían más equipo que el IMIX.
+  // 1.3.0 (2026-12-16): con un perfil de paquetes más grandes que el IMIX, cada AR se compara con la cifra
+  // que su ficha publica a 512 o 1.400 bytes (`cifraCapa`, `m.porTamano`), no con la IMIX.
   // 1.2.0 (2026-12-16): un solo tamaño de paquete (el perfil de tráfico; la trama se retira y sus 64 y
   // 1.500 B pasan a perfiles) y el factor no divide la capacidad de conmutación de A800 E y NE8000.
-  const VERSION_MOTOR = '1.2.0';
+  const VERSION_MOTOR = '1.3.0';
 
   /* LA LISTA DE MATERIALES (fase 2 de la auditoria del 2026-11-09, ADR-1, corte 5). Las filas que
      filasBom() armaba en la pagina, sin DOM: lo que la pagina calcula (las piezas de piezasBom, las
@@ -721,5 +747,5 @@
     return filas;
   }
 
-  return { VERSION_MOTOR, TRAFICO_DE_TRAMA, traficoDe, lineasBom, N1_SOLO_ADVANCED, REQUISITOS, estadoRequisito, PLATAFORMAS, TRAFICO, IMIX_BYTES, SUPUESTOS, UMBRAL_NGFW_MBPS, CAPAS, PROFILE, PISO_POR_FUNCION, capaEfectiva, evaluar, licencias, piezasBom, opticasBom, ROL_PIEZA, respaldoBidireccional, formulaBidireccional, resumenApartados, ETIQUETA_CUELLO, memoria, fmt };
+  return { VERSION_MOTOR, TRAFICO_DE_TRAMA, traficoDe, cifraCapa, lineasBom, N1_SOLO_ADVANCED, REQUISITOS, estadoRequisito, PLATAFORMAS, TRAFICO, IMIX_BYTES, SUPUESTOS, UMBRAL_NGFW_MBPS, CAPAS, PROFILE, PISO_POR_FUNCION, capaEfectiva, evaluar, licencias, piezasBom, opticasBom, ROL_PIEZA, respaldoBidireccional, formulaBidireccional, resumenApartados, ETIQUETA_CUELLO, memoria, fmt };
 });

@@ -10,6 +10,9 @@ let MODELS = [];
 let VISTAS = null;
 
 const PROFILE = HuaweiMotor.PROFILE;
+// La capa con la base de su cifra: «IMIX» o, con un perfil de paquetes grandes, el tamaño al que la ficha
+// la publica (HuaweiMotor.cifraCapa, motor 1.3.0).
+const etiquetaCapa = (pk, base) => (base && base !== 'IMIX' ? PROFILE[pk].replace('IMIX', `${base} bytes`) : PROFILE[pk]);
 let ultimaEval = null;
 const licensesFor = (pick, c) => HuaweiMotor.licencias(pick, c);
 // «Por <función>» en el BOM (2026-10-29, `por-funcion.js`): el motor marca cada línea nacida de una
@@ -169,14 +172,14 @@ function render(){
     }
   } else {
     // Se adjunta la capacidad calculada al modelo para que la ficha no recalcule nada.
-    const candidatos = fit.map(r => Object.assign({}, r.m, {__cap:r.cap, __isWan:r.isWan}));
+    const candidatos = fit.map(r => Object.assign({}, r.m, {__cap:r.cap, __capBase:r.capBase, __isWan:r.isWan}));
     const filaDe = id => fit.find(r => r.m.id === id) || pick;
     // Escalon superior (N+1) en la ficha del recomendado: la metrica es la capacidad de la capa que
     // dimensiona (la misma de los medidores) y el precio, el de referencia del cotizador si consta.
     const escalon = {
       metrica: m => m.__cap,
       fmt,
-      nombre: m => (m.__isWan ? 'capacidad de conmutación' : PROFILE[pk]),
+      nombre: m => (m.__isWan ? 'capacidad de conmutación' : etiquetaCapa(pk, m.__capBase)),
       precio: m => PRECIO_REF[BOM.normalizar(m.id)] ?? null,
     };
     const pintarDependientes = m => {
@@ -210,7 +213,7 @@ function render(){
   $('tbody').innerHTML = rows.map(r => {
     const sel = raw > 0 && pick && pick.m.id === r.m.id;
     return `<tr class="${sel ? 'sel' : ''}"><td>${r.m.id}</td><td><span class="pillc">${r.m.ser}</span></td>
-      <td class="n">${fmt(r.isWan ? r.m.cap : r.m[pk])}</td><td class="n">${r.m.mpps != null ? r.m.mpps + ' Mpps' : '—'}</td>
+      <td class="n">${fmt(r.cap)}${!r.isWan && r.capBase && r.capBase !== 'IMIX' ? ` <small>a ${r.capBase} B</small>` : ''}</td><td class="n">${r.m.mpps != null ? r.m.mpps + ' Mpps' : '—'}</td>
       <td class="n">${r.m.lan || '—'}</td><td>${r.miss.length ? celdaMotivos(r) : `<span style="color:var(--green);font-weight:600">Cumple</span>`}</td></tr>`;
   }).join('');
   pintarApartados(ev);
@@ -234,7 +237,7 @@ const necesidadCapa = (c, esWan, pk) => (c.dia && !esWan && pk !== 'fwd' ? c.nee
 
 function medidoresHuawei(m, c){
   const cap = m.__cap, use = Math.min(100, necesidadCapa(c, m.__isWan, c.pk) / cap * 100);
-  const metric = m.__isWan ? 'Capacidad de conmutación' : PROFILE[c.pk];
+  const metric = m.__isWan ? 'Capacidad de conmutación' : etiquetaCapa(c.pk, m.__capBase);
   const out = [{etq:metric, val:necesidadCapa(c, m.__isWan, c.pk), tope:cap, txt:`${use.toFixed(0)} % de ${fmt(cap)}`}];
   if(m.mpps != null) out.push({etq:`Reenvío a ${c.frame} bytes`, val:c.needMpps, tope:m.mpps,
     txt:`${Math.min(100, c.needMpps / m.mpps * 100).toFixed(0)} % de ${m.mpps} Mpps`});
@@ -243,7 +246,7 @@ function medidoresHuawei(m, c){
 
 function porQueHuawei(m, c, next){
   const cap = m.__cap, use = Math.min(100, necesidadCapa(c, m.__isWan, c.pk) / cap * 100);
-  const metric = m.__isWan ? 'Capacidad de conmutación' : PROFILE[c.pk];
+  const metric = m.__isWan ? 'Capacidad de conmutación' : etiquetaCapa(c.pk, m.__capBase);
   const usePps = (m.mpps != null) ? Math.min(100, c.needMpps / m.mpps * 100) : null;
   return `<b>Cómo se llegó a ${fmt(c.need)}</b><ul>
       ${mode === 'agg' ? `<li>${c.sites} sedes x ${fmt(c.raw)} x ${c.conc} % de simultaneidad = <b>${fmt(c.base)}</b> agregados.</li>` : `<li>Caudal base: <b>${fmt(c.raw)}</b>.</li>`}
@@ -353,7 +356,7 @@ function drawLadder(need, pick, pk){
     d.innerHTML = `<i></i><b>${l}</b>`; t.appendChild(d);
   });
   MODELS.filter(HuaweiMotor.PLATAFORMAS[plataforma].de).forEach(m => {
-    const c = m.cls === 'WAN' ? m.cap : m[pk]; if(c == null) return;
+    const c = m.cls === 'WAN' ? m.cap : HuaweiMotor.cifraCapa(m, pk, ultimaEval ? ultimaEval.bytesMpps : HuaweiMotor.IMIX_BYTES).cap; if(c == null) return;
     const d = document.createElement('div');
     d.className = 'dot' + (m.cls === 'WAN' ? ' wan' : '') + (pick && pick.m.id === m.id ? ' pick' : (c >= need ? ' ok' : ''));
     d.style.left = pos(c) + '%'; d.title = `${m.id} — ${fmt(c)}`; t.appendChild(d);
@@ -387,7 +390,7 @@ function drawVerdict(pick, next, c){
   const cls = use > 85 ? 'tight' : (use < 55 ? 'good' : '');
   const usePps = (m.mpps != null) ? Math.min(100, c.needMpps / m.mpps * 100) : null;
   const ppsCls = usePps == null ? '' : (usePps > 85 ? 'tight' : (usePps < 55 ? 'good' : ''));
-  const metric = pick.isWan ? 'Capacidad de conmutación' : PROFILE[c.pk];
+  const metric = pick.isWan ? 'Capacidad de conmutación' : etiquetaCapa(c.pk, pick.capBase);
   v.innerHTML = `
     <p class="tag">Modelo recomendado · serie ${m.ser}</p>
     <div class="model">${m.id}</div><p class="family">${m.fam}</p>
@@ -777,7 +780,7 @@ function supuestosHuawei(m){
     if(ev.utmPct) resumen.push(['Carga UTM (supuesto declarado)', `+${ev.utmPct} %`]);
     if(ev.dia) resumen.push(['Local breakout (supuesto declarado)', `${ev.diaPct} % a Internet en claro; por túneles ${fmt(ev.needTun)}`]);
     resumen.push(['Necesidad de diseño', `${fmt(ev.need)} · ${ev.needMpps.toFixed(2)} Mpps a ${ev.bytesMpps} bytes`]);
-    resumen.push(['Recomendado por el dimensionador', ev.pick ? `${ev.pick.m.id} (${fmt(ev.pick.cap)})` : 'ninguno cumple']);
+    resumen.push(['Recomendado por el dimensionador', ev.pick ? `${ev.pick.m.id} (${fmt(ev.pick.cap)}${ev.pick.capBase && ev.pick.capBase !== 'IMIX' ? ` a ${ev.pick.capBase} bytes, de su ficha` : ''})` : 'ninguno cumple']);
     if(ev.pick && ev.pick.m.id !== m.id) resumen.push(['Equipo del BOM', `${m.id}: elegido a mano, distinto del recomendado`]);
     if(ev.unidades > 1) resumen.push(['Alta disponibilidad', `1+1: ${ev.unidades} equipos por sitio`]);
   } else resumen.push(['Dimensionamiento', 'sin caudal: el BOM no sale de un escenario calculado']);
