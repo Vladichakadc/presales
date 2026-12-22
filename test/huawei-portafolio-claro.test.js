@@ -73,3 +73,12 @@ test('la página muestra la marca como etiqueta y como característica', () => {
   assert.match(pag, /m\.claro \? ' <span class="pillc"[^>]*>Portafolio Claro<\/span>'/);
   assert.match(pag, /\['Portafolio Claro', m\.claro \? 'Sí' : 'No'\]/);
 });
+
+test('el AR611W está también en el portal y en el cotizador (2026-12-22, pedido del dueño)', () => {
+  const portal = require('../server/seed/legacyData/indexPR.js').hw_ar;
+  const cotizador = require('../server/seed/legacyData/cotizadorCatalog.js');
+  assert.ok(portal.some((m) => m.model === 'AR611W'), 'portal');
+  const linea = cotizador.find((m) => m.model === 'NetEngine AR611W');
+  assert.ok(linea, 'cotizador');
+  assert.strictEqual(linea.elpN, null, 'Huawei no publica lista: sin precio, nunca estimado');
+});
