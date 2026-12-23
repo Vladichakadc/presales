@@ -744,9 +744,11 @@
     // equipo de la página los lista todos). Sin tope, la tarjeta superaría el viewport
     // y volvería el mismo problema sin scroll que la trajo aquí.
     const TOPE_PANEL_FIJO = 6;
-    const visibles = cfg.panelFijo ? lista.slice(0, TOPE_PANEL_FIJO) : lista;
+    // Los que no cumplen no son candidatos: están en el desplegable, nunca en esta lista.
+    const cands = lista.filter((m) => !m.__noCumple);
+    const visibles = cfg.panelFijo ? cands.slice(0, TOPE_PANEL_FIJO) : cands;
     const listaCands = cfg.listaCandidatos === true
-      ? `<div class="ficha-cands${lista.length > 6 && !cfg.panelFijo ? ' larga' : ''}" id="${cid}-cands" role="listbox" aria-label="Equipos que cumplen">`
+      ? `<div class="ficha-cands${cands.length > 6 && !cfg.panelFijo ? ' larga' : ''}" id="${cid}-cands" role="listbox" aria-label="Equipos que cumplen">`
         + visibles.map((m, i) => {
           const mk = marca(m);
           const det = cfg.etiquetaCand ? cfg.etiquetaCand(m, i) : (cfg.etiqueta ? cfg.etiqueta(m, i) : '');
@@ -756,8 +758,8 @@
             + (mk ? `<span class="cand-badge fin">${esc(mk.t)}</span>` : '')
             + '</button>';
         }).join('') + '</div>'
-        + (cfg.panelFijo && lista.length > visibles.length
-          ? `<p class="ficha-cands-mas">+ ${lista.length - visibles.length} más que también cumplen — el selector de equipo del panel 1 los lista todos.</p>`
+        + (cfg.panelFijo && cands.length > visibles.length
+          ? `<p class="ficha-cands-mas">+ ${cands.length - visibles.length} más que también cumplen — el selector de equipo del panel 1 los lista todos.</p>`
           : '')
       : '';
     // Tarjeta gráfica del equipo (opt-in `vistas`, petición directa del dueño en Aruba,
@@ -857,8 +859,9 @@
             + 'al final y en rojo: sirven como referencia para ampliar o renovar un parque instalado y nunca se recomiendan.</p>'
           : ''))
       + (desviado ? `<p class="ficha-desvio">Estás viendo un equipo <b>elegido a mano</b>. `
-        + `El dimensionamiento propone el <b>${esc(recomendado)}</b>; toda la ficha, el `
-        + `resumen y el BOM siguen al que tienes elegido. `
+        + `El dimensionamiento propone el <b>${esc(recomendado)}</b>; `
+        // `desvioTexto`: para la página en la que el BOM no sigue a la elección (Fortinet con un override que no cumple).
+        + `${cfg.desvioTexto ? esc(cfg.desvioTexto) : 'toda la ficha, el resumen y el BOM siguen al que tienes elegido.'} `
         + (cfg.selector === false ? btnVolver : '') + '</p>' : '')
       + `<p class="model">${esc(cfg.titulo ? cfg.titulo(sel) : sel.id)}`
       + `${sel.id === recomendado ? '<span class="ficha-rec">recomendado</span>' : ''}`
@@ -1427,6 +1430,15 @@
       estado[cid] = Object.assign({}, cfg, { seleccionado: sel, deliberada });
       pintar(cid);
       return sel;
+    },
+    // Por qué un equipo no cumple el escenario de esta ficha, o null si cumple o no se sabe. Lo leen
+    // el BOM y su Excel (bom.js), para que un equipo corto no se cotice sin aviso. `motivosNoCumple`
+    // ({id: motivo}) es para la página cuyo selector propio ya lista todo el catálogo (Aruba).
+    noCumple(cid, id) {
+      const cfg = estado[cid];
+      if (!cfg || !id) return null;
+      const m = (cfg.noCumplen || []).find((x) => x.id === id);
+      return (m && m.__noCumple) || (cfg.motivosNoCumple || {})[id] || null;
     },
     // Cual esta elegido ahora — lo usa la pagina para sincronizar la pestana de BOM.
     elegido(cid) {

@@ -437,6 +437,8 @@ function render(){
     contenedor:'verdict',
     vistas:VISTAS||{},
     candidatos:ev.fit.map(r=>r.m),
+    // Los apartados se pueden abrir, con el motivo del motor (ficha.js, `noCumplen`).
+    noCumplen:ev.rows.filter(r=>r.miss.length).map(r=>Object.assign({},r.m,{__noCumple:r.miss.join('; ')})),
     recomendado:pick.id,
     etiqueta:m=>{const r=filaDe(m)||{};return `${m.id} — ${m.seg} · ${fmt(r.cap)}${m.elp?' · '+m.elp:''}`;},
     // Escalón N+1 (ficha.js): la celda de la tabla de pruebas que dimensiona y el «Suggested price».
@@ -447,13 +449,13 @@ function render(){
     porQue:porQueDe,
     secciones:seccionesDe,
     alCambiar:id=>{
-      const m=ev.fit.map(r=>r.m).find(x=>x.id===id);
+      const m=MODELS.find(x=>x.id===id);
       if(!m) return;
       pintarDependientes(m);
       llevarABom(m.id);
     },
   });
-  const elegido=ev.fit.map(r=>r.m).find(m=>m.id===elegidoId)||pick;
+  const elegido=MODELS.find(m=>m.id===elegidoId)||pick;
   pintarDependientes(elegido);
   sincronizarConBom(elegido);
 }
