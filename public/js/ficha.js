@@ -617,6 +617,15 @@
       : (cfg.candidatos || [])
   );
 
+  // Los que NO cumplen, opt-in `noCumplen` (Huawei, 2026-12-22, pedido del dueño: «no está en el
+  // dimensionador» dicho del AR611W, que con 20 Mbps desaparecía del desplegable sin decir por qué).
+  // Cada uno llega con `__noCumple`, el motivo del motor en texto. Van al final, en su grupo con
+  // nombre; se consultan y se cotizan a mano, nunca se recomiendan y el aviso dice qué les falta.
+  const listaDe = (cfg) => {
+    const base = conIncluir(cfg);
+    return [...base, ...(cfg.noCumplen || []).filter((m) => !base.some((x) => x.id === m.id))];
+  };
+
   /* ESCALON SUPERIOR (N+1), opt-in `escalon` (2026-10-19, peticion del dueño). En preventa se
      compara el que cumple justo con el siguiente: este indicador dice cual es y cuanto mas da y
      cuesta, SIN tocar la seleccion (ni heredada ni elegida a mano). Ninguna cifra se calcula
@@ -673,7 +682,7 @@
       return;
     }
 
-    const lista = conIncluir(cfg);
+    const lista = listaDe(cfg);
     const sel = lista.find((m) => m.id === cfg.seleccionado) || lista[0];
     cfg.seleccionado = sel.id;
 
@@ -691,12 +700,17 @@
     // grupo es lo que más se ve: lo pintan también los desplegables nativos de macOS y del móvil,
     // que ignoran el color de cada opción. El índice de `etiqueta` es el de `lista`, como antes.
     const conIndice = lista.map((m, i) => [m, i]);
-    const vigentesSel = conIndice.filter(([m]) => !esFuera(m));
-    const fueraSel = conIndice.filter(([m]) => esFuera(m));
+    const noCumplenSel = conIndice.filter(([m]) => m.__noCumple);
+    const vigentesSel = conIndice.filter(([m]) => !m.__noCumple && !esFuera(m));
+    const fueraSel = conIndice.filter(([m]) => !m.__noCumple && esFuera(m));
     const opciones = vigentesSel.map(([m, i]) => opcion(m, i)).join('')
       + (fueraSel.length
         ? `<optgroup class="optg-fuera" label="${esc(etiquetaGrupoFuera(fueraSel.length))}">`
           + fueraSel.map(([m, i]) => opcion(m, i)).join('') + '</optgroup>'
+        : '')
+      + (noCumplenSel.length
+        ? `<optgroup class="optg-nocumple" label="No cumplen este escenario (${noCumplenSel.length}) · solo consulta">`
+          + noCumplenSel.map(([m, i]) => opcion(m, i)).join('') + '</optgroup>'
         : '');
     const mkSel = marca(sel);
     const selFuera = esFuera(sel);
@@ -855,6 +869,7 @@
       // que la pagina informe `cicloVida`, incluido el tercer estado: un hueco se lee como
       // «vigente» y eso es justo lo que este pendiente existe para evitar.
       + (cicloVidaVendor || cfg.cicloVida ? `<p class="ficha-ciclo-caja">${cicloHtml(sel, cfg.cicloVida)}</p>` : '')
+      + (sel.__noCumple ? `<p class="ficha-aviso fuera ficha-nocumple"><b>No cumple este escenario:</b> ${esc(sel.__noCumple)}.</p>` : '')
       + (mkSel ? `<p class="ficha-aviso${selFuera ? ' fuera' : ''}">${avisoDe(sel)}</p>` : '')
       + medidores
       // N+1 solo junto al recomendado: con otro elegido a mano, la comparacion ya la hizo quien eligio.
@@ -1401,7 +1416,11 @@
       // Si deja de cumplir al mover un parametro se vuelve al recomendado, en vez de dejar
       // en pantalla la ficha de un equipo que ya no sirve. La lista de la pagina puede
       // incluir un elegido a mano fuera de los candidatos (`incluir`): ese si se conserva.
-      if (!conIncluir(cfg).some((m) => m.id === sel)) {
+      // Lo mismo el elegido a mano DENTRO del grupo de los que no cumplen: quien lo abrió ya vio el
+      // aviso. El que cumplía y deja de cumplir vuelve al recomendado, como siempre.
+      const eraNoCumple = !!(previo && previo.deliberada && previo.seleccionado === sel
+        && (previo.noCumplen || []).some((m) => m.id === sel));
+      if (!(eraNoCumple ? listaDe(cfg) : conIncluir(cfg)).some((m) => m.id === sel)) {
         sel = cfg.recomendado;
         deliberada = false;
       }

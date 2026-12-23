@@ -158,6 +158,7 @@ function render(){
   const ctx = {need, needMpps, raw, base, head, conc, sites, frame:ev.bytesMpps, pk, rows, wanOk, plataforma:ev.plataforma,
     ev, dia:ev.dia, needTun:ev.needTun, necesidadPura:ev.necesidadPura};
   const licCtx = {need, aps, svc, pk, anios:aniosSel(), req:ev.req};
+  let enFicha = null;
   if(!raw || !fit.length || !pick){
     // Sin ancho de banda no hay recomendación (regla de preventa 2026-09-13): ni veredicto
     // ni licencias ni soporte ni escalera se pintan con un equipo — todo queda en estado
@@ -173,7 +174,12 @@ function render(){
   } else {
     // Se adjunta la capacidad calculada al modelo para que la ficha no recalcule nada.
     const candidatos = fit.map(r => Object.assign({}, r.m, {__cap:r.cap, __capBase:r.capBase, __isWan:r.isWan}));
-    const filaDe = id => fit.find(r => r.m.id === id) || pick;
+    // Los de la misma plataforma que no llegan también se pueden abrir, con su motivo (2026-12-22).
+    // Sin cifra publicada en el perfil no hay ficha que pintar: esos siguen solo en la tabla.
+    const noCumplen = rows.filter(r => r.miss.length && r.cap != null)
+      .map(r => Object.assign({}, r.m, {__cap:r.cap, __capBase:r.capBase, __isWan:r.isWan, __noCumple:r.motivos.map(x => x.texto).join('; ')}));
+    const abribles = [...candidatos, ...noCumplen];
+    const filaDe = id => rows.find(r => r.m.id === id) || pick;
     // Escalon superior (N+1) en la ficha del recomendado: la metrica es la capacidad de la capa que
     // dimensiona (la misma de los medidores) y el precio, el de referencia del cotizador si consta.
     const escalon = {
@@ -191,6 +197,7 @@ function render(){
     const elegidoId = FICHA.render({vendor:'huawei', 
       contenedor:'verdict',
       candidatos,
+      noCumplen,
       recomendado: pick.m.id,
       etiqueta: m => `${m.id} — serie ${m.ser} · ${fmt(m.__cap)}`,
       titulo: m => m.id,
@@ -201,13 +208,14 @@ function render(){
       vistas: VISTAS,
       escalon,
       alCambiar: id => {
-        const m = candidatos.find(x => x.id === id);
+        const m = abribles.find(x => x.id === id);
         if(!m) return;
         pintarDependientes(m);
         llevarABom(id);
       },
     });
-    const elegido = candidatos.find(m => m.id === elegidoId) || candidatos[0];
+    const elegido = abribles.find(m => m.id === elegidoId) || candidatos[0];
+    enFicha = elegido.id;
     pintarDependientes(elegido);
   }
   $('tbody').innerHTML = rows.map(r => {
@@ -219,7 +227,8 @@ function render(){
   pintarApartados(ev);
 
   hayCandidato = !!pick;
-  llevarABom(pick ? pick.m.id : null);
+  // El BOM sigue a la ficha (lo dice su aviso): con uno elegido a mano, un cambio de caudal lo devolvía al recomendado.
+  llevarABom(enFicha || (pick ? pick.m.id : null));
 }
 
 // El equipo del dimensionamiento se lleva solo al BOM. La regla vive en js/bom.js —
@@ -782,6 +791,8 @@ function supuestosHuawei(m){
     resumen.push(['Necesidad de diseño', `${fmt(ev.need)} · ${ev.needMpps.toFixed(2)} Mpps a ${ev.bytesMpps} bytes`]);
     resumen.push(['Recomendado por el dimensionador', ev.pick ? `${ev.pick.m.id} (${fmt(ev.pick.cap)}${ev.pick.capBase && ev.pick.capBase !== 'IMIX' ? ` a ${ev.pick.capBase} bytes, de su ficha` : ''})` : 'ninguno cumple']);
     if(ev.pick && ev.pick.m.id !== m.id) resumen.push(['Equipo del BOM', `${m.id}: elegido a mano, distinto del recomendado`]);
+    const filaBom = (ev.rows || []).find(r => r.m.id === m.id);
+    if(filaBom && filaBom.motivos.length) resumen.push(['Aviso: no cumple este escenario', filaBom.motivos.map(x => x.texto).join('; ')]);
     if(ev.unidades > 1) resumen.push(['Alta disponibilidad', `1+1: ${ev.unidades} equipos por sitio`]);
   } else resumen.push(['Dimensionamiento', 'sin caudal: el BOM no sale de un escenario calculado']);
   return {vendor:VENDOR, fabricante:'Huawei', plataforma:P ? P.n : null, modelo:m.id, serie:m.ser, pqc:m.pqc || null, pqcNo:m.pqcNo || null, ciclo:BOM.cicloDe(m), resumen};
