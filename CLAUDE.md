@@ -464,6 +464,8 @@ Módulos compartidos:
   override que bloquea la cotización, `test/fortinet-combo-fuera-venta.test.js`).
   Van en su propio grupo al final (`optgroup.optg-fuera`, «Fuera de venta (N) · solo parque instalado»), con el
   contador y una nota que lo dicen; elegido uno, pastilla y barra roja (`test/ficha-combo-fuera.test.js`).
+  **Los que no cumplen**, opt-in `noCumplen` (hoy solo Huawei, PR #231), van detrás en «No cumplen este
+  escenario (N)», con el motivo en la ficha; nunca se recomiendan ni cuentan (`test/ficha-no-cumplen.test.js`).
   `escalon` (los siete lo declaran): junto al recomendado, el N+1 (menor métrica estrictamente mayor
   en la cifra del desplegable, nunca fuera de venta; `comparable` lo limita a la misma familia o base
   de medida) y el diferencial de precio solo con precio en los dos; no toca la selección. En la

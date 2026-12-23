@@ -349,6 +349,8 @@ traspaso (el #37, de otra sesión, se fusionó mientras se cerraba esta).
    se lee. El volumen `/data` se queda: sigue guardando `AUTH_STATE_DIR` (usuarios y fuentes subidas).
 6. **Cuenta de Huawei** (Info-Finder pide sesión): sin ella no hay ciclo de vida de Huawei, ni el
    tope de túneles y rutas por modelo AR.
+   Lo primero, el **AR611W**: el dueño dice que está en EoS (2026-12-22) y sin su EOM y su EOS con documento
+   sigue ofreciéndose como vigente.
 
 - **Lo que la 2026Q4 Mid Price list dejó abierto en Fortinet** (PR #211, que extrajo cinco FortiWiFi y seis
   FortiExtender): la ficha FINAL del FortiGate 1200G y 1201G («New Product/ Call for Availability»), que desde el
@@ -428,6 +430,10 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
+- **El grupo «No cumplen este escenario» en los otros seis dimensionadores** (propuesta al cerrar el PR #231). Solo
+  Huawei lo tiene; en los demás, un equipo que no llega sigue desapareciendo del desplegable sin motivo. `ficha.js` ya
+  lo admite (`noCumplen`): cada página pasa sus apartados con el texto de su motor. Evita que se lea como «no está en el
+  catálogo»; cuesta un cambio por página y su contraste. Mal hecho, un equipo corto se cotizaría sin aviso.
 - **Contrastar con el PDF las cifras por tamaño de las fichas AR** (propuesta al cerrar el PR #228). Desde el motor
   1.3.0 las cifras a 512 y 1.400 B de `FICHAS` (legacyData/huawei.js) deciden recomendaciones, y hasta ahora solo eran
   texto de la tarjeta: se transcribieron a mano y el único anclaje es que su columna IMIX casa con el catálogo. Propuesta:
