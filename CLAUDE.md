@@ -519,6 +519,13 @@ Módulos compartidos:
   «↻ Actualizar fuentes», 2026-10-29: `/api/fuentes/:vendor/salud` con `server/vigiaEnVivo.js` vuelve a
   leer cada documento y lo clasifica contra el lock con la regla del vigía —columna «Comprobado
   ahora»—; solo lee, 10 min de caché por fabricante, cuatro descargas a la vez).
+- `equipos.js` — **el buscador de equipos del portal** (2026-12-23, PR #233): busca por nombre entre todos los
+  equipos (`/api/equipos`, de `server/services/equipos.js`: los ocho dimensionadores y el portal, una vez cada
+  uno, fuera de venta incluidos) y abre su ficha de consulta (`/?equipo=<fabricante>:<id>`), que **no recomienda ni
+  tiene reglas propias**: filas del Comparador y secciones de FICHA (`consulta`). «Dimensionar con este equipo»
+  enlaza con `?consulta=<id>` y la plataforma que dice el motor; ahí `ficha.js` lo deja elegido, cumpla o no, hasta
+  que alguien elija otro (Aruba y Fortinet, por su `pickModel`), y `avisoOrigen` dice a qué se viene
+  (`test/equipos.test.js`, `e2e-buscador-equipos.js`, que abre las 317 fichas).
 - `fuentes-portal.js` — **«Fuentes oficiales» del portal** (2026-11-01, PR #118): «Comprobar los siete» llama a
   la misma ruta de salud para los siete de `NAVFAB.FABRICANTES`, **de uno en uno** (`comprobarEnSerie`: el
   siguiente cuando el anterior respondió; siete a la vez serían veintiocho descargas contra los fabricantes),

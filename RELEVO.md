@@ -430,11 +430,11 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
-- **Buscar un equipo por su nombre en el portal y abrirlo en su dimensionador** (propuesta al cerrar el PR #232). Hoy hay
-  que saber el fabricante, abrir su página y escribir un caudal antes de que la ficha enseñe el desplegable. Un buscador
-  sobre el catálogo que ya sirve el portal llevaría a la ficha con el equipo elegido. Evita otro «no está» con un equipo
-  que sí está; cuesta un campo en el portal, su enlace por fabricante y una e2e. Mal hecho, abriría una ficha sin
-  escenario que parezca una recomendación.
+- **Ver qué buscan y no encuentran** (propuesta al cerrar el PR #233). El buscador del portal ya sabe cuándo un nombre no
+  da ningún equipo, y ese es justo el dato que faltó con el AR611W. Propuesta: que el servidor apunte esas búsquedas sin
+  resultado (texto, fecha y cuántas veces; ni usuario ni IP) y las enseñe al administrador, para saber qué equipo falta
+  de verdad en el catálogo. Cuesta una ruta con tope de tamaño, un archivo en el volumen y una lista; mal hecho, guardaría
+  texto libre de clientes o crecería sin límite.
 - **Contrastar con el PDF las cifras por tamaño de las fichas AR** (propuesta al cerrar el PR #228). Desde el motor
   1.3.0 las cifras a 512 y 1.400 B de `FICHAS` (legacyData/huawei.js) deciden recomendaciones, y hasta ahora solo eran
   texto de la tarjeta: se transcribieron a mano y el único anclaje es que su columna IMIX casa con el catálogo. Propuesta:
