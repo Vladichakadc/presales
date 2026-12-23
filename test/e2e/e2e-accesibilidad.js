@@ -37,6 +37,15 @@ const PANTALLAS = [
       await page.click('#fpComprobar');
       await page.waitForFunction(() => /^Comprobados los 7/.test(document.getElementById('fpEstado').textContent), null, { timeout: 15000 });
     } },
+  // El buscador de equipos (2026-12-23): la lista abierta y la ficha de consulta de un fuera de venta.
+  { n: 'Portal · buscador con resultados', ruta: '/',
+    async preparar(page) {
+      await page.fill('#globalSearch', 'aruba 72');
+      await page.waitForSelector('#buscaLista [role=option]');
+      await page.keyboard.press('ArrowDown');
+    } },
+  { n: 'Portal · ficha de un equipo', ruta: '/?equipo=aruba%3A7205',
+    async preparar(page) { await page.waitForSelector('#equipoFicha .model'); } },
   { n: 'Dimensionador Fortinet', ruta: '/dimensionador-fortinet-fortigate.html' },
   { n: 'Dimensionador Aruba', ruta: '/dimensionador-aruba-edgeconnect.html' },
   { n: 'Dimensionador Cisco', ruta: '/dimensionador-cisco-catalyst8k.html' },

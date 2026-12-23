@@ -1,6 +1,7 @@
 const express = require('express');
 const { getVendorsList, toIndexPR, toFuentes } = require('../services/catalogProjection');
 
+const { indice, detalle } = require('../services/equipos');
 const { servir } = require('../services/cacheRespuestas');
 
 const router = express.Router();
@@ -8,6 +9,19 @@ const router = express.Router();
 router.get('/vendors', servir('vendors', getVendorsList));
 
 router.get('/catalog', servir('catalog', toIndexPR));
+
+// El buscador de equipos del portal (services/equipos.js): la lista para buscar y la ficha de uno.
+router.get('/equipos', servir('equipos', indice));
+
+router.get('/equipos/:vendor/:id', async (req, res, next) => {
+  try {
+    const e = await detalle(req.params.vendor, req.params.id);
+    if (!e) return res.status(404).json({ error: 'Ese equipo no está en el catálogo' });
+    res.json(e);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // `/fuentes` NO pasa por la caché: lee las fuentes subidas al volumen (cacheRespuestas.js).
 

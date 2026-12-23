@@ -29,9 +29,10 @@ body{background:var(--paper);color:var(--ink);font-family:'Barlow',system-ui,san
 .logo{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:.04em;color:#fff;white-space:nowrap}
 .logo span{color:#d6000c} /* rojo de marca aclarado lo justo para 3:1 sobre el fondo oscuro (texto grande) */
 .tagline{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.56);white-space:nowrap}
-.search-wrap{margin-left:auto;display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
-.search-wrap input{background:transparent;border:none;color:#fff;font-family:'Barlow',sans-serif;font-size:13px;padding:8px 12px;width:200px;outline:none}
-.search-wrap input::placeholder{color:rgba(255,255,255,.32)}
+.search-wrap{margin-left:auto;display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:3px;position:relative}
+.search-wrap:focus-within{outline:2px solid #fff;outline-offset:1px}
+.search-wrap #globalSearch{background:transparent;border:none;color:#fff;font-family:'Barlow',sans-serif;font-size:13px;padding:8px 12px;width:230px;min-width:0;outline:none}
+.search-wrap #globalSearch::placeholder{color:rgba(255,255,255,.62)}
 .search-wrap button{background:var(--red);border:none;color:#fff;padding:8px 12px;cursor:pointer;font-size:15px}
 .sync-btn{background:var(--green);border:none;color:#fff;padding:8px 14px;cursor:pointer;font-size:13px;font-family:'Barlow',sans-serif;font-weight:600;border-radius:3px;transition:background 0.2s}
 .sync-btn:hover{background:#175238}
@@ -210,6 +211,27 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .topo-card p,.topo-card ul{font-size:13px;color:var(--steel);margin:6px 0 0}
 .topo-card li{margin-bottom:4px}
 
+/* ── BUSCADOR DE EQUIPOS (equipos.js) ── */
+.busca-caja{position:absolute;top:calc(100% + 6px);right:0;width:min(400px,90vw);background:var(--card);color:var(--ink);border-radius:3px;box-shadow:0 10px 30px rgba(14,26,43,.35)}
+#buscaLista{list-style:none;margin:0;padding:4px;max-height:min(60vh,460px);overflow-y:auto}
+#buscaLista li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:2px;cursor:pointer;font-size:14px;line-height:1.3}
+#buscaLista li:hover,#buscaLista li[aria-selected=true]{background:var(--paper)}
+#buscaLista li[aria-selected=true]{box-shadow:inset 3px 0 0 var(--red)}
+#buscaLista small{display:block;font-size:12px;color:var(--steel)}
+#buscaLista .busca-ciclo{color:#B42318;font-weight:600}
+.busca-punto{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);flex-shrink:0;margin-top:5px}
+#buscaEstado{margin:0;padding:9px 14px;font-size:12.5px;color:var(--steel)}
+#buscaLista:not([hidden]) + #buscaEstado{border-top:1px solid var(--rule)}
+.equipo-acciones{margin-bottom:16px}
+.equipo-acciones .hint{font-size:12.5px}
+.equipo-acciones .btn{display:inline-block;text-decoration:none}
+#equipoTitulo:focus{outline:none}
+.verdict{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--red);border-radius:3px;padding:22px;margin-bottom:16px}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:600;margin:0}
+.model{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(24px,4.6vw,38px);line-height:1;text-transform:uppercase;margin:6px 0 2px}
+.family{color:var(--steel);font-size:13.5px;margin-bottom:16px}
+.warn{color:var(--amber)}
+
 /* ── FUENTES OFICIALES (fuentes-portal.js) ── */
 .fp-acciones{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .fp-estado{font-size:13px;color:var(--steel)}
@@ -238,7 +260,13 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 }
 @media(max-width:600px){
   .main{padding:18px 14px 60px}
-  .search-wrap{display:none}
+  /* El buscador baja a su propia fila: en el móvil es la forma más corta de llegar a un equipo. */
+  :root{--header-h:108px}
+  .topbar{flex-wrap:wrap;align-content:center;gap:8px 12px;padding:0 14px}
+  .sync-btn{margin-left:auto}
+  .search-wrap{order:1;flex:1 0 100%;margin-left:0}
+  .search-wrap #globalSearch{flex:1;width:auto;font-size:16px} /* 16 px: con menos, iOS amplía la página al tocarla */
+  .busca-caja{left:0;width:auto}
   .dash-grid,.tools-grid,.topo-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -268,8 +296,12 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   <div class="logo">Pre<span>sales</span></div>
   <div class="tagline">Consultoría &middot; Dimensionamiento &middot; Diseño de Redes</div>
   <div class="search-wrap">
-    <input type="text" id="globalSearch" placeholder="Buscar equipo o fabricante…" data-oninput="globalFilter">
-    <button aria-label="Buscar">&#9906;</button>
+    <input type="text" id="globalSearch" placeholder="Buscar un equipo: AR611W…" aria-label="Buscar un equipo por su nombre" role="combobox" aria-expanded="false" aria-controls="buscaLista" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="button" id="buscaBoton" aria-label="Buscar">&#9906;</button>
+    <div class="busca-caja">
+      <ul id="buscaLista" role="listbox" aria-label="Equipos encontrados" hidden></ul>
+      <p id="buscaEstado" role="status" hidden></p>
+    </div>
   </div>
   <button class="sync-btn" id="btnAbrirSync">&#8635; IA Sync</button>
 </header>
@@ -583,6 +615,17 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   </div>
 </div>
 
+<!-- ════ FICHA DE CONSULTA DE UN EQUIPO (equipos.js) ════ -->
+<div class="page" id="page-equipo">
+  <div class="page-header">
+    <p class="eyebrow">Catálogo &middot; Consulta de un equipo</p>
+    <h1 id="equipoTitulo" tabindex="-1">Ficha del equipo<span class="fp-oculto" id="equipoNombre"></span></h1>
+    <p class="sub">Lo que el catálogo publica de este equipo. Para saber si sirve para un sitio, dimensiónalo.</p>
+  </div>
+  <div id="equipoAcciones" class="equipo-acciones"></div>
+  <div class="verdict" id="equipoFicha"></div>
+</div>
+
 </main><!-- /main -->
 
 <script src="/js/estado.js"></script>
@@ -596,6 +639,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
      de abajo y scripts/verificar-pantallas.js para el mapa fabricante -> dimensionador. -->
 <script src="/js/navegacion.js"></script>
 <script src="/js/fuentes-portal.js"></script>
+<script src="/js/ficha.js"></script>
+<script src="/js/equipos.js"></script>
 <script src="/js/index.js"></script>
 
 

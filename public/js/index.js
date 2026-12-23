@@ -104,8 +104,13 @@ function go(page){
   const btn=document.querySelector(`.nav-btn[data-page="${page}"]`);
   if(btn) btn.classList.add('active');
   document.getElementById('sidebar').classList.remove('open');
+  // Al salir de la ficha de un equipo, su dirección no se queda en la barra.
+  if(page!=='equipo'&&new URLSearchParams(location.search).has('equipo')) history.pushState(null,'','/');
   window.scrollTo(0,0);
 }
+// El buscador de equipos (equipos.js) abre su sección con la misma función, y se monta aquí, cuando ya existe.
+window.PORTAL_IR=go;
+EQUIPOS.montar();
 
 /* ═══════ RENDER DASHBOARD ═══════ */
 
@@ -384,18 +389,6 @@ function exportCSV(){
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
-/* ═══════ GLOBAL SEARCH ═══════ */
-function globalFilter(q){
-  if(!q||q.length<2) return;
-  q=q.toLowerCase();
-  const match=ALL.find(d=>
-    d.model.toLowerCase().includes(q)||
-    (d.series||'').toLowerCase().includes(q)||
-    d.vendor.toLowerCase().includes(q)||
-    d.seg.toLowerCase().includes(q)
-  );
-  if(match){const v=VENDORS.find(x=>x.name===match.vendor);if(v) go(v.id);}
-}
 /* ═══════ AI SYNC ═══════ */
 let pendingChanges = [];
 
@@ -589,11 +582,6 @@ document.addEventListener('click', (e) => {
   else if (id === 'btnComparar') runCompare();
   else if (id === 'btnCalcular') runCalc();
   else if (id === 'csvBtn') exportCSV();
-});
-
-document.addEventListener('input', (e) => {
-  const fn = e.target.dataset && e.target.dataset.oninput;
-  if (fn === 'globalFilter') globalFilter(e.target.value);
 });
 
 // El comparador se repinta al cambiar cualquiera de sus controles, sin volver a pulsar el

@@ -425,6 +425,13 @@
   // Estado por contenedor: permite varias fichas en una pagina sin que se pisen.
   const estado = {};
 
+  // `?consulta=<id>` (2026-12-23, el buscador del portal): quien llega así viene a mirar UN equipo, no a
+  // que le recomienden otro. En cuanto la ficha tiene lista, ese queda elegido, cumpla o no (si no, con
+  // el motivo del motor), y NO se suelta al seguir escribiendo el caudal: con «50», el «5» lo cumple y
+  // el «50» quizá no, y la regla de siempre lo devolvería al recomendado. Se suelta cuando alguien
+  // elige otro. Se lee al cargar porque ESTADO reescribe la URL con el primer cambio.
+  let consulta = global.location ? new URLSearchParams(global.location.search || '').get('consulta') : null;
+
   // El respaldo lo informa la pagina UNA VEZ tras su fetch (FICHA.fijarCicloVida), no en cada
   // FICHA.render: hay veinte puntos de llamada entre los siete dimensionadores contando los
   // estados vacios, y pasarlo en todos es exactamente como `llevarABom` acabo en seis copias
@@ -844,9 +851,12 @@
       + (cfg.refsEn ? '' : `<div class="ficha-refs" id="${cid}-refs"></div>`);
 
     cont.innerHTML = vistaHtml
-      + `<p class="tag">Equipos que cumplen`
+      // `consulta` (opt-in, el buscador del portal): la ficha de un equipo sin escenario. No hay nada
+      // que cumplir, así que no se cuenta cuántos cumplen; la página dice qué es en ese sitio.
+      + (cfg.consulta ? `<p class="tag">${esc(cfg.consulta)}</p>`
+        : `<p class="tag">Equipos que cumplen`
       + `<span class="ficha-cuenta"> · ${candidatos.length}`
-      + `${fueraSel.length ? ` <span class="ficha-cuenta-fuera">(${fueraSel.length} fuera de venta)</span>` : ''}</span></p>`
+      + `${fueraSel.length ? ` <span class="ficha-cuenta-fuera">(${fueraSel.length} fuera de venta)</span>` : ''}</span></p>`)
       + listaCands
       + (cfg.selector === false ? '' :
         `<div class="ficha-sel"><label for="${cid}-sel">Equipo</label>`
@@ -907,6 +917,7 @@
     const nodo = document.getElementById(cid + '-sel');
     if (nodo) {
       nodo.addEventListener('change', () => {
+        if (nodo.value !== consulta) consulta = null;
         cfg.seleccionado = nodo.value;
         // Tocar el desplegable es lo unico que convierte una seleccion en deliberada. Ver
         // el comentario de render(): sin esta marca la seleccion heredada se reciclaba y el
@@ -925,6 +936,7 @@
         b.addEventListener('click', () => {
           const id = b.dataset.id;
           if (!id || id === cfg.seleccionado) return;
+          consulta = null;
           cfg.seleccionado = id;
           cfg.deliberada = true;
           pintar(cid);
@@ -990,6 +1002,7 @@
     const btn = document.getElementById(cid + '-volver');
     if (btn) {
       btn.addEventListener('click', () => {
+        consulta = null;
         cfg.seleccionado = recomendado;
         cfg.deliberada = false;
         pintar(cid);
@@ -1426,6 +1439,12 @@
       if (!(eraNoCumple ? listaDe(cfg) : conIncluir(cfg)).some((m) => m.id === sel)) {
         sel = cfg.recomendado;
         deliberada = false;
+      }
+      // Solo la ficha principal con desplegable propio: Aruba y Fortinet eligen por su `pickModel`.
+      if (consulta && cid === 'verdict' && !cfg.seleccionado && cfg.selector !== false
+        && listaDe(cfg).some((m) => m.id === consulta)) {
+        sel = consulta;
+        deliberada = true;
       }
       estado[cid] = Object.assign({}, cfg, { seleccionado: sel, deliberada });
       pintar(cid);

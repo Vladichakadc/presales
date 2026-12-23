@@ -131,7 +131,9 @@
     // declara sus seis parámetros v1) y lo que nunca fue escenario —marcas de campaña y de
     // seguimiento—. Un aviso que salta con un `?utm_source=…` pegado al enlace enseña a
     // ignorarlo, que es exactamente lo contrario de para lo que existe.
-    const AJENOS = /^(utm_[a-z_]+|fbclid|gclid|mc_[a-z]+|ref|source|_ga)$/i;
+    // `consulta` tampoco es escenario: es el equipo que se viene a mirar desde el buscador del portal
+    // (lo lee ficha.js), y `avisoOrigen` lo dice a su manera.
+    const AJENOS = /^(utm_[a-z_]+|fbclid|gclid|mc_[a-z]+|ref|source|_ga|consulta)$/i;
     const migrados = cfg.migrados || [];
     // Parametros que la PAGINA añade al enlace y no son campos del formulario (Fortinet los
     // usa para la huella del escenario y la version del catalogo, 2026-09-23): tampoco son
@@ -291,7 +293,7 @@
     });
     setTimeout(volcar, 0);
 
-    return { origen, volcar, ignorados, sinOpcion };
+    return { origen, volcar, ignorados, sinOpcion, consulta: params.get('consulta') || null };
   }
 
   // Botón "Copiar enlace". Se inyecta desde JavaScript y no desde el HTML de cada página
@@ -327,7 +329,7 @@
     const info = (estado && typeof estado === 'object') ? estado : { origen: estado, ignorados: [] };
     const ignorados = info.ignorados || [];
     const sinOpcion = info.sinOpcion || [];
-    if (!info.origen && !ignorados.length) return;
+    if (!info.origen && !ignorados.length && !info.consulta) return;
     const host = typeof contenedor === 'string' ? document.getElementById(contenedor) : contenedor;
     if (!host) return;
     // Lo que el escenario pedía y el desplegable ya no ofrece: campo, valor pedido y lo que quedó.
@@ -340,7 +342,14 @@
         + `<b>${esc(x.queda || 'el valor por defecto')}</b>. Compruébalo antes de cotizar sobre este escenario.`;
       host.appendChild(av);
     }
-    if (info.origen) {
+    if (info.consulta) {
+      const p = document.createElement('p');
+      p.className = 'hint estado-consulta';
+      p.style.marginTop = '8px';
+      p.innerHTML = `Vienes a mirar el <b>${esc(info.consulta)}</b>. Escribe los datos del sitio y su ficha se abre aquí, `
+        + 'cumpla o no, con el motivo. <b>No es una recomendación</b>: la del escenario sale señalada aparte.';
+      host.appendChild(p);
+    } else if (info.origen) {
       const p = document.createElement('p');
       p.className = 'hint estado-origen';
       p.style.marginTop = '8px';
