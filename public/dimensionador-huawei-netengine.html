@@ -222,13 +222,13 @@ tr.sel td{background:rgba(199,0,11,.05);font-weight:600}
       <select id="trafico">
         <option value="p64">Peor caso: 64 bytes (voz G.729, señalización)</option>
         <option value="voip">VoIP / fintech (≈ 250 bytes)</option>
-        <option value="imix" selected>IMIX de la ficha (≈ 340 bytes)</option>
+        <option value="imix" selected>IMIX de las fichas (supuesto: ≈ 340 bytes)</option>
         <option value="ent">Empresa estándar (≈ 570 bytes)</option>
         <option value="isp">Internet / ISP (≈ 700 bytes)</option>
         <option value="dci">DCI y respaldos (≈ 1.400 bytes)</option>
         <option value="p1500">Tramas completas: 1.500 bytes (transferencias, respaldo)</option>
       </select>
-      <p class="hint" id="traficoHint"><b>Supuesto de diseño</b>, no una cifra de Huawei. Un solo tamaño de paquete fija los <b>Mpps exigidos</b> y, en la serie AR y el vCPE, el caudal: sus fichas publican en IMIX (≈ 340 bytes), así que un perfil más corto divide la necesidad (bytes ÷ 340) y uno más largo se compara con la cifra que la ficha publica a 512 o 1.400 bytes (la del mayor tamaño que no pasa del perfil; sin ella, la IMIX). En A800 E y NE8000 la capacidad de conmutación no se divide: el paquete corto lo mide su límite de Mpps, que es el techo real en un nodo de núcleo.</p>
+      <p class="hint" id="traficoHint"><b>Supuesto de diseño</b>, no una cifra de Huawei. Un solo tamaño de paquete fija los <b>Mpps exigidos</b> y, en la serie AR y el vCPE, el caudal: sus fichas publican en IMIX sin decir qué mezcla es, así que se toma el Simple IMIX de la industria (paquetes de 40, 576 y 1.500 bytes en proporción 7:4:1, ≈ 340 bytes de media), y un perfil más corto divide la necesidad (bytes ÷ 340) y uno más largo se compara con la cifra que la ficha publica a 512 o 1.400 bytes (la del mayor tamaño que no pasa del perfil; sin ella, la IMIX). En A800 E y NE8000 la capacidad de conmutación no se divide: el paquete corto lo mide su límite de Mpps, que es el techo real en un nodo de núcleo.</p>
     </div>
     <div class="field">
       <div class="checks">

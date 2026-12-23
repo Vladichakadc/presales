@@ -435,6 +435,11 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
   sobre el catálogo que ya sirve el portal llevaría a la ficha con el equipo elegido. Evita otro «no está» con un equipo
   que sí está; cuesta un campo en el portal, su enlace por fabricante y una e2e. Mal hecho, abriría una ficha sin
   escenario que parezca una recomendación.
+- **Pedir a Huawei la definición de su IMIX** (propuesta al cerrar el PR #229). Las fichas AR publican «IMIX» sin decir
+  la mezcla, y el motor toma el Simple IMIX (340 B) como supuesto declarado. Propuesta: el dueño lo pide a su ingeniero
+  de Huawei o por la cuenta de soporte (una consulta), y si la respuesta es un documento se cita en `fuentes.js` y se
+  ajusta `IMIX_BYTES` (con tramas Ethernet 64/594/1.518 serían 362 B). Evita un 6 % de error en los perfiles cortos;
+  cuesta una consulta y una línea; mal hecho, cambiaría el factor con una respuesta de correo que no es fuente.
 - **Contrastar con el PDF las cifras por tamaño de las fichas AR** (propuesta al cerrar el PR #228). Desde el motor
   1.3.0 las cifras a 512 y 1.400 B de `FICHAS` (legacyData/huawei.js) deciden recomendaciones, y hasta ahora solo eran
   texto de la tarjeta: se transcribieron a mano y el único anclaje es que su columna IMIX casa con el catálogo. Propuesta:
