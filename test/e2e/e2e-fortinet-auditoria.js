@@ -42,7 +42,7 @@ const PAGINA = `${BASE}/dimensionador-fortinet-fortigate.html`;
     await asentar(page);
   };
   const elegido = () => page.$eval('#verdict-sel', (e) => e.value).catch(() => null);
-  const nCandidatos = () => page.$eval('#verdict-sel', (e) => e.options.length).catch(() => 0);
+  const nCandidatos = () => page.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).length).catch(() => 0);
   const texto = (sel) => page.$eval(sel, (e) => e.textContent || '').catch(() => '');
 
   /* ── BANNER DE ESTADO DE DATOS ──────────────────────────────────────────────────────
@@ -61,7 +61,7 @@ const PAGINA = `${BASE}/dimensionador-fortinet-fortigate.html`;
   await caudal(300);
   await page.check('#chkSsl');
   await asentar(page);
-  const sel40 = await page.$eval('#verdict-sel', (e) => [...e.options].map((o) => o.value));
+  const sel40 = await page.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value));
   t.ok(!sel40.includes('FortiGate 40F'),
     'AT-01: con inspección SSL a 390 Mbps, el 40F NO es candidato (su SSL oficial son 310 Mbps)');
   // NOMBRE EXACTO Y NO UN TOTAL. Esta afirmacion decia «menos de 20 candidatos», que era
@@ -106,7 +106,7 @@ const PAGINA = `${BASE}/dimensionador-fortinet-fortigate.html`;
     await pg.dispatchEvent('#wanBuilderFilas [data-campo=down] >> nth=0', 'input');
     await asentar(pg);
     t.ok(borrados === SIN.length, `AT-20: la intercepción borró el SSL de ${borrados} de ${SIN.length} (sin esto no hay sujeto)`);
-    const opts = await pg.$eval('#verdict-sel', (e) => [...e.options].map((o) => o.value)).catch(() => []);
+    const opts = await pg.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value)).catch(() => []);
     t.ok(!opts.some((v) => SIN.includes(v)),
       'AT-20: a 1 Gbps, un modelo sin cifra de SSL no entra aunque su Threat Protection sobre');
     const ejes = await pg.$eval('#ejesPanel', (e) => e.textContent || '').catch(() => '');
@@ -126,7 +126,7 @@ const PAGINA = `${BASE}/dimensionador-fortinet-fortigate.html`;
     await ctl.fill('#wanBuilderFilas [data-campo=down] >> nth=0', '1000');
     await ctl.dispatchEvent('#wanBuilderFilas [data-campo=down] >> nth=0', 'input');
     await asentar(ctl);
-    const real = await ctl.$eval('#verdict-sel', (e) => [...e.options].map((o) => o.value)).catch(() => []);
+    const real = await ctl.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value)).catch(() => []);
     t.ok(real.includes('FortiGate 200F'),
       'AT-20 (control): con su SSL publicado (4 Gbps, ficha 2023) el 200F sí compite en ese escenario');
     await ctl.close();
@@ -540,10 +540,10 @@ const PAGINA = `${BASE}/dimensionador-fortinet-fortigate.html`;
   await asentar(page);
   t.ok(await page.$eval('#fldTlsExento', (e) => !e.hidden),
     'F7: el control de excepciones TLS aparece solo con la inspección SSL pedida');
-  const sinExento = await page.$eval('#verdict-sel', (e) => [...e.options].map((o) => o.value));
+  const sinExento = await page.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value));
   await page.selectOption('#pctTlsExento', '40');
   await asentar(page);
-  const conExento = await page.$eval('#verdict-sel', (e) => [...e.options].map((o) => o.value));
+  const conExento = await page.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value));
   t.ok(!sinExento.includes('FortiGate 40F') && conExento.includes('FortiGate 40F'),
     'F7: declarar un 40 % exento baja la demanda del eje SSL de 390 a 234 Mbps y el 40F (310) vuelve a caber');
   t.ok(/no es una cifra de Fortinet|supuesto declarado/i.test(await texto('#verdict')),

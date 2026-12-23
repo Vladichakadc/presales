@@ -13,7 +13,7 @@ function montar() {
   const cont = nodo(); const sel = nodo();
   g.document.getElementById = (id) => ({ v: cont, 'v-sel': sel }[id] || null);
   return { cont, render: (c) => g.FICHA.render({ contenedor: 'v', recomendado: 'A', ...c }),
-    elegir(id) { sel.value = id; sel.oyentes.change(); } };
+    elegir(id) { sel.value = id; sel.oyentes.change(); }, noCumple: (id) => g.FICHA.noCumple('v', id) };
 }
 const A = { id: 'A' }; const B = { id: 'B' };
 const X = { id: 'X', __noCumple: 'faltan 2 Mbps <en SD-WAN>' };
@@ -46,4 +46,19 @@ test('sin el opt-in no cambia nada', () => {
   const p = montar();
   p.render({ candidatos: [A, B] });
   assert.doesNotMatch(p.cont.innerHTML, /optgroup|nocumple/);
+});
+
+test('la lista clicable de candidatos no los mezcla con los que cumplen (Juniper)', () => {
+  const p = montar();
+  p.render({ candidatos: [A, B], noCumplen: [X], listaCandidatos: true, panelFijo: true });
+  assert.strictEqual((p.cont.innerHTML.match(/class="ficha-cand( on)?"/g) || []).length, 2);
+  assert.doesNotMatch(p.cont.innerHTML, /data-id="X"/);
+});
+
+test('FICHA.noCumple da el motivo del grupo o el de `motivosNoCumple`, y null si cumple', () => {
+  const p = montar();
+  p.render({ candidatos: [A, B], noCumplen: [X], motivosNoCumple: { Y: 'sin puertos' } });
+  assert.strictEqual(p.noCumple('X'), 'faltan 2 Mbps <en SD-WAN>');
+  assert.strictEqual(p.noCumple('Y'), 'sin puertos');
+  assert.strictEqual(p.noCumple('A'), null);
 });

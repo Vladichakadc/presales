@@ -1088,16 +1088,19 @@ function pintarFicha(r) {
   }
   $('verdict').style.borderLeftColor = 'var(--red)';
   // `seleccionado` es el modelo validado por el motor: ficha.js presenta, no decide. La única
-  // excepción es un fuera de venta elegido a mano: la ficha lo enseña (con su aviso en rojo) para
+  // excepción es un fuera de venta, o uno que no cumple, elegido a mano: la ficha lo enseña (con su aviso en rojo) para
   // que el desplegable no salte solo al recomendado, y la caja del override dice que la lista de
   // materiales sigue con el validado y que la cotización queda bloqueada.
-  const manualFuera = r.override && !r.override.elegible && fuera.some((c) => c.id === r.override.modelo)
+  const noCumplen = FortinetExplicacion.noCumplen(r, R.pct).map(({ c, motivo }) => ({ ...comoFicha(c.modelo), __noCumple: motivo }));
+  const manualFuera = r.override && !r.override.elegible && [...fuera, ...noCumplen].some((c) => c.id === r.override.modelo)
     ? r.override.modelo : null;
   const porId = Object.fromEntries(r.candidatos.map((c) => [c.id, c]));
   FICHA.render({
     vendor: VENDOR,
     contenedor: 'verdict',
     candidatos: [...r.elegibles, ...fuera].map((c) => comoFicha(c.modelo)),
+    noCumplen,
+    desvioTexto: manualFuera ? `la lista de materiales sigue con el ${r.seleccion.id} y la cotización queda bloqueada mientras mantengas esta elección.` : null,
     recomendado: r.recomendacion ? r.recomendacion.id : r.seleccion.id,
     seleccionado: manualFuera || r.seleccion.id,
     vistas: VISTAS,

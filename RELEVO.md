@@ -430,10 +430,11 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
-- **El grupo «No cumplen este escenario» en los otros seis dimensionadores** (propuesta al cerrar el PR #231). Solo
-  Huawei lo tiene; en los demás, un equipo que no llega sigue desapareciendo del desplegable sin motivo. `ficha.js` ya
-  lo admite (`noCumplen`): cada página pasa sus apartados con el texto de su motor. Evita que se lea como «no está en el
-  catálogo»; cuesta un cambio por página y su contraste. Mal hecho, un equipo corto se cotizaría sin aviso.
+- **Buscar un equipo por su nombre en el portal y abrirlo en su dimensionador** (propuesta al cerrar el PR @N@). Hoy hay
+  que saber el fabricante, abrir su página y escribir un caudal antes de que la ficha enseñe el desplegable. Un buscador
+  sobre el catálogo que ya sirve el portal llevaría a la ficha con el equipo elegido. Evita otro «no está» con un equipo
+  que sí está; cuesta un campo en el portal, su enlace por fabricante y una e2e. Mal hecho, abriría una ficha sin
+  escenario que parezca una recomendación.
 - **Contrastar con el PDF las cifras por tamaño de las fichas AR** (propuesta al cerrar el PR #228). Desde el motor
   1.3.0 las cifras a 512 y 1.400 B de `FICHAS` (legacyData/huawei.js) deciden recomendaciones, y hasta ahora solo eran
   texto de la tarjeta: se transcribieron a mano y el único anclaje es que su columna IMIX casa con el catálogo. Propuesta:

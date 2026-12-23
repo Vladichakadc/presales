@@ -36,6 +36,12 @@ let MODELS = [], SDWAN = [], BUNDLES = {}, CARE = {};
 // hardware), la lista clicable de los que cumplen y las características desplegables dentro de
 // la propia tarjeta. ficha.js REEMPLAZA la config en cada render, así que va en todas las
 // llamadas. `vistas` se rellena al cargar desde /data/juniper-vistas-equipos.json.
+// Los que el motor aparta, para el desplegable de la ficha (ficha.js, `noCumplen`).
+const noCumplenDe = (ev) => ev.noCumplen.map(({ m, motivo }) => ({ ...m, __noCumple: motivo }));
+// «Holgura 40 %», o lo que falta, o que no hay cifra: también se abre la ficha de uno que no llega.
+const holgura = (need, cap) => (cap == null ? 'sin cifra que comparar'
+  : cap >= need ? `holgura ${Math.round((1 - need / cap) * 100)} %` : `<b class="warn">faltan ${fmt(need - cap)}</b>`);
+
 const FICHA_CFG = { vendor: 'juniper', listaCandidatos: true, panelFijo: true, detalleExpandible: true, vistas: null };
 // El respaldo de ciclo de vida de Juniper es la tabla «SRX Series Hardware Dates & Milestones»:
 // cubre los SRX y no dice nada de los Session Smart Router. Pintar «vigente» en un SSR por no
@@ -300,6 +306,7 @@ function render() {
 
   FICHA.render({ ...FICHA_CFG, contenedor: 'verdict',
     candidatos: ordenados,
+    noCumplen: noCumplenDe(ev),
     recomendado: pick.id,
     etiqueta: (m) => `${m.id} — ${m.seg} · ${fmt(m[ef.k])}`,
     etiquetaCand: (m) => `${m.seg} · ${fmt(m[ef.k])}`,
@@ -322,6 +329,8 @@ function render() {
   if (elegido !== pick) pintarEscala(MODELS, ef.k, need, elegido, CAPA_INFO[ef.k].n, cumplen);
   pintarPerf(elegido, ef.k);
   pintarResumen(elegido, ef, need, sessNeed, ejes);
+  // El BOM sigue a la ficha: con uno elegido a mano, recalcular lo devolvía al recomendado (como en Huawei, PR #231).
+  sincronizarConBom(elegido);
 }
 
 function medidoresDe(m, k, need, sessNeed, ejes) {
@@ -358,7 +367,7 @@ function porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc, ejes) {
   }
   if (m.sess == null) {
     f.push('<b class="warn">Sesiones concurrentes sin dato</b> en el catálogo, así que ese eje <b>no se comprobó</b> para este modelo. No significa que no tenga límite.');
-  } else if (sessNeed) {
+  } else if (sessNeed && m[ef.k] != null) {
     const oTh = need / m[ef.k], oSe = sessNeed / m.sess;
     f.push(oSe > oTh
       ? `<b class="warn">Manda la tabla de sesiones:</b> ${Math.round(oSe * 100)} % frente al ${Math.round(oTh * 100)} % de throughput. Perfil de muchas sesiones y poco caudal.`
@@ -372,7 +381,7 @@ function porQueDe(m, ef, need, sessNeed, sinCifra, outByPqc, ejes) {
   }
   if (sinCifra) f.push(`<b>${sinCifra}</b> modelo(s) del catálogo no aparecen en esta lista porque no publican cifra en la capa <b>${esc(CAPA_INFO[ef.k].n)}</b>. Están en la pestaña de BOM para consulta.`);
   return `<ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px">
-    <li>Requerimiento <b>${fmt(need)}</b> en <b>${esc(CAPA_INFO[ef.k].n)}</b> contra capacidad <b>${fmt(m[ef.k])}</b> — holgura ${Math.round((1 - need / m[ef.k]) * 100)} %</li>
+    <li>Requerimiento <b>${fmt(need)}</b> en <b>${esc(CAPA_INFO[ef.k].n)}</b> contra capacidad <b>${fmt(m[ef.k])}</b> — ${holgura(need, m[ef.k])}</li>
     <li>Interfaces: ${esc(m.ifaces)}</li>
     ${f.map((x) => `<li>${x}</li>`).join('')}
   </ul>`;
@@ -435,7 +444,7 @@ function pintarResumen(m, ef, need, sessNeed, ejes) {
     <tr><td>Capa efectiva</td><td class="n">${esc(CAPA_INFO[ef.k].n)}${ef.elevada ? ' <span class="warn">(elevada)</span>' : ''}</td></tr>
     <tr><td>Requerimiento final</td><td class="n"><b>${fmt(need)}</b></td></tr>
     <tr><td>Capacidad del modelo</td><td class="n">${fmt(m[ef.k])}</td></tr>
-    <tr><td>Holgura</td><td class="n">${Math.round((1 - need / m[ef.k]) * 100)} %</td></tr>
+    <tr><td>Holgura</td><td class="n">${holgura(need, m[ef.k]).replace(/^holgura /, '')}</td></tr>
     <tr><td>Sesiones concurrentes</td><td class="n">${sessNeed ? `${miles(sessNeed)} / ` : ''}${m.sess != null ? miles(m.sess) : '<span class="warn">sin dato</span>'}</td></tr>
     ${cps ? `<tr><td>Conexiones nuevas / s</td><td class="n">${miles(cps)} / ${m.cps != null ? miles(m.cps) : '<span class="warn">sin dato</span>'}</td></tr>` : ''}
     <tr><td>Unidades a cotizar</td><td class="n">${$('chkHa').checked ? '2 (HA)' : '1'}</td></tr>
@@ -506,7 +515,7 @@ function renderSsr(bwMbps, head) {
     $('sizingBox').innerHTML = desgloseSsr(d);
     return;
   }
-  FICHA.render({ ...FICHA_CFG, cicloVida: CICLO_SSR, contenedor: 'verdict', candidatos: ordenados, recomendado: pick.id,
+  FICHA.render({ ...FICHA_CFG, cicloVida: CICLO_SSR, contenedor: 'verdict', candidatos: ordenados, noCumplen: noCumplenDe(ev), recomendado: pick.id,
     etiqueta: (m) => `${m.id} — ${m.seg} · ${fmt(m[k])}`,
     etiquetaCand: (m) => `${m.seg} · ${fmt(m[k])}`,
     escalon: { metrica: (m) => m[k] ?? null, fmt, nombre: d.capa.n, precio: () => null },
@@ -531,6 +540,7 @@ function renderSsr(bwMbps, head) {
   const elegidoSsr = SDWAN.find((m) => m.id === FICHA.elegido('verdict'));
   if (elegidoSsr && elegidoSsr !== pick) pintarEscala(SDWAN, k, need, elegidoSsr, `${d.capa.n} (IMIX)`);
   $('sizingBox').innerHTML = desgloseSsr(d);
+  sincronizarConBom(elegidoSsr || pick);
 }
 
 /* ══ ESCALA DE CAPACIDAD ══
@@ -581,7 +591,7 @@ function porQueSsr(m, d, e, outByPqc) {
   const f = [];
   if (outByPqc && outByPqc.length) f.push(`<b>Criptografía post-cuántica exigida:</b> se apartan ${outByPqc.length} que llegan a la capa: ${outByPqc.map((x) => `${esc(x.id)} (${esc(x.motivo)})`).join('; ')}.`);
   const k = d.capa.k;
-  f.push(`Demanda de diseño <b>${fmt(d.need)}</b> contra <b>${fmt(m[k])}</b> de <b>${esc(d.capa.n)}</b> en IMIX — holgura ${Math.round((1 - d.need / m[k]) * 100)} %.`);
+  f.push(`Demanda de diseño <b>${fmt(d.need)}</b> contra <b>${fmt(m[k])}</b> de <b>${esc(d.capa.n)}</b> en IMIX — ${holgura(d.need, m[k])}.`);
   const portada = m[d.capa.k1500];
   if (portada != null && portada / m[k] >= 1.5) f.push(`<b class="warn">Cifra de portada:</b> con paquetes de 1.500 B la ficha da <b>${fmt(portada)}</b> en esta capa, ${(portada / m[k]).toFixed(1)}x lo que aplica con tráfico mezclado. No dimensiona.`);
   if (k !== 'cap' && m.cap != null) f.push(`Sin cifrar, el mismo equipo daría ${fmt(m.cap)}: el cifrado es la capa que más capacidad consume en el SSR. Lo que ya viaja en HTTPS o IPsec no se vuelve a cifrar.`);

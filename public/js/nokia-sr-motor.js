@@ -44,28 +44,35 @@
     return !m.configs;
   }
 
+  const gbps = (g) => (g >= 1000 ? `${Math.round(g / 10) / 100} Tbps` : `${g} Gbps`);
+
   // `pqc` (2026-10-27): el nivel de criptografía post-cuántica exigido. Lo que no lo documenta
   // se aparta con su motivo (la regla única de pqc.js) y se dice, sin mezclarlo con los chasis
   // que no se pudieron comprobar por puertos.
   function filtrar({ models, need, portQty, portVel, familia: plataforma, pqc }) {
     const familia = models.filter((m) => enPlataforma(m, plataforma));
     const cumplenCaudal = familia.filter((m) => m.cap >= need);
+    // Cada apartado con su motivo, para abrirlo desde la ficha (2026-12-23); no cambia quién cumple.
+    const noCumplen = familia.filter((m) => !(m.cap >= need))
+      .map((m) => ({ m, motivo: `capacidad de ${gbps(m.cap)}, por debajo de los ${gbps(need)} pedidos` }));
 
     const candidatos = [];
     const apartados = [];
     const outByPqc = [];
     for (const m of cumplenCaudal) {
       const mot = PQC.motivo(m, pqc);
-      if (mot) { outByPqc.push({ m, motivo: mot }); continue; }
+      if (mot) { outByPqc.push({ m, motivo: mot }); noCumplen.push({ m, motivo: mot }); continue; }
       if (!portQty) { candidatos.push(m); continue; }
       if (sinDensidad(m)) {
         apartados.push({ m, motivo: m.notaPuertos });
+        noCumplen.push({ m, motivo: `sin densidad de puertos publicada: ${String(m.notaPuertos || 'no se puede comprobar').replace(/\.$/, '')}` });
         continue;
       }
       const ok = configQueCumple(m, portQty, portVel);
       if (ok) candidatos.push(Object.assign({}, m, { __config: ok }));
+      else noCumplen.push({ m, motivo: `ninguna configuración publicada da ${portQty} × ${portVel}GE` });
     }
-    return { familia, candidatos, apartados, outByPqc };
+    return { familia, candidatos, apartados, outByPqc, noCumplen };
   }
 
   // Requerimiento de diseno, en Gbps: el caudal con el margen. Un caudal negativo cuenta como
@@ -99,7 +106,8 @@
     const candidatos = ordenar(r.candidatos, o.rango);
     const recomendar = typeof o.recomendar === 'function' ? o.recomendar : (l) => l[0] || null;
     return { version: VERSION_MOTOR, need, familia: r.familia, candidatos, recomendado: recomendar(candidatos),
-      apartados: r.apartados, outByPqc: r.outByPqc };
+      apartados: r.apartados, outByPqc: r.outByPqc,
+      noCumplen: [...r.noCumplen].sort((a, b) => a.m.cap - b.m.cap || porId(a.m, b.m)) };
   }
 
   return { VERSION_MOTOR, enPlataforma, configQueCumple, sinDensidad, filtrar, demanda, ordenar, evaluar };

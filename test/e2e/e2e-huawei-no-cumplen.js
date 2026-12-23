@@ -37,5 +37,5 @@ const { cargarPlaywright, BASE, abrirSesion, asentar, trasNavegar, contador } = 
   const r4 = await estado();
   t.ok(r4.sel === r4.bom && r4.sel !== 'AR611W', '«Volver al recomendado» devuelve la ficha y el BOM');
   await browser.close();
-  t.resumen();
+  process.exit(t.resumen('e2e-huawei-no-cumplen'));
 })().catch((e) => { console.error(e); process.exit(1); });

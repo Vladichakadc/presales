@@ -115,6 +115,7 @@
     FICHA.render({vendor:'nokia', 
       contenedor: 'verdict',
       candidatos: ordenados,
+      noCumplen: ev.noCumplen.map(({ m, motivo }) => ({ ...m, __noCumple: motivo })),
       recomendado: pick.id,
       etiqueta: (m) => `${m.id} — ${m.ser} · ${fmt(m.cap)}`,
       // Escalón N+1 (ficha.js): capacidad de conmutación. Nokia no tiene lista de precios.
@@ -153,12 +154,15 @@
     return partes.join('') || '<p class="warn">Sin candidatos con estos parámetros.</p>';
   }
 
+  // También se abre la ficha de uno que no llega: entonces dice cuánto falta.
+  const holgura = (need, cap) => (cap >= need ? `holgura ${Math.round((1 - need / cap) * 100)} %` : `<b class="warn">faltan ${fmt(need - cap)}</b>`);
+
   function porQueDe(m, need, portQty, portVel) {
     const li = [];
     if (ultimoOutByPqc.length) {
       li.push(`<li>Criptografía post-cuántica exigida: ${m.pqc ? `${esc(m.id)} la documenta (${esc(m.pqc.mecanismo)}). ` : ''}Se apartan ${ultimoOutByPqc.length} que cumplen el caudal: ${ultimoOutByPqc.map((x) => `${esc(x.m.id)} (${esc(x.motivo)})`).join('; ')}.</li>`);
     }
-    li.push(`<li>Requerimiento <b>${fmt(need)}</b> contra una capacidad de conmutación de <b>${fmt(m.cap)}</b> — holgura ${Math.round((1 - need / m.cap) * 100)} %</li>`);
+    li.push(`<li>Requerimiento <b>${fmt(need)}</b> contra una capacidad de conmutación de <b>${fmt(m.cap)}</b> — ${holgura(need, m.cap)}</li>`);
     li.push(`<li>Familia <b>${esc((CATALOGO.plataformas[m.plat] || {}).n || m.ser)}</b>: ${esc((CATALOGO.plataformas[m.plat] || {}).d || m.seg)}</li>`);
     if (portQty) {
       const ok = NSM.configQueCumple(m, portQty, portVel);
@@ -237,9 +241,9 @@
     $('sizingBox').innerHTML = `<table><tbody>
       <tr><td>Caudal pedido con margen</td><td class="n r"><b>${fmt(need)}</b></td></tr>
       <tr><td>Capacidad del modelo</td><td class="n r">${fmt(m.cap)}</td></tr>
-      <tr><td>Holgura</td><td class="n r">${Math.round((1 - need / m.cap) * 100)} %</td></tr>
+      <tr><td>Holgura</td><td class="n r">${holgura(need, m.cap).replace(/^holgura /, '')}</td></tr>
       <tr><td>Puertos pedidos</td><td class="n r">${portQty ? `${portQty} × ${portVel}GE` : 'no se filtró por puertos'}</td></tr>
-      <tr><td>Configuración que cumple</td><td class="n r">${ok ? esc(ok.config.n) : (portQty ? '<span class="warn">no comprobable</span>' : '—')}</td></tr>
+      <tr><td>Configuración que cumple</td><td class="n r">${ok ? esc(ok.config.n) : (portQty ? `<span class="warn">${m.configs ? 'ninguna' : 'no comprobable'}</span>` : '—')}</td></tr>
       <tr><td>Unidades a cotizar</td><td class="n r">${$('chkHa').checked ? '2 (par redundante)' : '1'}</td></tr>
     </tbody></table>`;
   }
@@ -255,7 +259,7 @@
       { cat: 'Equipo', desc: `Nokia ${m.id} — ${m.seg}`, sku: null, qty, unit: m.elpN || null, nota: m.ifaces },
     ];
     bomFilas = filas; bomModelo = m;
-    $('bomTabla').innerHTML = BOM.renderTabla(filas, {
+    $('bomTabla').innerHTML = BOM.avisoDesvio({ elegido: m.id, enBom: m.id, hayCandidato: true }) + BOM.renderTabla(filas, {
       aviso: 'Transceptores, tarjetas IOM de los chasis modulares, licencias y soporte no están incluidos: dependen de la configuración exacta.',
     });
     $('xlsBtn').onclick = () => BOM.exportarExcel(filas, {
