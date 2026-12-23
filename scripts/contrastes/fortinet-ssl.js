@@ -93,7 +93,7 @@ module.exports = {
       recomendado: sel ? await sel.evaluate((e) => e.value) : '(sin candidato)',
       // Desde el 2026-10-28 el desplegable de la ficha trae tambien, al final, los fuera de venta que
       // cumplen (PR #51); la cifra medida es la de antes: los que cumplen y se pueden vender.
-      nCandidatos: sel ? await sel.evaluate((e) => [...e.options].filter((o) => o.dataset.ciclo !== 'fuera').length) : 0,
+      nCandidatos: sel ? await sel.evaluate((e) => [...e.options].filter((o) => o.dataset.ciclo !== 'fuera' && !o.closest('.optg-nocumple')).length) : 0,
       need: await p.$eval('#needLbl', (e) => e.textContent),
     };
   },
@@ -132,7 +132,7 @@ module.exports = {
     await p.check('#chkSsl');
     await pausa(p, 1000);
     // NOMBRE EXACTO Y NO SUBCADENA: /200F/ casa dentro de 3200F.
-    const opciones = await p.$eval('#verdict-sel', (e) => [...e.options].map((o) => o.value)).catch(() => []);
+    const opciones = await p.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value)).catch(() => []);
     const colados = opciones.filter((v) => SIN_CIFRA.includes(v));
     const fueraDeVentaCompiten = opciones.some((v) => ['FortiGate 600F', 'FortiGate 70F'].includes(v));
     await p.unroute('**/api/dimensionador/fortinet');

@@ -349,6 +349,8 @@ traspaso (el #37, de otra sesión, se fusionó mientras se cerraba esta).
    se lee. El volumen `/data` se queda: sigue guardando `AUTH_STATE_DIR` (usuarios y fuentes subidas).
 6. **Cuenta de Huawei** (Info-Finder pide sesión): sin ella no hay ciclo de vida de Huawei, ni el
    tope de túneles y rutas por modelo AR.
+   Lo primero, el **AR611W**: el dueño dice que está en EoS (2026-12-22) y sin su EOM y su EOS con documento
+   sigue ofreciéndose como vigente.
 
 - **Lo que la 2026Q4 Mid Price list dejó abierto en Fortinet** (PR #211, que extrajo cinco FortiWiFi y seis
   FortiExtender): la ficha FINAL del FortiGate 1200G y 1201G («New Product/ Call for Availability»), que desde el
@@ -428,6 +430,11 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
+- **Buscar un equipo por su nombre en el portal y abrirlo en su dimensionador** (propuesta al cerrar el PR #232). Hoy hay
+  que saber el fabricante, abrir su página y escribir un caudal antes de que la ficha enseñe el desplegable. Un buscador
+  sobre el catálogo que ya sirve el portal llevaría a la ficha con el equipo elegido. Evita otro «no está» con un equipo
+  que sí está; cuesta un campo en el portal, su enlace por fabricante y una e2e. Mal hecho, abriría una ficha sin
+  escenario que parezca una recomendación.
 - **Pedir a Huawei la definición de su IMIX** (propuesta al cerrar el PR #229). Las fichas AR publican «IMIX» sin decir
   la mezcla, y el motor toma el Simple IMIX (340 B) como supuesto declarado. Propuesta: el dueño lo pide a su ingeniero
   de Huawei o por la cuenta de soporte (una consulta), y si la respuesta es un documento se cita en `fuentes.js` y se

@@ -126,19 +126,17 @@ test('las capturas van a una rama fuente/ nueva, sin tocar el árbol de trabajo 
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-'));
   const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' }).trim();
   git('init', '-q', '-b', 'main');
-  git('-c', 'user.name=p', '-c', 'user.email=p@p', 'commit', '-q', '--allow-empty', '-m', 'base');
+  // La identidad va en el repo temporal: con Node 24.24 los hijos no ven un `process.env` reemplazado (CI, 2026-12-22).
+  git('config', 'user.name', 'p'); git('config', 'user.email', 'p@p');
+  git('commit', '-q', '--allow-empty', '-m', 'base');
   const d = carpeta({ 'f.png': png(4000, 600) }, { 'AR5710-S8T2S': { front: 'f.png', fuente: FUENTE } });
   const p = planificar(d, { modelos, vistas });
   const ahora = new Date('2026-10-15T12:34:00Z');
-  const entorno = { ...process.env, GIT_AUTHOR_NAME: 'p', GIT_AUTHOR_EMAIL: 'p@p', GIT_COMMITTER_NAME: 'p', GIT_COMMITTER_EMAIL: 'p@p' };
-  const antes = process.env; process.env = entorno;
-  let rama;
-  try { rama = ramaDeCapturas(p, d, { cwd: repo, ahora }); } finally { process.env = antes; }
+  const rama = ramaDeCapturas(p, d, { cwd: repo, ahora });
   assert.strictEqual(rama, 'fuente/figuras-huawei-20261015-1234');
   assert.deepStrictEqual(git('ls-tree', '-r', '--name-only', rama).split('\n'), ['capturas/ar5710-s8t2s.png', 'procedencia.json']);
   assert.strictEqual(git('rev-parse', '--abbrev-ref', 'HEAD'), 'main');
   assert.strictEqual(git('status', '--porcelain'), '');
   // Una por corrida: la misma hora no pisa la rama anterior.
-  process.env = entorno;
-  try { assert.throws(() => ramaDeCapturas(p, d, { cwd: repo, ahora }), /ya existe/); } finally { process.env = antes; }
+  assert.throws(() => ramaDeCapturas(p, d, { cwd: repo, ahora }), /ya existe/);
 });

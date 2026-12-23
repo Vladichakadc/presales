@@ -464,6 +464,11 @@ Módulos compartidos:
   override que bloquea la cotización, `test/fortinet-combo-fuera-venta.test.js`).
   Van en su propio grupo al final (`optgroup.optg-fuera`, «Fuera de venta (N) · solo parque instalado»), con el
   contador y una nota que lo dicen; elegido uno, pastilla y barra roja (`test/ficha-combo-fuera.test.js`).
+  **Los que no cumplen**, `noCumplen` (Huawei, PR #231; los siete desde el PR #232), van detrás en «No cumplen este
+  escenario (N)», con el motivo del motor en la ficha; nunca se recomiendan ni cuentan, y el BOM y el Excel lo avisan
+  (`FICHA.noCumple`, `test/ficha-no-cumplen.test.js`, `e2e-no-cumplen.js` abre todos). En Aruba, cuyo selector ya lista el
+  catálogo, el motivo va en `motivosNoCumple`; en Fortinet el BOM sigue con el validado y la cotización se bloquea.
+  Quien cuente equipos que cumplen en `#verdict-sel` excluye `.optg-nocumple`.
   `escalon` (los siete lo declaran): junto al recomendado, el N+1 (menor métrica estrictamente mayor
   en la cifra del desplegable, nunca fuera de venta; `comparable` lo limita a la misma familia o base
   de medida) y el diferencial de precio solo con precio en los dos; no toca la selección. En la

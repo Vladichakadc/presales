@@ -551,74 +551,79 @@
     const outByPuertos=[];
     // Criptografía post-cuántica exigida (2026-10-27): la regla única de pqc.js, también al final.
     const outByPqc=[];
+    // El motivo de cada apartado, por modelo (2026-12-23): la ficha y el BOM lo dicen si se elige a
+    // mano. Solo explica: ni los candidatos ni los contadores cambian.
+    const motivos={};
+    const fuera=(m,motivo)=>{ motivos[m.id]=motivo; return false; };
+    const n=(v)=>Number(v).toLocaleString('en-US');
     const candidates=MODELS.filter(m=>{
-      if(!coincideFiltro(m,famMode)) return false;
+      if(!coincideFiltro(m,famMode)) return fuera(m,'es de otra familia que la elegida');
       // Arquetipo de sede (fase 11): restringe el catalogo a los modelos que el VSG
       // posiciona para ese tamanyo de sitio. Libre = no restringe.
       if(personaMode!=='auto'&&personaMode!=='micro'&&PERSONA_MODELOS[personaMode]
-        &&!PERSONA_MODELOS[personaMode].includes(m.id)){ outByPersona++; return false; }
-      if(boost&&m.boostMax==null){ outByBoost++; return false; }
+        &&!PERSONA_MODELOS[personaMode].includes(m.id)){ outByPersona++; return fuera(m,'el VSG no lo posiciona para el arquetipo de sede elegido'); }
+      if(boost&&m.boostMax==null){ outByBoost++; return fuera(m,'no admite Boost, que es exclusivo de EdgeConnect'); }
       // A1: Dynamic Threat Defense solo corre en EdgeConnect, y no en el modelo que el catálogo
       // marque `dtd:false`. Antes era un aviso rojo debajo de un equipo que seguía saliendo
       // RECOMENDADO y cotizaba la licencia DTD.
-      if(secMode==='dtd'&&!ArubaReglas.admiteDtd(m)){ if(m.fam==='ec') outByDtd.push(m.id); return false; }
+      if(secMode==='dtd'&&!ArubaReglas.admiteDtd(m)){ if(m.fam==='ec') outByDtd.push(m.id); return fuera(m,'no corre Dynamic Threat Defense'); }
       // Y donde el fabricante publica la capacidad de IDS/IPS del EdgeConnect (hoy el EC-XS, en
       // su spec sheet: 300 Mbps en línea), es un techo duro, con la misma degradación IMIX que el
       // eje de IDS/IPS de los gateways (2026-10-06). Sin cifra, sigue la reserva del motor.
       if(secMode==='dtd'&&m.fam==='ec'&&m.idsMbps!=null&&m.idsMbps*IMIX_FACTOR<needProc){
-        outByIdsEc.push({id:m.id, motivo:`IDS/IPS en línea ${fmt(m.idsMbps)} (×${IMIX_FACTOR} IMIX) por debajo de ${fmt(needProc)}`}); return false; }
+        outByIdsEc.push({id:m.id, motivo:`IDS/IPS en línea ${fmt(m.idsMbps)} (×${IMIX_FACTOR} IMIX) por debajo de ${fmt(needProc)}`}); return fuera(m,outByIdsEc[outByIdsEc.length-1].motivo); }
       // IDS/IPS en el gateway (gwsec, 2026-09-24): solo los gateways cuya serie tiene nivel
       // «+ Security» en el documento oficial de Central (9000, 9100, 9200). EdgeConnect lo hace
       // con DTD y la línea 7000/7200 no tiene ese nivel.
-      if(secMode==='gwsec'&&(m.fam==='ec'||!centralParaModelo(m, 'foundation', 1, true))){ if(m.fam!=='ec') outBySinSec.push(m.id); return false; }
+      if(secMode==='gwsec'&&(m.fam==='ec'||!centralParaModelo(m, 'foundation', 1, true))){ if(m.fam!=='ec') outBySinSec.push(m.id); return fuera(m,m.fam==='ec'?'el IDS/IPS en el gateway no aplica a EdgeConnect':'su serie no tiene nivel «+ Security» en Central'); }
       // Y el eje de IDS/IPS con la cifra oficial del VSG (idsMbps), con la misma degradación
       // IMIX que el firewall del gateway. Sin cifra publicada (9004-LTE) no se afirma que cumpla:
       // se aparta con su motivo, nunca con la cifra de firewall ni con la de su hermano.
       if(secMode==='gwsec'&&m.fam==='gw'){
-        if(m.idsMbps==null){ outByIds.push({id:m.id, motivo:'sin cifra de IDS/IPS en el VSG'}); return false; }
-        if(m.idsMbps*IMIX_FACTOR<needProc){ outByIds.push({id:m.id, motivo:`IDS/IPS ${fmt(m.idsMbps)} (×${IMIX_FACTOR} IMIX) por debajo de ${fmt(needProc)}`}); return false; }
+        if(m.idsMbps==null){ outByIds.push({id:m.id, motivo:'sin cifra de IDS/IPS en el VSG'}); return fuera(m,'sin cifra de IDS/IPS en el VSG'); }
+        if(m.idsMbps*IMIX_FACTOR<needProc){ outByIds.push({id:m.id, motivo:`IDS/IPS ${fmt(m.idsMbps)} (×${IMIX_FACTOR} IMIX) por debajo de ${fmt(needProc)}`}); return fuera(m,outByIds[outByIds.length-1].motivo); }
       }
       // C2/C3: un gateway sin cifras para el SO elegido (9114 en AOS 8, series 7000/7200 en
       // AOS 10) no puede afirmarse que cumpla — se descarta y se dice por qué.
-      if(m.sinCifraSo){ outBySo.push(m); return false; }
+      if(m.sinCifraSo){ outBySo.push(m); return fuera(m,`sin cifras publicadas con ${SO_NOMBRE[soMode]||soMode}`); }
       // EC-V no publica rango: se dimensiona por licencia y vCPU, no por hardware.
-      if(m.fam==='ec'&&m.wanMax==null) return false;
+      if(m.fam==='ec'&&m.wanMax==null) return fuera(m,'no publica rango WAN: se dimensiona por licencia y vCPU');
       const cap=capacidadMax(m);
       // Sin cifra publicada no se puede afirmar que cumpla: se descarta y se explica, en
       // vez de colarlo con un numero inventado o de omitirlo en silencio.
-      if(cap==null){ outBySinDato++; return false; }
+      if(cap==null){ outBySinDato++; return fuera(m,'sin cifra de throughput publicada'); }
       // Factor IMIX (regla de trabajo del duenyo): la mezcla real de trafico rinde menos
       // que el UDP de laboratorio. En EdgeConnect la degradación vive YA en el
       // requerimiento del motor de ingeniería (÷IMIX según perfil) y se compara contra el
       // nominal; en gateways se conserva el ×0,70 del lado capacidad (ver
       // capacidadComparable — brief carrier-grade 2026-09-13, sin doble conteo).
-      if(capacidadComparable(m)<needDe(m)) return false;
+      if(capacidadComparable(m)<needDe(m)) return fuera(m,`${m.fam==='ec'?'rango WAN de':`firewall de ${fmt(cap)}, efectivo (×${IMIX_FACTOR} IMIX)`} ${fmt(Math.round(capacidadComparable(m)))}, por debajo de los ${fmt(Math.round(needDe(m)))} pedidos`);
       const cMax=clientesMax(m), aMax=apsMax(m);
-      if(cMax!=null&&users&&cMax<users){ outByClients++; return false; }
-      if(aMax!=null&&aps&&aMax<aps){ outByAps++; return false; }
+      if(cMax!=null&&users&&cMax<users){ outByClients++; return fuera(m,`${n(cMax)} clientes, por debajo de los ${n(users)} pedidos`); }
+      if(aMax!=null&&aps&&aMax<aps){ outByAps++; return fuera(m,`${n(aMax)} AP, por debajo de los ${n(aps)} pedidos`); }
       // Flujos simultáneos: el chasis debe soportar con holgura los flujos calculados.
       // null (EC-V) = la fuente no publica el dato: no descarta, se declara.
       const fl=flujosDe(m);
-      if(flujosReq>0&&fl!=null&&fl<flujosReq){ outByFlujos++; return false; }
+      if(flujosReq>0&&fl!=null&&fl<flujosReq){ outByFlujos++; return fuera(m,`${n(fl)} flujos simultáneos, por debajo de los ${n(flujosReq)} estimados`); }
       // C4: el Boost que necesita la sede no puede superar el que HPE recomienda optimizar
       // en ese appliance (EC-10104 200 Mbps, EC-S 500 Mbps, EC-M 1 Gbps…). null = sin dato
       // publicado: no descarta, se declara.
       if(boost&&m.fam==='ec'&&D.boostMbps>0){
         const rec=ArubaReglas.boostRecMbps(m);
-        if(rec!=null&&D.boostMbps>rec){ outByBoostRec.push(m.id); return false; }
+        if(rec!=null&&D.boostMbps>rec){ outByBoostRec.push(m.id); return fuera(m,`Boost recomendado hasta ${fmt(rec)}, por debajo de los ${fmt(D.boostMbps)} que pide la sede`); }
       }
       // Auditoría de puertos: la regla se evalúa AL FINAL para saber si el modelo habría
       // cumplido todo lo demás (y por tanto el dimensionador está escalando por los puertos o
       // el medio de los enlaces, no por capacidad). La MISMA regla del semáforo de #wanResumen.
       const ev=evaluarPuertos(m,D.wanLinks);
-      if(ev.nivel==='rojo'){ outByPuertos.push({m, motivo:ev.motivo}); return false; }
+      if(ev.nivel==='rojo'){ outByPuertos.push({m, motivo:ev.motivo}); return fuera(m,ev.motivo); }
       // El SO del escenario va con la regla: la PPK de los gateways es de AOS-8 (pqc.so); los
       // EdgeConnect corren ECOS y su `pqc` no declara SO, así que el selector no les afecta.
       const motPqc=PQC.motivo(m,nivelPqc,{so:soMode, soNombre:SO_NOMBRE[soMode]||soMode});
-      if(motPqc){ outByPqc.push({m, motivo:motPqc}); return false; }
+      if(motPqc){ outByPqc.push({m, motivo:motPqc}); return fuera(m,motPqc); }
       return true;
     });
-    return { candidates, outByBoost, outByClients, outByAps, outBySinDato, outByFlujos, outByPersona, outBySo, outByDtd, outByBoostRec, outBySinSec, outByIds, outByIdsEc, outByPuertos, outByPqc };
+    return { candidates, outByBoost, outByClients, outByAps, outBySinDato, outByFlujos, outByPersona, outBySo, outByDtd, outByBoostRec, outBySinSec, outByIds, outByIdsEc, outByPuertos, outByPqc, motivos };
   }
 
   // Sube cuando una misma entrada puede dar otra recomendacion o otra lista; viaja a «Supuestos»
@@ -931,14 +936,14 @@
   function evaluar(escenario, catalogo, opciones) {
     const o = opciones || {};
     const ctx = { ...(o.pagina || {}), ...(escenario || {}) };
-    const { candidates, ...apartados } = filtrarCandidatos((catalogo && catalogo.models) || [], ctx);
+    const { candidates, motivos, ...apartados } = filtrarCandidatos((catalogo && catalogo.models) || [], ctx);
     const rango = typeof o.rango === 'function' ? o.rango : () => 0;
     // El empate de capacidad termina en el id natural, como en los demas motores: en la pagina lo
     // decidia el orden en que llegaba el catalogo (EC-10106 y EC-XS, 9004 y 9004-LTE).
     const candidatos = [...candidates].sort((a, b) => rango(a) - rango(b) || ctx.capacidadMax(a) - ctx.capacidadMax(b)
       || String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
     const recomendar = typeof o.recomendar === 'function' ? o.recomendar : (l) => l[0] || null;
-    return { version: VERSION_MOTOR, candidatos, recomendado: recomendar(candidatos, null), apartados };
+    return { version: VERSION_MOTOR, candidatos, recomendado: recomendar(candidatos, null), apartados, motivos };
   }
 
   return { VERSION_MOTOR, BOOST_CUOTA, tierParaCaudal, capacidadSo, boostMbpsSitio, boostRecMbps, admiteDtd, escenariosUnderlay, escenarioBoost,

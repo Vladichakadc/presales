@@ -13,6 +13,7 @@
 // exige las dos caras: ni una cifra copiada que el dimensionador ya trae, ni un hueco sin rellenar.
 module.exports = [
   {vendor:'Huawei', color:'#C7000B', model:'NetEngine AR611',           seg:'SOHO / Acceso',           spec:'{fwd} FWD · 1 GE WAN + 4 GE LAN',                          elp:'Consultar', elpN:0},
+  {vendor:'Huawei', color:'#C7000B', model:'NetEngine AR611W',          seg:'SOHO + Wi-Fi 5',          spec:'{fwd} FWD · IPsec {ipsec} · SD-WAN {typ} · 1 GE WAN + 4 GE LAN + Wi-Fi 5', elp:'Consultar', elpN:null},
   {vendor:'Huawei', color:'#C7000B', model:'NetEngine AR617VW-LTE4',    seg:'SOHO + LTE + Wi-Fi',      spec:'{fwd} FWD · GE + VDSL + LTE + Wi-Fi',                      elp:'Consultar', elpN:0},
   {vendor:'Huawei', color:'#C7000B', model:'NetEngine AR651',           seg:'Sucursal pequeña',        spec:'{fwd} FWD · 2 GE WAN + 8 GE LAN',                            elp:'Consultar', elpN:0},
   {vendor:'Huawei', color:'#C7000B', model:'NetEngine AR651W-8P',       seg:'Sucursal + PoE + Wi-Fi',  spec:'{fwd} FWD · 8 GE PoE++ + Wi-Fi',                             elp:'Consultar', elpN:0},

@@ -114,7 +114,7 @@ module.exports = {
       recomendado: sel ? await sel.evaluate((e) => e.value) : '(sin candidato)',
       // Desde el 2026-10-28 el desplegable de la ficha trae tambien, al final, los fuera de venta que
       // cumplen (PR #51); la cifra medida es la de antes: los que cumplen y se pueden vender.
-      nCandidatos: sel ? await sel.evaluate((e) => [...e.options].filter((o) => o.dataset.ciclo !== 'fuera').length) : 0,
+      nCandidatos: sel ? await sel.evaluate((e) => [...e.options].filter((o) => o.dataset.ciclo !== 'fuera' && !o.closest('.optg-nocumple')).length) : 0,
     };
   },
 

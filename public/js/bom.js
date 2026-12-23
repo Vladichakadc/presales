@@ -885,6 +885,7 @@
     return salida;
   }
 
+  const ROTULO_NO_CUMPLE = 'Aviso: no cumple este escenario';
   function matrizSupuestos(meta, entorno) {
     const m = meta || {};
     const s = m.supuestos || {};
@@ -903,6 +904,8 @@
     // e2e-cisco-excel-figuras). Un texto se escribe como una fila; nada que no sea par se cuela.
     const crudo = typeof s.resumen === 'string' ? [['Resultado', s.resumen]] : (Array.isArray(s.resumen) ? s.resumen : []);
     const resumen = crudo.filter((r) => Array.isArray(r) && r.length);
+    const corto = motivoNoCumple(s.modelo);
+    if (corto && !resumen.some((r) => r[0] === ROTULO_NO_CUMPLE)) resumen.push([ROTULO_NO_CUMPLE, corto]);
     if (resumen.length) {
       aoa.push([]);
       aoa.push(['RESULTADO DEL DIMENSIONAMIENTO']);
@@ -1200,6 +1203,11 @@
       // Los rótulos de sección van en mayúsculas: esos se destacan, como el título.
       hs.eachRow((row) => { const v = row.getCell(1).value; if (typeof v === 'string' && /[A-Z]/.test(v) && v === v.toUpperCase()) row.font = { bold: true }; });
       hoja.addRow(['', 'Los supuestos, los parámetros y las fuentes de este escenario viajan en la hoja «Supuestos».']);
+      const corto = motivoNoCumple((m.supuestos || {}).modelo);
+      if (corto) {
+        const fila = hoja.addRow(['', `Atención: el ${m.supuestos.modelo} no cumple el escenario dimensionado: ${corto}.`]);
+        fila.font = { bold: true, color: { argb: 'FFB42318' } };
+      }
       // El aviso de ciclo de vida también en la hoja BOM, que es la que lee el cliente primero.
       const ciclo = cicloDelEquipo((m.supuestos || {}).ciclo);
       if (ciclo && ciclo.linea) {
@@ -1488,19 +1496,28 @@
 
   // El aviso que declara que el BOM no corresponde al dimensionamiento. Existia solo en la
   // pagina de Fortinet; al vivir aqui lo heredan los siete fabricantes.
+  // El motivo por el que el equipo del BOM no cumple el escenario (PR #231 en Huawei; los siete
+  // desde el 2026-12-23), de la ficha del dimensionamiento. null si cumple o la página no lo declara.
+  function motivoNoCumple(id) {
+    const F = global.FICHA;
+    return F && typeof F.noCumple === 'function' ? F.noCumple('verdict', id) : null;
+  }
+
   function avisoDesvio(cfg) {
     const c = cfg || {};
+    const corto = c.hayCandidato === false ? null : motivoNoCumple(c.enBom);
+    const avisoCorto = corto ? `<p class="bom-desvio bom-nocumple"><b class="warn">El ${esc(c.enBom)} no cumple este escenario:</b> ${esc(corto)}.</p>` : '';
     if (c.hayCandidato === false) {
       return '<p class="bom-desvio"><b class="warn">Este BOM no corresponde al dimensionamiento.</b> '
         + 'Con los parámetros actuales <b>ningún modelo cumple</b> las restricciones, así que esta '
         + 'cotización es la del último equipo que sí cumplía. Revisa la pestaña de cálculo antes de exportar.</p>';
     }
     if (c.elegido && c.enBom && c.elegido !== c.enBom) {
-      return `<p class="bom-desvio">Estás cotizando el <b>${esc(c.enBom)}</b>, pero en el dimensionamiento `
+      return `${avisoCorto}<p class="bom-desvio">Estás cotizando el <b>${esc(c.enBom)}</b>, pero en el dimensionamiento `
         + `tienes elegido el <b>${esc(c.elegido)}</b>. Es legítimo —el desplegable de arriba cotiza `
         + 'cualquier equipo— pero no es lo que salió del cálculo.</p>';
     }
-    return '';
+    return avisoCorto;
   }
 
   // Inyecta el boton en la barra de acciones del BOM que las seis paginas ya comparten.

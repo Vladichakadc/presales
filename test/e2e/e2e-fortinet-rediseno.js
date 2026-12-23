@@ -139,7 +139,7 @@ const CU01 = new URLSearchParams({
   await page.selectOption('#fortiOS', '7.4');
   await page.selectOption('#vpnTipo', 'sslvpn');
   await asentar(page);
-  const opsSsl = await page.$eval('#verdict-sel', (s) => [...s.options].map((o) => o.value));
+  const opsSsl = await page.$eval('#verdict-sel', (s) => [...s.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value));
   t.ok(!opsSsl.includes('FortiGate 90G') && !opsSsl.includes('FortiGate 91G'),
     'T07: con SSL-VPN, la serie 90G queda fuera aunque haya dato histórico (nota 11 del Matrix)');
 
@@ -271,7 +271,7 @@ const CU01 = new URLSearchParams({
   // de venta así como en el dimensionador de Cisco») el desplegable de la ficha trae, en compra
   // nueva, los fuera de venta que cumplen: detrás de los vigentes, marcados y nunca recomendados.
   await abrir(CU01);
-  let det = await page.$eval('#verdict-sel', (s) => [...s.options].map((o) => ({ v: o.value, c: o.dataset.ciclo || '', t: o.textContent })));
+  let det = await page.$eval('#verdict-sel', (s) => [...s.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => ({ v: o.value, c: o.dataset.ciclo || '', t: o.textContent })));
   const fueraNueva = det.filter((o) => o.c === 'fuera');
   const primerFuera = det.findIndex((o) => o.c === 'fuera');
   t.ok(fueraNueva.length > 0 && fueraNueva.every((o) => /fuera de venta/.test(o.t)) && det.slice(primerFuera).every((o) => o.c === 'fuera'),
@@ -322,7 +322,7 @@ const CU01 = new URLSearchParams({
   }
   await page.selectOption('#motivoCompra', 'ampliacion');
   await asentar(page);
-  const ops = await page.$eval('#verdict-sel', (s) => [...s.options].map((o) => o.value));
+  const ops = await page.$eval('#verdict-sel', (s) => [...s.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value));
   t.ok(ops.includes('FortiGate 600F'), 'T21: en ampliación el parque instalado vuelve a ser elegible');
   await page.selectOption('#verdict-sel', 'FortiGate 600F');
   await asentar(page);
