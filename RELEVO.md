@@ -430,7 +430,7 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
-- **Buscar un equipo por su nombre en el portal y abrirlo en su dimensionador** (propuesta al cerrar el PR @N@). Hoy hay
+- **Buscar un equipo por su nombre en el portal y abrirlo en su dimensionador** (propuesta al cerrar el PR #232). Hoy hay
   que saber el fabricante, abrir su página y escribir un caudal antes de que la ficha enseñe el desplegable. Un buscador
   sobre el catálogo que ya sirve el portal llevaría a la ficha con el equipo elegido. Evita otro «no está» con un equipo
   que sí está; cuesta un campo en el portal, su enlace por fabricante y una e2e. Mal hecho, abriría una ficha sin
