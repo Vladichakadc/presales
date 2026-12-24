@@ -60,13 +60,15 @@ const BASE_LINEA = [
     recomendado: 'FortiGate 1800F', nCandidatos: 26 },
   // VECINOS BGP (2026-10-13, F4-resto): la Maximum Values Table de FortiOS 7.6.7. El par fija
   // el tope: 1000 vecinos caben en todo lo que la tabla lista (1000 es el minimo de la gama) y
-  // solo apartan a los que NO tienen dato -400G, 3000G, 3500G, 3800G y sus variantes, 7081F y 7121F, porque un
+  // solo apartan a los que NO tienen dato -3800G y su variante, 7081F y 7121F, porque un
   // eje duro sin cifra aparta-; 1001 saca ademas a todos los de 1000 y el recomendado sube al
   // 1000F (5000). Medido en la pantalla el dia del cambio.
+  // 2026-12-24 (PR #235): la tabla de FortiOS 7.6.8 da el 400G (1000) y el 3000G y el 3500G (13000), con sus
+  // variantes con disco: +6 candidatos con 1000 vecinos y +4 con 1001; el recomendado no cambia.
   { n: '1000 vecinos BGP — caben en el minimo de la tabla', rol: 'none', bgpPeers: 1000, bw: 100, techo: '100',
-    recomendado: 'FortiGate 30G', nCandidatos: 42 },
+    recomendado: 'FortiGate 30G', nCandidatos: 48 },
   { n: '1001 vecinos BGP — el tope de 1000 saca a la gama baja', rol: 'none', bgpPeers: 1001, bw: 100, techo: '100',
-    recomendado: 'FortiGate 1800F', nCandidatos: 18 },
+    recomendado: 'FortiGate 1800F', nCandidatos: 22 },
   // EL CONTROL. Mismo caudal, sin declarar ningun limite: compiten los 54 vigentes (los 4
   // fuera de venta no son candidatos en compra nueva desde la etapa 7). Sin el, un motor
   // que se rompiera y apartara a todo el mundo daria listas cortas en los seis de arriba y
