@@ -233,7 +233,7 @@ mikrotik:[
   // ── PowerBox ──
   {model:'PowerBox Pro RB960PGS-PB',ser:'PowerBox',seg:'Exterior + PoE-out 802.3af/at',sdwan:'OVPN / WireGuard (software)',ports:'5x GE + 1x SFP · PoE-out 802.3af/at en ether2-ether5 (2 A en total) · caja de exterior',elp:'~ $109'},
   // ── L009 ──
-  {model:'L009UiGS-2HaxD',ser:'L009',seg:'Sucursal pequeña + Wi-Fi 6',sdwan:'OVPN / WireGuard (software)',ports:'8x GE + 1x SFP (admite 2,5G) · Wi-Fi 6 a 2,4 GHz (AX600) · PoE-out pasivo en ether8 (1 A)',elp:'~ $129'},
+  {model:'L009UiGS-2HaxD',ser:'L009',seg:'Sucursal pequeña + Wi-Fi 6',sdwan:'OVPN / WireGuard (software)',ports:'8x GE + 1x SFP (admite 2,5G) · Wi-Fi 6 a 2,4 GHz (AX600) · PoE-out pasivo en ether8 (1 A)',elp:'~ $187'},
   {model:'L009UiGS-RM',ser:'L009',seg:'Sucursal pequeña rackmount',sdwan:'OVPN / WireGuard (software)',ports:'8x GE + 1x SFP (admite 2,5G) · PoE-out pasivo en ether8 (1 A) · rack',elp:'~ $119'},
   // ── RB4011 ──
   {model:'RB4011iGS+RM',ser:'RB4011',seg:'Sucursal pequeña rackmount',sdwan:'IPsec acelerado / OVPN',ports:'10x GE + 1x SFP+ · PoE-out pasivo en ether10 (0,6 A) · rack 1U',elp:'~ $219'},
