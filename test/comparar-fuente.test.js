@@ -132,7 +132,6 @@ const TRANSPORTES = {
   'traer-cisco-huawei.yml': '${{ inputs.rama }}',
   'traer-fortinet-pendientes.yml': '${{ needs.traer.outputs.rama }}',
   'traer-fortinet-matrix.yml': '${{ needs.traer.outputs.rama }}',
-  'traer-juniper-matrix.yml': '${{ needs.traer.outputs.rama }}',
 };
 
 test('comparar-fuente.yml: sin escritura, sin token guardado, sin scripts de instalación y sin interpolar entradas', () => {

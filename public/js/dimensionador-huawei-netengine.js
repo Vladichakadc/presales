@@ -899,7 +899,7 @@ BOM.montarPerfiles({
     const rv = await fetch('/data/huawei-vistas-equipos.json');
     if (rv.ok) VISTAS = await rv.json();
     // Frontal y trasera siempre (petición del dueño, 2026-10-14). Las fichas de Huawei solo
-    // publican el panel de los puertos, salvo en el AR611, el AR617VW-LTE4 y el NE8000 F1A;
+    // publican el panel de los puertos, salvo en varios AR610 de sobremesa y el NE8000 F1A;
     // la trasera de los demás está en la descripción de hardware de support.huawei.com, que
     // niega la descarga automatizada. La pestaña lo dice en vez de desaparecer.
     if (VISTAS) for (const [id, v] of Object.entries(VISTAS)) {

@@ -725,7 +725,7 @@ const RETIRADOS_SIN_FECHA = {
 
 // IDS/IPS Y ESCALA DE HEADEND DE LOS GATEWAYS (2026-09-24, A2 y M8 de la auditoría del
 // 2026-09-17). FUENTE: «EdgeConnect SD-Branch» Validated Solution Guide de HPE (leída en la
-// edición del 04-sep-2026 y contrastada el 2026-10-26 contra la del 15-oct-2026, que es la copia de
+// edición del 04-sep-2026 y contrastada contra la del 15-oct-2026 y, el 2026-12-24, contra la del 17-dic-2026, que es la copia de
 // public/datasheets/sd-branch-design-vsg.pdf: las mismas cifras), p. 63, tablas «HPE Aruba
 // Networking Branch Gateways» (fila «IDS/IPS throughput») y «HPE Aruba Networking Headend
 // Gateways» (fila «Maximum SD-WAN tunnels»). Leídas en local; las fichas de serie del repo no
