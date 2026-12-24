@@ -71,7 +71,10 @@ jobs:
     # (test/workflows-imagen.test.js lo exige). Asi se paso de ubuntu-24.04 a ubuntu-26.04 el
     # 2026-10-02, medida antes en la corrida 37014083115.
     runs-on: ${{ inputs.imagen || 'ubuntu-26.04' }}
-    timeout-minutes: 20
+    # 35 y no 20 desde el 2026-12-23: la corrida normal ya gasta ~17 min, y la de main del PR #232 se
+    # cancelo al minuto 20 porque traer Chromium tardo 5,5 min en vez de menos de uno. Railway espera a
+    # este job: una cancelacion por red deja sin desplegar un commit que estaba bien.
+    timeout-minutes: 35
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
