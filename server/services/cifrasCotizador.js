@@ -206,6 +206,8 @@ function rellenarSpec(spec, m, vendor, cfg) {
     const lleno = crudo.replace(HUECO_CAMPO, (todo, nombre) => {
       const campo = nombre.trim();
       let estado = 'catalogo';
+      // Los puertos no son cifra con escala: se copian tal cual del dimensionador.
+      if (campo === 'ifaces' && m && typeof m.ifaces === 'string') return m.ifaces;
       if (!campos.has(campo)) estado = 'ilegible';
       else if (!m) estado = 'sinPareja';
       else if (typeof m[campo] !== 'number') estado = 'sinDato';

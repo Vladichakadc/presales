@@ -1,5 +1,5 @@
 {
-  "_procedencia": "Figuras oficiales de los 40 equipos Huawei del catalogo, extraidas el 2026-10-06 de veintiun documentos de Huawei: las fichas de serie de la linea AR (AR610 y AR6710-L de R26C00, AR650 20250810-v3, y AR5710-S, AR6710-H y AR8000 de R25C10), las de NetEngine 8000 M1A, M1C, M1D, M1D-B, M4, M6, M8, M14, F1A y F8, el folleto de la serie NetEngine 8000 X y las fichas individuales de la A816 E, A813 E, A822 E y A821 E. LOS DOCUMENTOS NO SE BAJARON DESDE ESTE ENTORNO: el proxy de egreso devuelve 403 a e.huawei.com y a e-file.huawei.com (medido ese mismo dia). Los trajo `.github/workflows/traer-cisco-huawei.yml` a la rama de transporte `fuente/cisco-huawei` (corridas 37401011603, 37405345929 y 37405535599), con la URL de cada documento buscada o descubierta en su pagina de documentos y no adivinada. Varias fichas tienen el titulo de una plantilla («NetEngine 8000 M4», «NetEngine A816 E») y su identidad se comprobo por el contenido, que nombra su propio modelo. COMO SE EXTRAJERON: son imagenes raster incrustadas en el documento, y se sacaron a su resolucion NATIVA, sin reescalar (con pdf.js las de los PDF; de la carpeta de medios las de la A822 E y la A821 E, que Huawei publica como presentacion .pptx), y se guardaron en WebP. DESDE EL 2026-10-06 (octava entrega) SIN PERDIDA: la primera extraccion las guardo en WebP con perdida, y como los documentos ya las traen en JPEG, eso era una segunda perdida sobre la primera, medida contra el original entre 32 y 44 dB de PSNR (la AR5710-S8T2S, 32,5 dB, con los rotulos de los puertos emborronados). Ahora cada figura son exactamente los pixeles de la imagen incrustada en el documento, compuesta sobre blanco con su mascara de transparencia y deshaciendo el color premultiplicado que declara su /Matte (ISO 32000, 11.6.5.3), y se comprobo pixel a pixel al guardarla. Pesan 3,1 MB las 42 en vez de 1,2, y la tarjeta carga una sola cada vez. Y una regla para cambiar de documento: una figura se sustituye por la de otro documento oficial solo si es el MISMO dibujo, comprobado reduciendo la grande al tamano de la pequena (el F8, correlacion 0,975). La lupa ensena lo que el documento trae y no mas: el folleto de la serie X las publica a 233-303 px de ancho, y se dice en su pie. QUE MODELO DIBUJA CADA FIGURA: el rotulo literal que el documento escribe debajo, citado en cada `fuente` con su pagina; ademas se miraron una por una y en las AR5710-S y las AR6710-L se leyo la placa del modelo en el propio dibujo. QUE CARA ES CADA UNA. El ANCLA la da Huawei, no el orden en la pagina: las fichas del AR6710-H y del AR8000 miden la profundidad «from ports on the front panel to the handle on the rear panel», o sea que en esta linea la cara de puertos es la FRONTAL, y en el AR6710-H lleva ademas las dos fuentes. Por eso la regla que se uso con Fortinet (la trasera es la que lleva la alimentacion) no se traslada a los equipos de rack de Huawei, y donde el documento publica una sola cara se sirve como frontal y el pie dice que no hay otra. Tres documentos publican DOS caras por modelo: los AR610 de sobremesa (una con los puertos y la toma de 12 V DC, otra sin conectores con la franja de indicadores: la trasera es la primera, que aparece antes en la pagina) y la ficha del F1A (la de los puertos y la de las fuentes y los ventiladores, que es la trasera). VARIANTES DE ALIMENTACION: las NetEngine 8000 publican la figura de la variante DC y la de la AC; se sirve la DC y el pie lo dice, salvo el F8, que sirve la AC porque es la que existe a mas resolucion. Las fichas de la A800 E publican tres variantes de cada modelo (una fuente AC, doble AC y AC + DC); se sirve la de una fuente AC y el pie nombra las otras. LA A800 E SALE DE SUS FICHAS INDIVIDUALES Y NO DEL FOLLETO DE LA SERIE: el folleto es de 2022 y describe la A821 E con otra composicion de puertos que su ficha V800R025C00 (6 x 10GE + 4 GE opticos + 8 electricos); entre dos documentos oficiales manda el mas reciente. Sin figura oficial se muestra el aviso, nunca una «parecida»; hoy no queda ningun modelo sin ella. 2026-10-12: las nueve AR5710-H salen de la ficha «Huawei NetEngine AR5710-H Series Enterprise Router Data Sheet-R26C00» (e.huawei.com, pagina de la familia NetEngine AR5710-H, traida por traer-cisco-huawei.yml a la rama fuente/huawei-familias-2026-10-12 y cuya identidad se comprobo por el rotulo impreso en cada figura). Resolucion NATIVA del JPEG del documento, sin recomprimir: las del H2T4N2XW y el H2T4N2XW-Q son de 2.068 y 1.876 px de ancho; las otras siete, de 597 a 698 px, que es lo que la ficha publica. Y las tres de la misma fecha: AR5710I-RU-NRGL (su ficha R26C00, 232 px de ancho: es lo que publica) y AR6121E y AR6140E-9G-2AC (ficha de la serie AR6000 R26C00, de 1.148 a 1.188 px). 2026-10-12 (tarde): el AR5710I-RU-NRGL pasa a los renders de la Galeria de imagenes de productos de Info-Finder (descarga con la sesion del dueno: un ZIP de diez vistas PNG de 3.071 px de ancho); es la primera figura que no sale de una ficha. Las nueve AR5710-H pasan a los renders de la Galeria de imagenes de productos de Info-Finder, de 1.861 a 3.071 px de ancho (la ficha R26C00 daba 597 a 698 px, salvo dos). Y, el mismo dia, once AR5710-S, el AR651, el AR651W-8P y dos AR6710-L (L26T2X4 y L8T3TS1X2) a los renders de la misma galeria (de 1.861 a 4.762 px de ancho). AR6710-L50T2X4 y AR6710-L14T2X4 tambien. NO entran de la galeria, por decision: AR8140 (la ficha ya trae 2.077 px, el mismo ancho), AR6710-H4T4X2Y7 y AR8700-8 (la galeria solo tiene el «chasis de ensamblaje» vacio), y las NE8000, A800 E y AR6000 (la galeria solo trae chasis y tarjetas por pieza, en variantes de CA, CC y «E», o no los trae). Cierre de la mejora de imagenes (2026-10-12): NE8000 M6, M8, M14 y F8 tambien, con el chasis completo y tarjetas de ejemplo de la galeria (de 594-960 px a 1.028-3.278 px). Quedan con la figura de su ficha las otras 13 NetEngine (A800 E y NE8000 M1A, M1C, M1D, M1D-B, M4, F1A, X4, X8, X16) y siete AR; ver PENDIENTES. NE8000 F1A-C (2026-10-12): figuras de «NetEngine 8000 F1A-C Datasheet» (rama fuente/huawei-familias-2026-10-12), a la resolución nativa del documento. Los tres AR502H-V2 llevan desde el 2026-10-14 la figura de la p. 1 de su ficha (solo frontal: no publica trasera). Sin figura: el router virtual AR6700V-L (2 vCPU), AR6700V-L (4 vCPU), AR6700V-L (8 vCPU) y AR6700V-L (16 vCPU), que no tiene chasis que dibujar. Portafolio Claro (2026-12-15): se dieron de alta sin figura, pendiente de recortarla de su ficha, AR611W, AR611-LTE4EA, AR611W-LTE6EA, AR611E, AR611E-LTE4EA, AR611EW, AR617, AR617-LTE4EA, AR617VW, AR617VW-LTE4EA, AR617E-LTE4EA, AR617EVW, AR617EVW-LTE4EA, AR651W, AR651EW, AR657W, AR5710-S8T1XWE, AR5710-S8TWDSE-LTE4EA, AR5710-S8P1XDSE-2LTE4EA y AR631I-LTE4EA.",
+  "_procedencia": "Figuras oficiales de los 40 equipos Huawei del catalogo, extraidas el 2026-10-06 de veintiun documentos de Huawei: las fichas de serie de la linea AR (AR610 y AR6710-L de R26C00, AR650 20250810-v3, y AR5710-S, AR6710-H y AR8000 de R25C10), las de NetEngine 8000 M1A, M1C, M1D, M1D-B, M4, M6, M8, M14, F1A y F8, el folleto de la serie NetEngine 8000 X y las fichas individuales de la A816 E, A813 E, A822 E y A821 E. LOS DOCUMENTOS NO SE BAJARON DESDE ESTE ENTORNO: el proxy de egreso devuelve 403 a e.huawei.com y a e-file.huawei.com (medido ese mismo dia). Los trajo `.github/workflows/traer-cisco-huawei.yml` a la rama de transporte `fuente/cisco-huawei` (corridas 37401011603, 37405345929 y 37405535599), con la URL de cada documento buscada o descubierta en su pagina de documentos y no adivinada. Varias fichas tienen el titulo de una plantilla («NetEngine 8000 M4», «NetEngine A816 E») y su identidad se comprobo por el contenido, que nombra su propio modelo. COMO SE EXTRAJERON: son imagenes raster incrustadas en el documento, y se sacaron a su resolucion NATIVA, sin reescalar (con pdf.js las de los PDF; de la carpeta de medios las de la A822 E y la A821 E, que Huawei publica como presentacion .pptx), y se guardaron en WebP. DESDE EL 2026-10-06 (octava entrega) SIN PERDIDA: la primera extraccion las guardo en WebP con perdida, y como los documentos ya las traen en JPEG, eso era una segunda perdida sobre la primera, medida contra el original entre 32 y 44 dB de PSNR (la AR5710-S8T2S, 32,5 dB, con los rotulos de los puertos emborronados). Ahora cada figura son exactamente los pixeles de la imagen incrustada en el documento, compuesta sobre blanco con su mascara de transparencia y deshaciendo el color premultiplicado que declara su /Matte (ISO 32000, 11.6.5.3), y se comprobo pixel a pixel al guardarla. Pesan 3,1 MB las 42 en vez de 1,2, y la tarjeta carga una sola cada vez. Y una regla para cambiar de documento: una figura se sustituye por la de otro documento oficial solo si es el MISMO dibujo, comprobado reduciendo la grande al tamano de la pequena (el F8, correlacion 0,975). La lupa ensena lo que el documento trae y no mas: el folleto de la serie X las publica a 233-303 px de ancho, y se dice en su pie. QUE MODELO DIBUJA CADA FIGURA: el rotulo literal que el documento escribe debajo, citado en cada `fuente` con su pagina; ademas se miraron una por una y en las AR5710-S y las AR6710-L se leyo la placa del modelo en el propio dibujo. QUE CARA ES CADA UNA. El ANCLA la da Huawei, no el orden en la pagina: las fichas del AR6710-H y del AR8000 miden la profundidad «from ports on the front panel to the handle on the rear panel», o sea que en esta linea la cara de puertos es la FRONTAL, y en el AR6710-H lleva ademas las dos fuentes. Por eso la regla que se uso con Fortinet (la trasera es la que lleva la alimentacion) no se traslada a los equipos de rack de Huawei, y donde el documento publica una sola cara se sirve como frontal y el pie dice que no hay otra. Tres documentos publican DOS caras por modelo: los AR610 de sobremesa (una con los puertos y la toma de 12 V DC, otra sin conectores con la franja de indicadores: la trasera es la primera, que aparece antes en la pagina) y la ficha del F1A (la de los puertos y la de las fuentes y los ventiladores, que es la trasera). VARIANTES DE ALIMENTACION: las NetEngine 8000 publican la figura de la variante DC y la de la AC; se sirve la DC y el pie lo dice, salvo el F8, que sirve la AC porque es la que existe a mas resolucion. Las fichas de la A800 E publican tres variantes de cada modelo (una fuente AC, doble AC y AC + DC); se sirve la de una fuente AC y el pie nombra las otras. LA A800 E SALE DE SUS FICHAS INDIVIDUALES Y NO DEL FOLLETO DE LA SERIE: el folleto es de 2022 y describe la A821 E con otra composicion de puertos que su ficha V800R025C00 (6 x 10GE + 4 GE opticos + 8 electricos); entre dos documentos oficiales manda el mas reciente. Sin figura oficial se muestra el aviso, nunca una «parecida»; hoy no queda ningun modelo sin ella. 2026-10-12: las nueve AR5710-H salen de la ficha «Huawei NetEngine AR5710-H Series Enterprise Router Data Sheet-R26C00» (e.huawei.com, pagina de la familia NetEngine AR5710-H, traida por traer-cisco-huawei.yml a la rama fuente/huawei-familias-2026-10-12 y cuya identidad se comprobo por el rotulo impreso en cada figura). Resolucion NATIVA del JPEG del documento, sin recomprimir: las del H2T4N2XW y el H2T4N2XW-Q son de 2.068 y 1.876 px de ancho; las otras siete, de 597 a 698 px, que es lo que la ficha publica. Y las tres de la misma fecha: AR5710I-RU-NRGL (su ficha R26C00, 232 px de ancho: es lo que publica) y AR6121E y AR6140E-9G-2AC (ficha de la serie AR6000 R26C00, de 1.148 a 1.188 px). 2026-10-12 (tarde): el AR5710I-RU-NRGL pasa a los renders de la Galeria de imagenes de productos de Info-Finder (descarga con la sesion del dueno: un ZIP de diez vistas PNG de 3.071 px de ancho); es la primera figura que no sale de una ficha. Las nueve AR5710-H pasan a los renders de la Galeria de imagenes de productos de Info-Finder, de 1.861 a 3.071 px de ancho (la ficha R26C00 daba 597 a 698 px, salvo dos). Y, el mismo dia, once AR5710-S, el AR651, el AR651W-8P y dos AR6710-L (L26T2X4 y L8T3TS1X2) a los renders de la misma galeria (de 1.861 a 4.762 px de ancho). AR6710-L50T2X4 y AR6710-L14T2X4 tambien. NO entran de la galeria, por decision: AR8140 (la ficha ya trae 2.077 px, el mismo ancho), AR6710-H4T4X2Y7 y AR8700-8 (la galeria solo tiene el «chasis de ensamblaje» vacio), y las NE8000, A800 E y AR6000 (la galeria solo trae chasis y tarjetas por pieza, en variantes de CA, CC y «E», o no los trae). Cierre de la mejora de imagenes (2026-10-12): NE8000 M6, M8, M14 y F8 tambien, con el chasis completo y tarjetas de ejemplo de la galeria (de 594-960 px a 1.028-3.278 px). Quedan con la figura de su ficha las otras 13 NetEngine (A800 E y NE8000 M1A, M1C, M1D, M1D-B, M4, F1A, X4, X8, X16) y siete AR; ver PENDIENTES. NE8000 F1A-C (2026-10-12): figuras de «NetEngine 8000 F1A-C Datasheet» (rama fuente/huawei-familias-2026-10-12), a la resolución nativa del documento. Los tres AR502H-V2 llevan desde el 2026-10-14 la figura de la p. 1 de su ficha (solo frontal: no publica trasera). Sin figura: el router virtual AR6700V-L (2 vCPU), AR6700V-L (4 vCPU), AR6700V-L (8 vCPU) y AR6700V-L (16 vCPU), que no tiene chasis que dibujar. Portafolio Claro (2026-12-24): los 20 modelos dados de alta el 2026-12-15 llevan la figura de su ficha (AR610 R26C00, AR650 20250810-v3, AR5710-S R25C10 y la del AR631I-LTE4EA, traida ese dia a la rama fuente/ar631i-2026-12-24), con la misma extraccion: pixeles nativos, sobre blanco y con la /Matte deshecha. Las placas de los AR650 y de dos de los tres AR5710-SE se leen y casan con el modelo. Donde la ficha publica una sola vista se sirve como frontal y el pie dice cual es.",
   "AR611": {
     "front": "/img/equipos/hw-ar611-front.webp",
     "rear": "/img/equipos/hw-ar611-rear.webp",
@@ -285,5 +285,112 @@
     "front": "/img/equipos/hw-ar502h-nrgl-v2-front.webp",
     "fuente": "Data Sheet Huawei AR502H-V2 Series, p. 1 — «AR502H-NRGL-V2». Render en tres cuartos con las ocho antenas 5G, 431 × 207 px nativos con su máscara de transparencia: es lo que publica la ficha; la galería de Info-Finder podría traer un render mayor. La ficha no publica la trasera",
     "tamano": "60 × 150 × 133 mm (Al × An × Fo)"
+  },
+  "AR617": {
+    "front": "/img/equipos/hw-ar617-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 1 — «NetEngine AR617». La ficha publica una sola vista de este modelo, la de los puertos y la toma de 12 V DC, que en sus hermanos de dos vistas es la trasera. Resolución nativa del documento, 1082 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)"
+  },
+  "AR611W": {
+    "front": "/img/equipos/hw-ar611w-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 1 — «NetEngine AR611W». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Resolución nativa del documento, 252 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+    "rear": "/img/equipos/hw-ar611w-rear.webp"
+  },
+  "AR611-LTE4EA": {
+    "front": "/img/equipos/hw-ar611-lte4ea-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611-LTE4EA». La ficha publica una sola vista de este modelo, la de la tapa con las antenas: no enseña los puertos. Resolución nativa del documento, 245 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)"
+  },
+  "AR617-LTE4EA": {
+    "front": "/img/equipos/hw-ar617-lte4ea-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR617-LTE4EA». La ficha publica una sola vista de este modelo, la de los puertos y la toma de 12 V DC, que en sus hermanos de dos vistas es la trasera. Resolución nativa del documento, 1280 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)"
+  },
+  "AR611W-LTE6EA": {
+    "front": "/img/equipos/hw-ar611w-lte6ea-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611W-LTE6EA». La ficha publica una sola vista de este modelo, la de los indicadores con las cuatro antenas: no enseña los puertos. Resolución nativa del documento, 254 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)"
+  },
+  "AR617VW": {
+    "front": "/img/equipos/hw-ar617vw-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR617VW». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Resolución nativa del documento, 268 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+    "rear": "/img/equipos/hw-ar617vw-rear.webp"
+  },
+  "AR617VW-LTE4EA": {
+    "front": "/img/equipos/hw-ar617vw-lte4ea-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR617VW-LTE4EA / NetEngine AR617VW-LTE4*». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Resolución nativa del documento, 1280 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+    "rear": "/img/equipos/hw-ar617vw-lte4ea-rear.webp"
+  },
+  "AR611E": {
+    "front": "/img/equipos/hw-ar611e-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611E». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR611. Resolución nativa del documento, 271 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+    "rear": "/img/equipos/hw-ar611e-rear.webp"
+  },
+  "AR611E-LTE4EA": {
+    "front": "/img/equipos/hw-ar611e-lte4ea-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611E-LTE4EA». La ficha publica una sola vista de este modelo, la de la tapa con las antenas: no enseña los puertos. Es el mismo dibujo que la ficha pone en el AR611-LTE4EA. Resolución nativa del documento, 245 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)"
+  },
+  "AR611EW": {
+    "front": "/img/equipos/hw-ar611ew-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR611EW». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR611W. Resolución nativa del documento, 252 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+    "rear": "/img/equipos/hw-ar611ew-rear.webp"
+  },
+  "AR617E-LTE4EA": {
+    "front": "/img/equipos/hw-ar617e-lte4ea-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR617E-LTE4EA». La ficha publica una sola vista de este modelo, la de la tapa con las antenas: no enseña los puertos. Es el mismo dibujo que la ficha pone en el AR611-LTE4EA. Resolución nativa del documento, 245 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)"
+  },
+  "AR617EVW": {
+    "front": "/img/equipos/hw-ar617evw-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR617EVW». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR617VW. Resolución nativa del documento, 268 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+    "rear": "/img/equipos/hw-ar617evw-rear.webp"
+  },
+  "AR617EVW-LTE4EA": {
+    "front": "/img/equipos/hw-ar617evw-lte4ea-front.webp",
+    "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR617EVW-LTE4EA». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR617VW-LTE4EA. Resolución nativa del documento, 1280 px de ancho",
+    "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+    "rear": "/img/equipos/hw-ar617evw-lte4ea-rear.webp"
+  },
+  "AR651W": {
+    "front": "/img/equipos/hw-ar651w-front.webp",
+    "fuente": "Datasheet NetEngine AR650 Series (20250810-v3), p. 1 — «NetEngine AR651W». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 616 px de ancho",
+    "tamano": "44,0 × 300,0 × 220,3 mm (Al × An × Fo)"
+  },
+  "AR651EW": {
+    "front": "/img/equipos/hw-ar651ew-front.webp",
+    "fuente": "Datasheet NetEngine AR650 Series (20250810-v3), p. 1 — «NetEngine AR651EW». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 565 px de ancho",
+    "tamano": "44,0 × 300,0 × 220,3 mm (Al × An × Fo)"
+  },
+  "AR657W": {
+    "front": "/img/equipos/hw-ar657w-front.webp",
+    "fuente": "Datasheet NetEngine AR650 Series (20250810-v3), p. 2 — «NetEngine AR657W». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 638 px de ancho",
+    "tamano": "44,0 × 300,0 × 220,3 mm (Al × An × Fo)"
+  },
+  "AR5710-S8T1XWE": {
+    "front": "/img/equipos/hw-ar5710-s8t1xwe-front.webp",
+    "fuente": "Data Sheet NetEngine AR5710-S Series (R25C10), p. 4 — «NetEngine AR5710-S8T1XWE***». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 501 px de ancho",
+    "tamano": "43,6 × 321 × 210 mm (Al × An × Fo)"
+  },
+  "AR5710-S8TWDSE-LTE4EA": {
+    "front": "/img/equipos/hw-ar5710-s8twdse-lte4ea-front.webp",
+    "fuente": "Data Sheet NetEngine AR5710-S Series (R25C10), p. 4 — «NetEngine AR5710-S8TWDSE-LTE4EA***». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 525 px de ancho",
+    "tamano": "43,6 × 321 × 210 mm (Al × An × Fo)"
+  },
+  "AR5710-S8P1XDSE-2LTE4EA": {
+    "front": "/img/equipos/hw-ar5710-s8p1xdse-2lte4ea-front.webp",
+    "fuente": "Data Sheet NetEngine AR5710-S Series (R25C10), p. 4 — «NetEngine AR5710-S8P1XDSE-2LTE4EA***». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 540 px de ancho",
+    "tamano": "43,6 × 321 × 210 mm (Al × An × Fo)"
+  },
+  "AR631I-LTE4EA": {
+    "front": "/img/equipos/hw-ar631i-lte4ea-front.webp",
+    "fuente": "Data Sheet NetEngine AR631I-LTE4EA (28-sep-2026), p. 1 — «AR631I-LTE4EA». Cara de puertos, la única que publica la ficha; la placa del dibujo no se lee a esta resolución. Resolución nativa del documento, 283 px de ancho",
+    "tamano": "44 × 150 × 133 mm (Al × An × Fo)"
   }
 }

@@ -602,12 +602,14 @@ for (const m of MODELS) {
 // Fuera de la tabla, a proposito:
 //   - 3800G: la MVT 7.6.7 da 200.000 politicas y el Product Matrix de octubre 400.000. Un
 //     ancla contradice: no se aplica (su 13.000 de BGP no se toma).
-//   - 400G, 3000G y 3500G: la tabla de 7.6.7 imprime «-» en todas sus filas (no los lista en
-//     esa version). Quedan sin dato, no con el de otra version.
+//   - 400G, 3000G y 3500G no estaban: la tabla de 7.6.7 imprime «-» en todas sus filas. La de 7.6.8
+//     SI los da (2026-12-24, corrida del transporte a fuente/diciembre-5-2026-12-24), con sus dos anclas
+//     en su sitio, y entran con su propia version (`tabla`). En las demas columnas, 7.6.8 repite 7.6.7.
 //   - 7081F y 7121F: la tabla no los lista.
 // Las variantes con disco (31G, 61F, 401F...) heredan de su base por `hermanasDe`, y la
 // propia respuesta lo confirma: cada variante da exactamente lo mismo que su base en BGP.
 const MVT_FUENTE='Maximum Values Table, FortiOS 7.6.7';
+const MVT_FUENTE_768='Maximum Values Table, FortiOS 7.6.8';
 const MVT_LIMITES={
   '30G':   {bgpPeers:1000,  ancla:{policies:2000,   tunGw:200}},
   '40F':   {bgpPeers:1000,  ancla:{policies:2000,   tunGw:200}},
@@ -623,14 +625,17 @@ const MVT_LIMITES={
   '200G':  {bgpPeers:1000,  ancla:{policies:10000,  tunGw:2000}},
   '400F':  {bgpPeers:1000,  ancla:{policies:10000,  tunGw:2000}},
   '600F':  {bgpPeers:1000,  ancla:{policies:30000,  tunGw:2000}},
+  '400G':  {bgpPeers:1000,  ancla:{policies:30000,  tunGw:2000}, tabla:MVT_FUENTE_768},
   '700G':  {bgpPeers:1000,  ancla:{policies:30000,  tunGw:2000}},
   '900G':  {bgpPeers:1000,  ancla:{policies:50000,  tunGw:2000}},
   '1000F': {bgpPeers:5000,  ancla:{policies:100000, tunGw:20000}},
   '1800F': {bgpPeers:5000,  ancla:{policies:100000, tunGw:20000}},
   '2600F': {bgpPeers:5000,  ancla:{policies:100000, tunGw:20000}},
   '3000F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
+  '3000G': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}, tabla:MVT_FUENTE_768},
   '3200F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
   '3500F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
+  '3500G': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}, tabla:MVT_FUENTE_768},
   '3700F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
   '4200F': {bgpPeers:13000, ancla:{policies:400000, tunGw:40000}},
   '4400F': {bgpPeers:13000, ancla:{policies:400000, tunGw:40000}},
@@ -640,16 +645,19 @@ for (const m of MODELS) { m.bgpPeers=null; m.bgpDe=null; }
 for (const [base, fila] of Object.entries(MVT_LIMITES)) {
   const m=MODELS.find((x)=>bareId(x.id)===base);
   if (!m) { console.warn(`[fortinet] MVT_LIMITES declara "${base}" y no hay tal modelo`); continue; }
+  const tabla=fila.tabla||MVT_FUENTE;
   const discrepan=Object.entries(fila.ancla).filter(([k,v])=>m[k]!==v);
   if (discrepan.length) {
-    console.warn(`[fortinet] la ${MVT_FUENTE} ya no casa con el catalogo en ${base} (${discrepan.map(([k])=>k).join(', ')}): `
+    console.warn(`[fortinet] la ${tabla} ya no casa con el catalogo en ${base} (${discrepan.map(([k])=>k).join(', ')}): `
       +'no se aplica. Volver a traer la tabla antes de confiar en sus vecinos BGP.');
     continue;
   }
   for (const h of [m].concat(hermanasDe(m))) {
     if (h.bgpDe) continue;
     h.bgpPeers=fila.bgpPeers;
-    h.bgpDe={modelo:base, fuente:MVT_FUENTE+(h===m?'':' (variante del mismo silicio)')};
+    h.bgpDe={modelo:base, fuente:tabla+(h===m?'':' (variante del mismo silicio)')};
+    // El eje dice «7.6.7» por defecto (fortinet-reglas.js): lo que sale de otra tabla lo dice aqui.
+    if (fila.tabla) h.metodoDe={...(h.metodoDe||{}), bgpPeers:`router.bgp:neighbor (${tabla})`};
   }
 }
 
@@ -688,7 +696,8 @@ const PQC_POR_RN = {
 const pqcPorRn = (texto) => ({...PQC_FORTIOS, alcance:`Corre una versión posterior a la 7.6.1: ${texto}.`,
   urls:[texto.includes('7.6.7') ? 'https://docs.fortinet.com/document/fortigate/7.6.7/fortios-release-notes/' : 'https://docs.fortinet.com/document/fortigate/7.6.6/fortios-release-notes']});
 for (const m of MODELS) {
-  m.pqc = m.bgpDe ? PQC_FORTIOS : PQC_POR_RN[m.id] ? pqcPorRn(PQC_POR_RN[m.id]) : null;
+  // Primero su propio documento: el 400G, el 3000G y el 3500G tienen `bgpDe` de la tabla de 7.6.8.
+  m.pqc = PQC_POR_RN[m.id] ? pqcPorRn(PQC_POR_RN[m.id]) : m.bgpDe ? PQC_FORTIOS : null;
 }
 
 // ── PLATAFORMA POR MODELO: LO QUE EL MATRIX PUBLICA ADEMAS DEL RENDIMIENTO (2026-09-23) ──
@@ -764,15 +773,23 @@ const FICHAS_PLATAFORMA={
    `medios` con dos valores = puerto de medio compartido («Shared Port Pairs»): cuenta como
    UNO u OTRO, nunca como los dos a la vez. Los puertos de gestion y HA dedicados no entran. */
 const P=(n,vel,...medios)=>({n,vel,medios});
+/* EL TEXTO «INTERFACES» SALE DE ESTOS PUERTOS (2026-12-24). Estaba escrito a mano y quince series no
+   casaban con su ficha: el 1000F decia 4x100GE (tiene 2), el 1800F 2x100GE (tiene 4), el 200F 4 SFP (tiene
+   8). El motor nunca lo leyo —cuenta `puertos`—, pero lo enseñaban la ficha, el BOM, el portal y el
+   cotizador. Ahora solo el almacenamiento se conserva del texto. */
+const textoPuertos=(puertos)=>[...puertos].sort((a,b)=>b.vel-a.vel||a.medios.length-b.medios.length).map(({n,vel,medios})=>{
+  const par=medios[0]==='RJ45'&&medios.length>1;   // medio compartido: uno u otro
+  return `${n}${vel===1?' GE':`x${vel}GE`} ${par?`${medios.join('/')} compartidos`:medios[0]}`;
+}).join(' + ');
 const PUERTOS={
-  '30G':  {puertos:[P(4,1,'RJ45')],                         fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '40F':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '50G':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '60F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '70F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '70G':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '80F':  {puertos:[P(8,1,'RJ45'), P(2,1,'RJ45','SFP')],     fuente:'Product Matrix oct-2026 (Interfaces: 8x GE RJ45, 2x Shared Port Pairs)'},
-  '90G':  {puertos:[P(8,1,'RJ45'), P(2,10,'RJ45','SFP+')],   fuente:'Product Matrix oct-2026 (Interfaces: 8x GE RJ45, 2x 10GE Shared Port Pairs)'},
+  '30G':  {puertos:[P(4,1,'RJ45')],                         fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '40F':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '50G':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '60F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '70F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '70G':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '80F':  {puertos:[P(8,1,'RJ45'), P(2,1,'RJ45','SFP')],     fuente:'Product Matrix dic-2026 (Interfaces: 8x GE RJ45, 2x Shared Port Pairs)'},
+  '90G':  {puertos:[P(8,1,'RJ45'), P(2,10,'RJ45','SFP+')],   fuente:'Product Matrix dic-2026 (Interfaces: 8x GE RJ45, 2x 10GE Shared Port Pairs)'},
   '120G': {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+')], fuente:'ficha por serie FG-120G-DAT-R18-202607 (Hardware Specifications)'},
   /* 2026-12-14 (mejora 3 de la auditoria): las fichas por serie de la rama fuente/fortinet-datasheets
      traen la tabla «Interfaces and Modules» completa y limpia, asi que estos modelos dejan de ir a
@@ -780,22 +797,30 @@ const PUERTOS={
      entran, y donde la ficha cuenta las ranuras HA dentro del total (3000F: «16 (include 2x HA
      Slots)») se restan. Una ranura que la ficha publica como «25 GE SFP28 / 10 GE SFP+ / GE SFP»
      acepta cualquiera de esos medios, igual que un par compartido. La variante -1 es la misma
-     columna de la ficha. Quedan en null 100F y 200F (sin ficha) y los dos chasis modulares. */
+     columna de la ficha. Quedan en null los dos chasis modulares. */
+  // 100F y 200F (fuera de venta), de su unica ficha publicada, la coreana; el 100F cuenta 2 WAN, 1 DMZ y 12
+  // de switch, sin MGMT ni HA (transcritos el 2026-12-24).
+  '100F':  {puertos:[P(15,1,'RJ45'), P(4,1,'RJ45','SFP'), P(4,1,'SFP'), P(2,10,'SFP+')], fuente:'ficha por serie FortiGate 100F, edicion coreana (Interfaces y pedido)'},
+  '200F':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+')], fuente:'ficha por serie FortiGate 200F, edicion coreana (Interfaces y pedido)'},
   '200G':  {puertos:[P(8,1,'RJ45'), P(8,5,'RJ45'), P(4,1,'SFP'), P(8,10,'SFP+','SFP')], fuente:'ficha por serie FG-200G-DAT-R11-202607 (Interfaces and Modules)'},
   '400F':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(8,10,'SFP+')], fuente:'ficha por serie FG-400F-DAT-R22-202604 (Interfaces and Modules)'},
   '400G':  {puertos:[P(8,5,'RJ45'), P(16,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-400G-DAT-R04-202608 (Interfaces and Modules)'},
   '600F':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-600F-DAT-R23-202604 (Interfaces and Modules)'},
-  '700G':  {puertos:[P(8,1,'RJ45'), P(16,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-700G-DAT-R14-202608 (Interfaces and Modules)'},
+  // 700G: la tabla de su ficha rotula «GE RJ45», pero la leyenda del panel («8x 5/2.5/GE RJ45») y la
+  // «Ordering Information» («8 x 5G BASE-T RJ45») dan 5 GE (contrastado el 2026-12-24).
+  '700G':  {puertos:[P(8,5,'RJ45'), P(16,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-700G-DAT-R14-202608 (panel frontal y Ordering Information)'},
   '900G':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-900G-DAT-R22-202606 (Interfaces and Modules)'},
   '1000F': {puertos:[P(8,10,'RJ45'), P(16,10,'SFP+','SFP'), P(8,25,'SFP28','SFP+','SFP'), P(2,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-1000F-DAT-R17-202604 (Interfaces and Modules)'},
   '1200G': {puertos:[P(8,10,'RJ45'), P(12,10,'SFP+'), P(4,25,'SFP28','SFP+'), P(4,100,'QSFP28','QSFP+')], fuente:'folleto FG-1200G-PB-20260813 (Interfaces; cifras objetivo)'},
   '1800F': {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(12,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-1800F-DAT-R46-202604 (Interfaces and Modules)'},
   '2600F': {puertos:[P(16,10,'RJ45'), P(16,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-2600F-DAT-R29-202604 (Interfaces and Modules)'},
   '3000F': {puertos:[P(16,10,'RJ45'), P(14,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3000F-DAT-R26-202604 (Interfaces and Modules)'},
-  '3000G': {puertos:[P(16,10,'RJ45'), P(16,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3000G-DAT-R03-202604 (Interfaces and Modules)'},
+  // 3000G y 3500G: su tabla da 16 y 30 ranuras de 25 GE sin mas, y su «Ordering Information» aclara
+  // «including 14x ports, 2x HA ports» y «28x ports, 2x HA ports»: se restan, como en el 3000F (2026-12-24).
+  '3000G': {puertos:[P(16,10,'RJ45'), P(14,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3000G-DAT-R03-202604 (Interfaces and Modules y Ordering Information)'},
   '3200F': {puertos:[P(4,25,'SFP28','SFP+','SFP'), P(10,50,'SFP56','SFP28','SFP+','SFP'), P(4,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3200F-DAT-R20-202604 (Interfaces and Modules)'},
   '3500F': {puertos:[P(32,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3500F-DAT-R22-202604 (Interfaces and Modules)'},
-  '3500G': {puertos:[P(30,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+'), P(2,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3500G-DAT-R02-202604 (Interfaces and Modules)'},
+  '3500G': {puertos:[P(28,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+'), P(2,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3500G-DAT-R02-202604 (Interfaces and Modules y Ordering Information)'},
   '3700F': {puertos:[P(4,25,'SFP28','SFP+','SFP'), P(18,50,'SFP56','SFP28','SFP+'), P(4,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3700F-DAT-R20-202604 (Interfaces and Modules)'},
   '3800G': {puertos:[P(18,50,'SFP56','SFP28','SFP+','SFP'), P(6,200,'QSFP56','QSFP28','QSFP+'), P(4,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3800G-DAT-R07-202607 (Interfaces and Modules)'},
   '4200F': {puertos:[P(16,25,'SFP28','SFP+','SFP'), P(8,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-4200F-DAT-R35-202604 (Interfaces and Modules)'},
@@ -832,12 +857,16 @@ for (const m of MODELS) {
       aps:pl.aps, apsTun:pl.apsTun, switches:pl.switches, tokens:pl.tokens,
       formato:pl.formato||null,
       notasMatrix:pl.notas||{},
-      plataformaFuente:MATRIX_PLATAFORMA[baseId]?'Product Matrix oct-2026':`ficha por serie ${pl.ficha}`,
+      plataformaFuente:MATRIX_PLATAFORMA[baseId]?'Product Matrix dic-2026':`ficha por serie ${pl.ficha}`,
     });
   }
   const pu=PUERTOS[baseId||id]||PUERTOS[id];
   m.puertos=pu?pu.puertos:null;
   m.puertosFuente=pu?pu.fuente:null;
+  if(pu){
+    const ssd=/\+ ([^+]*SSD onboard)$/.exec(m.ifaces||'');
+    m.ifaces=textoPuertos(pu.puertos)+(ssd?` + ${ssd[1]}`:'');
+  }
   // Los dos chasis no se pueden cotizar como una linea: necesitan FIM, FPM, fuentes,
   // ventiladores y opticas, y este catalogo no trae ese configurador (F07).
   m.modular=/^(7081F|7121F)$/.test(id);
@@ -846,6 +875,23 @@ for (const m of MODELS) {
 // solo en las variantes -POE y el Matrix lo lista como variante: el SKU que este catalogo
 // cotiza (FG-80F / FG-81F) no tiene PoE. El rotulo era un dato falso con pinta de cierto.
 for (const m of MODELS) if (/^FortiGate 8[01]F$/.test(m.id)) m.seg=m.seg.replace(/\s*\+\s*PoE/i,'');
+
+// FORTISWITCH DEL 100F Y EL 200F (2026-12-24). Ni el Matrix ni una ficha vigente los lista, y su plataforma
+// queda en null; pero la Maximum Values Table si da `switch-controller.managed-switch`: 32 y 64, lo mismo
+// en 7.6.7, 7.6.8 y 8.0.2. Mismo doble anclaje. Solo rellena un hueco: nunca pisa lo del Matrix.
+const MVT_SWITCHES={
+  '100F': {switches:32, ancla:{policies:10000, tunGw:2000}},
+  '200F': {switches:64, ancla:{policies:10000, tunGw:2000}},
+};
+for (const [base, fila] of Object.entries(MVT_SWITCHES)) {
+  const m=MODELS.find((x)=>bareId(x.id)===base);
+  if (!m || m.switches!=null || Object.entries(fila.ancla).some(([k,v])=>m[k]!==v)) {
+    console.warn(`[fortinet] MVT_SWITCHES: ${base} ya no ancla o ya trae su tope; no se aplica.`);
+    continue;
+  }
+  m.switches=fila.switches;
+  m.metodoDe={...(m.metodoDe||{}), switches:`switch-controller.managed-switch (${MVT_FUENTE_768})`};
+}
 
 // ── LA «MAXIMUM VALUES TABLE» DE FORTIOS 8.0.2 (2026-11-11, mejora propuesta al cerrar el PR #166) ──
 // La misma API que la de 7.6.7, con los mismos 56 modelos y `version=8.0.2`, traida por
@@ -857,9 +903,11 @@ for (const m of MODELS) if (/^FortiGate 8[01]F$/.test(m.id)) m.seg=m.seg.replace
 //     lo mismo que en 7.6.7 en las 50 columnas que las dos listan. Los topes que el catalogo ya
 //     aplica valen tambien para 8.0: no hay nada que cambiar en ellos, y se dice en el supuesto.
 //   · 400G/401G, 3000G/3001G y 3500G/3501G, que la tabla de 7.6.7 imprimia con «-», en 8.0.2 SI
-//     estan: 1.000, 13.000 y 13.000 vecinos BGP. Sus dos anclas casan con el catalogo.
+//     estan: 1.000, 13.000 y 13.000 vecinos BGP. Desde el 2026-12-24 no son un dato de 8.0: la tabla
+//     de 7.6.8 da lo mismo y estan en MVT_LIMITES.
 //   · `switch-controller.managed-switch` sube en tres bases: 50G de 8 a 16, 200G de 64 a 96 y
-//     2600F de 196 a 300 (la guia «New Features» de 8.0 lo titula «Increase number of supported
+//     2600F de 196 a 300 (el Product Matrix de diciembre, R179, ya imprime 300 sin decir la version; la
+//     tabla de 7.6.8 sigue en 196, asi que con 7.6 manda 196. Leido el 2026-12-24) (la guia «New Features» de 8.0 lo titula «Increase number of supported
 //     switches»). El 7.6.7 de la misma tabla daba 8, 64 y 196, que es lo que el catalogo trae.
 //
 // Va aqui, tras los limites de plataforma, porque una de sus comprobaciones lee `switches`.
@@ -881,9 +929,6 @@ const MVT8_LIMITES={
   '50G':   {switches:16,     antes:{switches:8},   ancla:{policies:2000,   tunGw:200}},
   '200G':  {switches:96,     antes:{switches:64},  ancla:{policies:10000,  tunGw:2000}},
   '2600F': {switches:300,    antes:{switches:196}, ancla:{policies:100000, tunGw:20000}},
-  '400G':  {bgpPeers:1000,   antes:{bgpPeers:null}, ancla:{policies:30000,  tunGw:2000}},
-  '3000G': {bgpPeers:13000,  antes:{bgpPeers:null}, ancla:{policies:200000, tunGw:40000}},
-  '3500G': {bgpPeers:13000,  antes:{bgpPeers:null}, ancla:{policies:200000, tunGw:40000}},
 };
 for (const [base, fila] of Object.entries(MVT8_LIMITES)) {
   const m=MODELS.find((x)=>bareId(x.id)===base);
@@ -1564,4 +1609,4 @@ for (const x of FORTIEXTENDER.modelos) {
 }
 
 module.exports = { EOL_ANNOUNCED, MODELS, BUNDLES, CARE, LICENSES, HW_SKU, FUNCIONES, SERVICIOS_SDWAN, SDWAN_SERVICIO, EMS_LICENCIAS, SASE_USUARIOS, TERMINOS, MATRIX_LIMITES,
-  FICHAS_LIMITES, MATRIX_PLATAFORMA, FICHAS_PLATAFORMA, PUERTOS, FORTIOS, REANCLAJE, MVT_LIMITES, MVT8_LIMITES, FORTIEXTENDER };
+  FICHAS_LIMITES, MATRIX_PLATAFORMA, FICHAS_PLATAFORMA, PUERTOS, FORTIOS, REANCLAJE, MVT_LIMITES, MVT_SWITCHES, MVT8_LIMITES, FORTIEXTENDER };

@@ -854,7 +854,7 @@ function pintarControles(r) {
   opSsl.textContent = retirado ? `SSL-VPN en modo túnel — retirado en FortiOS ${s.software.fortiOS}` : 'SSL-VPN en modo túnel';
   $('fortiOSHint').innerHTML = s.software.fortiOS === '8.0'
     ? 'Con <b>FortiOS 8.0</b> se aplica lo que dicen las Release Notes de 8.0.2: solo compiten los modelos que soporta, <b>el modo túnel SSL-VPN no existe</b> y los modelos de 2 GB de RAM (40F, 50G, 60F) no admiten inspección proxy. '
-      + 'Y lo que su Maximum Values Table da distinto de la de 7.6.7: <b>más FortiSwitch gestionados</b> en las series 50G (16), 200G (96) y 2600F (300), y <b>vecinos BGP</b> para 400G, 3000G y 3500G. Políticas, túneles y el resto de vecinos BGP son los mismos; las cifras de rendimiento no se publican por versión.'
+      + 'Y lo que su Maximum Values Table da distinto de la de 7.6.7: <b>más FortiSwitch gestionados</b> en las series 50G (16), 200G (96) y 2600F (300). Políticas, túneles y vecinos BGP son los mismos; las cifras de rendimiento no se publican por versión.'
       + novedadesFortiOS(s.software.fortiOS)
     : retirado
     ? 'Decide qué funciones existen, no qué cifra aplica. En <b>7.6.3 o superior el modo túnel SSL-VPN ya no existe</b>: el acceso remoto se diseña con IPsec.'
@@ -1152,7 +1152,7 @@ function seccionesDe(r, m) {
       ['Túneles IPsec sitio a sitio / cliente', `${m.tunGw != null ? cifra(m.tunGw) : '—'} / ${m.tunCli != null ? cifra(m.tunCli) : '—'}`],
       ['SSL-VPN: usuarios / caudal', `${m.sslVpnUsers != null ? cifra(m.sslVpnUsers) : '—'} / ${m.sslVpn != null ? fmt(m.sslVpn) : '—'}`],
       ['Procesadores de seguridad', m.asic ? esc(m.asic) : '<span class="warn">sin dato publicado</span>'],
-      ['Interfaces', esc(m.ifaces), true],
+      ['Interfaces', esc(m.ifaces) + (m.puertos && !m.variante ? ' (puertos de datos; los dedicados a gestión y HA no se cuentan)' : ''), true],
       ['SKU de hardware', m.hwSku ? `<code>${esc(m.hwSku)}</code>` : '<span class="warn">Descontinuado — sin SKU nuevo</span>'],
       ['Precio de lista ref.', m.elp ? esc(m.elp) : 'Consultar distribuidor'],
     ] },

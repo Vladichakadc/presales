@@ -172,7 +172,7 @@ test('ningún workflow empuja con --force a una rama de transporte de nombre fij
     const fijas = texto.match(/git push --force[^\n]*\sfuente\/[\w-]+/g) || [];
     assert.deepStrictEqual(fijas, [], `${yml} pisa una rama fija`);
   }
-  for (const yml of ['traer-fortinet-matrix.yml', 'traer-juniper-matrix.yml', 'traer-fortinet-pendientes.yml']) {
+  for (const yml of ['traer-fortinet-matrix.yml', 'traer-fortinet-pendientes.yml']) {
     assert.match(fs.readFileSync(path.join(DIR, yml), 'utf8'), /rama="fuente\/[\w-]+-\$\(date -u \+%Y-%m-%d\)-\$GITHUB_RUN_ID"/, `${yml}: rama por corrida`);
   }
 });

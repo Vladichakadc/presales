@@ -100,12 +100,12 @@ test('los otros seis fabricantes no reciben un panel vacío: el texto libre se m
   assert.match(sec.nota, /no se puede contrastar la densidad/);
 
   // Fortinet usa `ifaces` en vez de `ports`: las dos claves valen, porque el catálogo las
-  // nombra distinto y eso es del catálogo, no del equipo. El 100F no trae puertos
-  // estructurados (su columna del Matrix se parte en varias líneas), así que es el que cae aquí.
-  const f100 = require('../server/seed/legacyData/fortinet.js').MODELS.find((m) => m.id === 'FortiGate 100F');
-  const s100 = FICHA.seccionPuertos(f100);
-  assert.strictEqual(s100.filas[0][0], 'Interfaces');
-  assert.strictEqual(s100.filas[0][1], f100.ifaces.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+  // nombra distinto y eso es del catálogo, no del equipo. El 7081F es un
+  // chasis modular y no trae puertos estructurados, así que es el que cae aquí.
+  const chasis = require('../server/seed/legacyData/fortinet.js').MODELS.find((m) => m.id === 'FortiGate 7081F');
+  const s7081 = FICHA.seccionPuertos(chasis);
+  assert.strictEqual(s7081.filas[0][0], 'Interfaces');
+  assert.strictEqual(s7081.filas[0][1], chasis.ifaces.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 });
 
 // Los puertos de Cisco (2026-10-21, contados de cada ficha para asignar los enlaces WAN) se pintan

@@ -833,12 +833,6 @@ sesión de Huawei abierta, o la app de GitHub para lanzar Actions). En orden de 
 
 ### Lo que queda abierto de las fichas Huawei (2026-10-06, cuarta entrega)
 
-- **`incluida: true` de `ROL_PIEZA` no hace nada** (visto el 2026-10-19). El ventilador FAN-240SN-B
-  del AR8700-8, el kit de rack y el cable de consola llevan esa marca, pero `piezasBom` no la lee y
-  salen «Se pide» (una prueba fija el ventilador en `pedir`). No se tocó: ninguna fuente del
-  catálogo dice si vienen con el chasis. **Cómo se cierra**: con la «Ordering Information» o el
-  configurador, decidir pieza a pieza si se pide o viene dentro, y quitar la marca muerta.
-
 La capacidad de la A800 E y el consumo del M1A y el M1D se cerraron con las páginas de producto
 de `e.huawei.com` (ver *Cerrado recientemente*). Lo que queda:
 
@@ -2050,20 +2044,6 @@ día (ver *Cerrado recientemente*). Queda lo que ninguna comprobación puede cer
   ficha oficial (los dominios de Juniper y Huawei están bloqueados aquí; van por Actions), o la guía
   deja de recomendar lo que el catálogo no cubre.
 
-## Vigilar: la vigilia del despliegue corre menos de lo programado (2026-10-29, PR #64)
-
-- **Lo medido.** `vigilia-despliegue.yml` se fusionó el 2026-10-28 a las 21:56 (hora de Bogotá; PR #59) con
-  `cron: '17,47 * * * *'`. Hasta el 2026-10-29 a las 05:47 tuvo **una sola corrida programada** (03:55) y la
-  manual de la fusión: unas 16 esperadas. Los programados semanales también llegan tarde (`vigia-fuentes`,
-  hasta 2 h; `limites`, ~1 h). GitHub avisa de que una corrida programada se retrasa o se descarta con carga, y
-  la primera tras crear el workflow puede tardar.
-- **Lo que significa.** El aviso de la vigilia puede llegar horas después de los 90 min, no a los 90. Sigue
-  llegando: lo que antes no avisaba nada ahora avisa tarde.
-- **Lo que lo cerraría, si se confirma.** Medirlo otra vez el 2026-11-05 (`gh api
-  repos/Vladichakadc/presales/actions/workflows/vigilia-despliegue.yml/runs`). Si siguen faltando más de la
-  mitad, darle un reloj que no sea el de GitHub: una tarea programada fuera de Actions que lance la vigilia
-  con `workflow_dispatch` (ver *Mejoras propuestas sin decidir* en `RELEVO.md`). Lo decide el dueño.
-
 ## Limpieza
 
 11. **Nada abierto.** Los cuatro puntos que vivían aquí (el sufijo `-v3_1`, el conjunto
@@ -2215,9 +2195,6 @@ enlace XGS-PON, el túnel de Secure Access por sentido, el mGig del MX95/MX105 y
 - **El «breakout» 4x10G** de los QSFP de 40G no se modela: la ficha del 12X4QC dice que no va en
   SD-WAN, y en el C8570-G2 la guía de configuración lo documenta en la bahía 2 (en 40G), pero pide un
   cable o una óptica de breakout que el catálogo no trae.
-- **Un puerto mGig de los C8111/C8121-G2-MX admite 1G**: sigue siendo el supuesto de la norma
-  802.3bz (`velMinSupuesto`); su ficha y su guía de instalación solo dan la velocidad máxima (los
-  LED de la guía no dicen la velocidad). En el MX95/MX105 ya tiene fuente.
 - **Las ópticas son las del catálogo**: si ninguna llega al tramo (una ZR de 100G, un BiDi, una
   1000BASE-EX), la línea va «consultar» y el equipo no se aparta. Ampliar el catálogo pide la ficha
   de la familia y, para Meraki, que su guía la dé para el equipo.
@@ -2240,6 +2217,10 @@ enlace XGS-PON, el túnel de Secure Access por sentido, el mGig del MX95/MX105 y
   avisa de que el caudal optimizado no tiene cifra.
 
 ## Abierto: criptografía post-cuántica sin documento (2026-10-27, revisado el mismo día)
+
+**Vuelto a mirar el 2026-12-24 (PR #235), sin cambios**: las notas de FortiOS 7.6.8 y 8.0.2 siguen sin nombrar el
+FWF-50G-5G-II, el Feature Explorer de Juniper no añade equipos y ninguna edición de diciembre de Aruba, Meraki,
+Nokia ni Huawei la nombra en los que faltan.
 
 La ficha (y el Comparador) dicen «no consta» donde ningún documento oficial traído dice que el
 equipo la traiga. Lo que queda, y por qué:

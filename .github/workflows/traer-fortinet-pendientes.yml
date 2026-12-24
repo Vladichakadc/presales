@@ -214,7 +214,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Lo traido, frente a su copia anterior: comparar-fuente.yml, el mismo para los cuatro transportes.
+  # Lo traido, frente a su copia anterior: comparar-fuente.yml, el mismo para los tres transportes.
   # Corre aparte de `traer`, que es el que empuja, y solo con lectura.
   comparar:
     needs: traer
