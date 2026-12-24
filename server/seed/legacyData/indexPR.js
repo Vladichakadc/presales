@@ -154,7 +154,7 @@ nokia:[
   {model:'7750 SR-1x-48D',ser:'7750 SR-1x',seg:'PE / Edge alta densidad',ports:'48x400GE QSFP-DD o 192x100GE · 2U',protos:'SR-MPLS, SRv6, EVPN, FlexE'},
   {model:'7750 SR-1x-92S',ser:'7750 SR-1x',seg:'PE / Edge multiservicio',ports:'12x400GE + 80x100GE SFP-DD · 2U',protos:'SR-MPLS, SRv6, EVPN, FlexE'},
 ],
-// elp verificado contra "2026Q3 Main Price list_AMER_FINAL_EFF 080326.xlsx" (Fortinet AMER price list oficial). cotizadorCatalog.js gana en el merge final para modelos que matchean por nombre; se corrige aquí también para no dejar cifras contradictorias entre archivos.
+// elp verificado contra "2026Q3 Main Price list_AMER_FINAL_EFF 080326.xlsx" (Fortinet AMER price list oficial). Son cifras de agosto que NO se sirven: las vigentes (2026Q4 Mid, 07-dic-2026) las pone cotizadorCatalog.js, que gana en el merge para los modelos que casan por nombre. Un equipo que sale de la lista pasa aquí a «Descontinuado (EOL)», o esta cifra reaparece (test/fortinet-precios-servidos.test.js).
 fortinet:[
   {model:'FortiGate 30G',seg:'SOHO / Teletrabajo',ifaces:'4 GE',elp:'~ $634'},
   {model:'FortiGate 50G',seg:'SOHO / Sucursal peq',ifaces:'5 GE',elp:'~ $994'},
@@ -171,7 +171,7 @@ fortinet:[
   {model:'FortiGate 200F',seg:'Sucursal grande',ifaces:'16 GE + 4x10GE',elp:'Descontinuado (EOL)'},
   {model:'FortiGate 400F',seg:'Campus / Agregación',ifaces:'8 GE + 8 SFP + 8x10GE',elp:'~ $17,570'},
   {model:'FortiGate 600F',seg:'Campus / DC Edge',ifaces:'4x25GE + 16x10GE',elp:'Descontinuado (EOL)'},
-  {model:'FortiGate 1000F',seg:'DC Edge',ifaces:'4x100GE + 16x25GE + 16x10GE',elp:'~ $61,318'},
+  {model:'FortiGate 1000F',seg:'DC Edge',ifaces:'4x100GE + 16x25GE + 16x10GE',elp:'Descontinuado (EOL)'},
   {model:'FortiGate 1800F',seg:'DC / Enterprise',ifaces:'4x100GE + 16x25GE + 16x10GE',elp:'~ $65,843'},
   {model:'FortiGate 2600F',seg:'DC / Carrier',ifaces:'4x100GE + 16x25GE + 16x10GE',elp:'~ $86,420'},
   {model:'FortiGate 3000F',seg:'Carrier grade',ifaces:'4x400GE + 4x100GE + 16x25GE',elp:'~ $129,596'},
