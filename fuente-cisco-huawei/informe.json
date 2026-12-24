@@ -1,0 +1,17 @@
+[
+  {
+    "archivo": "huawei-ar631i-lte4ea-ds.pdf",
+    "para": "HUAWEI",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/d7261efa221b44029e9a9fbe8e1c4e25/M3T1A590N1311276635317948464/Huawei%20NetEngine%20AR631I-LTE4EA%20Enterprise%20Routers%20Datasheet.pdf",
+        "status": 200,
+        "bytes": 324107,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  }
+]
