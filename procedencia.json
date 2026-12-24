@@ -1,0 +1,129 @@
+{
+ "AR617": {
+  "front": "AR617-front.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR617-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 1 — «NetEngine AR617». La ficha publica una sola vista de este modelo, la de los puertos y la toma de 12 V DC, que en sus hermanos de dos vistas es la trasera. Resolución nativa del documento, 1082 px de ancho"
+ },
+ "AR611W": {
+  "rear": "AR611W-rear.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR611W-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 1 — «NetEngine AR611W». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Resolución nativa del documento, 252 px de ancho",
+  "front": "AR611W-front.png"
+ },
+ "AR611-LTE4EA": {
+  "front": "AR611-LTE4EA-front.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR611-LTE4EA-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611-LTE4EA». La ficha publica una sola vista de este modelo, la de la tapa con las antenas: no enseña los puertos. Resolución nativa del documento, 245 px de ancho"
+ },
+ "AR617-LTE4EA": {
+  "front": "AR617-LTE4EA-front.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR617-LTE4EA-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR617-LTE4EA». La ficha publica una sola vista de este modelo, la de los puertos y la toma de 12 V DC, que en sus hermanos de dos vistas es la trasera. Resolución nativa del documento, 1280 px de ancho"
+ },
+ "AR611W-LTE6EA": {
+  "front": "AR611W-LTE6EA-front.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR611W-LTE6EA-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611W-LTE6EA». La ficha publica una sola vista de este modelo, la de los indicadores con las cuatro antenas: no enseña los puertos. Resolución nativa del documento, 254 px de ancho"
+ },
+ "AR617VW": {
+  "rear": "AR617VW-rear.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR617VW-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR617VW». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Resolución nativa del documento, 268 px de ancho",
+  "front": "AR617VW-front.png"
+ },
+ "AR617VW-LTE4EA": {
+  "rear": "AR617VW-LTE4EA-rear.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR617VW-LTE4EA-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR617VW-LTE4EA / NetEngine AR617VW-LTE4*». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Resolución nativa del documento, 1280 px de ancho",
+  "front": "AR617VW-LTE4EA-front.png"
+ },
+ "AR611E": {
+  "rear": "AR611E-rear.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR611E-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611E». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR611. Resolución nativa del documento, 271 px de ancho",
+  "front": "AR611E-front.png"
+ },
+ "AR611E-LTE4EA": {
+  "front": "AR611E-LTE4EA-front.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR611E-LTE4EA-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 2 — «NetEngine AR611E-LTE4EA». La ficha publica una sola vista de este modelo, la de la tapa con las antenas: no enseña los puertos. Es el mismo dibujo que la ficha pone en el AR611-LTE4EA. Resolución nativa del documento, 245 px de ancho"
+ },
+ "AR611EW": {
+  "rear": "AR611EW-rear.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR611EW-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR611EW». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR611W. Resolución nativa del documento, 252 px de ancho",
+  "front": "AR611EW-front.png"
+ },
+ "AR617E-LTE4EA": {
+  "front": "AR617E-LTE4EA-front.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR617E-LTE4EA-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR617E-LTE4EA». La ficha publica una sola vista de este modelo, la de la tapa con las antenas: no enseña los puertos. Es el mismo dibujo que la ficha pone en el AR611-LTE4EA. Resolución nativa del documento, 245 px de ancho"
+ },
+ "AR617EVW": {
+  "rear": "AR617EVW-rear.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR617EVW-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR617EVW». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR617VW. Resolución nativa del documento, 268 px de ancho",
+  "front": "AR617EVW-front.png"
+ },
+ "AR617EVW-LTE4EA": {
+  "rear": "AR617EVW-LTE4EA-rear.png",
+  "tamano": "38,0 × 240,0 × 161,5 mm (Al × An × Fo)",
+  "captura": "AR617EVW-LTE4EA-captura.png",
+  "fuente": "Datasheet NetEngine AR610 Series (R26C00), p. 3 — «NetEngine AR617EVW-LTE4EA». La celda trae dos vistas sin rotular: la trasera es la de la toma de 12 V DC y los puertos; la frontal, la otra. Es el mismo dibujo que la ficha pone en el AR617VW-LTE4EA. Resolución nativa del documento, 1280 px de ancho",
+  "front": "AR617EVW-LTE4EA-front.png"
+ },
+ "AR651W": {
+  "front": "AR651W-front.png",
+  "tamano": "44,0 × 300,0 × 220,3 mm (Al × An × Fo)",
+  "captura": "AR651W-captura.png",
+  "fuente": "Datasheet NetEngine AR650 Series (20250810-v3), p. 1 — «NetEngine AR651W». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 616 px de ancho"
+ },
+ "AR651EW": {
+  "front": "AR651EW-front.png",
+  "tamano": "44,0 × 300,0 × 220,3 mm (Al × An × Fo)",
+  "captura": "AR651EW-captura.png",
+  "fuente": "Datasheet NetEngine AR650 Series (20250810-v3), p. 1 — «NetEngine AR651EW». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 565 px de ancho"
+ },
+ "AR657W": {
+  "front": "AR657W-front.png",
+  "tamano": "44,0 × 300,0 × 220,3 mm (Al × An × Fo)",
+  "captura": "AR657W-captura.png",
+  "fuente": "Datasheet NetEngine AR650 Series (20250810-v3), p. 2 — «NetEngine AR657W». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 638 px de ancho"
+ },
+ "AR5710-S8T1XWE": {
+  "front": "AR5710-S8T1XWE-front.png",
+  "tamano": "43,6 × 321 × 210 mm (Al × An × Fo)",
+  "captura": "AR5710-S8T1XWE-captura.png",
+  "fuente": "Data Sheet NetEngine AR5710-S Series (R25C10), p. 4 — «NetEngine AR5710-S8T1XWE***». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 501 px de ancho"
+ },
+ "AR5710-S8TWDSE-LTE4EA": {
+  "front": "AR5710-S8TWDSE-LTE4EA-front.png",
+  "tamano": "43,6 × 321 × 210 mm (Al × An × Fo)",
+  "captura": "AR5710-S8TWDSE-LTE4EA-captura.png",
+  "fuente": "Data Sheet NetEngine AR5710-S Series (R25C10), p. 4 — «NetEngine AR5710-S8TWDSE-LTE4EA***». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 525 px de ancho"
+ },
+ "AR5710-S8P1XDSE-2LTE4EA": {
+  "front": "AR5710-S8P1XDSE-2LTE4EA-front.png",
+  "tamano": "43,6 × 321 × 210 mm (Al × An × Fo)",
+  "captura": "AR5710-S8P1XDSE-2LTE4EA-captura.png",
+  "fuente": "Data Sheet NetEngine AR5710-S Series (R25C10), p. 4 — «NetEngine AR5710-S8P1XDSE-2LTE4EA***». Cara de puertos, la única que publica la ficha. Resolución nativa del documento, 540 px de ancho"
+ },
+ "AR631I-LTE4EA": {
+  "front": "AR631I-LTE4EA-front.png",
+  "captura": "AR631I-LTE4EA-captura.png",
+  "fuente": "Data Sheet NetEngine AR631I-LTE4EA (28-sep-2026), p. 1 — «AR631I-LTE4EA». Cara de puertos, la única que publica la ficha; la placa del dibujo no se lee a esta resolución. Resolución nativa del documento, 283 px de ancho",
+  "tamano": "44 × 150 × 133 mm (Al × An × Fo)"
+ }
+}
