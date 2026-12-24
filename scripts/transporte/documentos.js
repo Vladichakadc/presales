@@ -816,6 +816,11 @@ module.exports = [
   ] },
   { archivo: 'huawei-ar502h-v2-ds.pdf', tipo: 'pdf', para: 'HUAWEI', urls: [],
     descubrir: { de: 'huawei-ar502h-v2-documento.html', material: 'Material/4cca978bb8e74d2390504b091884b299/' } },
+  // La ficha del AR631I-LTE4EA (2026-12-24): se leyo con Firecrawl al darlo de alta (PR #226) y nunca hubo copia;
+  // hace falta el PDF para recortar su figura y para que el vigia parta de una huella leida.
+  { archivo: 'huawei-ar631i-lte4ea-ds.pdf', tipo: 'pdf', para: 'HUAWEI', urls: [
+    'https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/d7261efa221b44029e9a9fbe8e1c4e25/M3T1A590N1311276635317948464/Huawei%20NetEngine%20AR631I-LTE4EA%20Enterprise%20Routers%20Datasheet.pdf',
+  ] },
   { archivo: 'huawei-ar6700v-l-documento.html', tipo: 'html', para: 'HUAWEI', debeContener: '38fc9bf1621e4da1be2124f1a0682d46', urls: [
     'https://e.huawei.com/en/documents/products/enterprise-network/38fc9bf1621e4da1be2124f1a0682d46',
   ] },

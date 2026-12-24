@@ -391,8 +391,11 @@ const PSU_SEGUNDA = {
      «100BASE-TX, 1000BASE-T, and 2500BASE_T», y el C8355-G2 hasta «5000BASE-T»); en el MX95 y el
      MX105, la página «WAN Behavior on MX75/85/95/105» de documentation.meraki.com (tabla de LED de
      los RJ-45: «Slow link… 10/100 Mbps, 1Gbps for MX95/105»; «Full speed… 2.5 Gbps for MX95/105»,
-     leída el 2026-10-27). En los C8111/C8121-G2-MX sigue siendo la norma 802.3bz, supuesto
-     declarado (`velMinSupuesto`): su ficha y su guía de instalación solo dan la velocidad máxima.
+     leída el 2026-10-27); y en los C8111/C8121-G2-MX, su guía de instalación, que hasta el
+     2026-11-09 solo daba la máxima (era un supuesto, `velMinSupuesto`): «WAN / Internet port… a
+     link speed of 2.5Gbps… When established at 1Gbps or less, the green LED is not lit», leída el
+     2026-12-24. Por supuesto de la 802.3bz quedan solo los 4 LAN del
+     C8355-G2-MX, que nunca reciben un enlace WAN.
      Un SFP+ que la ficha da «no reducible a 1G» (ASR) no lleva velMin.
    · Fuentes, por familia: fichas de las series 8100 a 8600 («Interfaces and slots»), de los
      Catalyst 8200 («four built-in Ethernet WAN ports: two SFP and two RJ45»), 8300 («6 built-in
@@ -403,7 +406,7 @@ const PSU_SEGUNDA = {
 const G = (n, vel, medios, uso, extra) => ({n, vel, medios, uso, ...(extra || {})});
 const RJ = (n, uso, vel = 1, extra) => G(n, vel, ['RJ45'], uso, extra);
 const MGIG = (n, vel, uso) => G(n, vel, ['RJ45'], uso, {velMin:1, mgig:true});
-const MGIG_MX = (n, vel, uso) => G(n, vel, ['RJ45'], uso, {velMin:1, mgig:true, velMinSupuesto:true});
+const MGIG_SUP = (n, vel, uso) => G(n, vel, ['RJ45'], uso, {velMin:1, mgig:true, velMinSupuesto:true});
 const COMBO = (n, uso) => G(n, 1, ['RJ45', 'SFP'], uso);
 const SFP1 = (n, uso) => G(n, 1, ['SFP'], uso);
 const SFPP = (n, uso, dual = true) => G(n, 10, ['SFP+'], uso, dual ? {velMin:1} : null);
@@ -468,9 +471,9 @@ const PUERTOS = {
   'Meraki MX85': [SFP1(2, 'WAN'), RJ(2, 'WAN'), RJ(8, 'LAN'), SFP1(2, 'LAN')],
   'Meraki MX95': MX95, 'Meraki MX105': MX95,
   'Meraki MX250': MX250, 'Meraki MX450': MX250,
-  'Cisco Secure Router C8111-G2-MX': [MGIG_MX(2, 2.5, 'WAN'), RJ(4, 'LAN')],
-  'Cisco Secure Router C8121-G2-MX': [MGIG_MX(2, 2.5, 'WAN'), RJ(10, 'LAN')],
-  'Cisco Secure Router C8355-G2-MX': [SFPP(2, 'WAN'), SFPP(2, 'LAN/WAN'), MGIG_MX(4, 5, 'LAN'), RJ(2, 'LAN')],
+  'Cisco Secure Router C8111-G2-MX': [MGIG(2, 2.5, 'WAN'), RJ(4, 'LAN')],
+  'Cisco Secure Router C8121-G2-MX': [MGIG(2, 2.5, 'WAN'), RJ(10, 'LAN')],
+  'Cisco Secure Router C8355-G2-MX': [SFPP(2, 'WAN'), SFPP(2, 'LAN/WAN'), MGIG_SUP(4, 5, 'LAN'), RJ(2, 'LAN')],
   'Cisco Secure Router C8455-G2-MX': [SFP28(2, 'WAN'), SFPP(2, 'LAN/WAN'), SFP1(8, 'LAN')],
 };
 // Enlaces WAN que el equipo admite a la vez, donde la ficha lo dice: Meraki «# of WAN uplinks» (MX75

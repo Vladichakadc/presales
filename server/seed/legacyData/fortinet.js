@@ -602,12 +602,14 @@ for (const m of MODELS) {
 // Fuera de la tabla, a proposito:
 //   - 3800G: la MVT 7.6.7 da 200.000 politicas y el Product Matrix de octubre 400.000. Un
 //     ancla contradice: no se aplica (su 13.000 de BGP no se toma).
-//   - 400G, 3000G y 3500G: la tabla de 7.6.7 imprime «-» en todas sus filas (no los lista en
-//     esa version). Quedan sin dato, no con el de otra version.
+//   - 400G, 3000G y 3500G no estaban: la tabla de 7.6.7 imprime «-» en todas sus filas. La de 7.6.8
+//     SI los da (2026-12-24, corrida del transporte a fuente/diciembre-5-2026-12-24), con sus dos anclas
+//     en su sitio, y entran con su propia version (`tabla`). En las demas columnas, 7.6.8 repite 7.6.7.
 //   - 7081F y 7121F: la tabla no los lista.
 // Las variantes con disco (31G, 61F, 401F...) heredan de su base por `hermanasDe`, y la
 // propia respuesta lo confirma: cada variante da exactamente lo mismo que su base en BGP.
 const MVT_FUENTE='Maximum Values Table, FortiOS 7.6.7';
+const MVT_FUENTE_768='Maximum Values Table, FortiOS 7.6.8';
 const MVT_LIMITES={
   '30G':   {bgpPeers:1000,  ancla:{policies:2000,   tunGw:200}},
   '40F':   {bgpPeers:1000,  ancla:{policies:2000,   tunGw:200}},
@@ -623,14 +625,17 @@ const MVT_LIMITES={
   '200G':  {bgpPeers:1000,  ancla:{policies:10000,  tunGw:2000}},
   '400F':  {bgpPeers:1000,  ancla:{policies:10000,  tunGw:2000}},
   '600F':  {bgpPeers:1000,  ancla:{policies:30000,  tunGw:2000}},
+  '400G':  {bgpPeers:1000,  ancla:{policies:30000,  tunGw:2000}, tabla:MVT_FUENTE_768},
   '700G':  {bgpPeers:1000,  ancla:{policies:30000,  tunGw:2000}},
   '900G':  {bgpPeers:1000,  ancla:{policies:50000,  tunGw:2000}},
   '1000F': {bgpPeers:5000,  ancla:{policies:100000, tunGw:20000}},
   '1800F': {bgpPeers:5000,  ancla:{policies:100000, tunGw:20000}},
   '2600F': {bgpPeers:5000,  ancla:{policies:100000, tunGw:20000}},
   '3000F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
+  '3000G': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}, tabla:MVT_FUENTE_768},
   '3200F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
   '3500F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
+  '3500G': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}, tabla:MVT_FUENTE_768},
   '3700F': {bgpPeers:13000, ancla:{policies:200000, tunGw:40000}},
   '4200F': {bgpPeers:13000, ancla:{policies:400000, tunGw:40000}},
   '4400F': {bgpPeers:13000, ancla:{policies:400000, tunGw:40000}},
@@ -640,16 +645,19 @@ for (const m of MODELS) { m.bgpPeers=null; m.bgpDe=null; }
 for (const [base, fila] of Object.entries(MVT_LIMITES)) {
   const m=MODELS.find((x)=>bareId(x.id)===base);
   if (!m) { console.warn(`[fortinet] MVT_LIMITES declara "${base}" y no hay tal modelo`); continue; }
+  const tabla=fila.tabla||MVT_FUENTE;
   const discrepan=Object.entries(fila.ancla).filter(([k,v])=>m[k]!==v);
   if (discrepan.length) {
-    console.warn(`[fortinet] la ${MVT_FUENTE} ya no casa con el catalogo en ${base} (${discrepan.map(([k])=>k).join(', ')}): `
+    console.warn(`[fortinet] la ${tabla} ya no casa con el catalogo en ${base} (${discrepan.map(([k])=>k).join(', ')}): `
       +'no se aplica. Volver a traer la tabla antes de confiar en sus vecinos BGP.');
     continue;
   }
   for (const h of [m].concat(hermanasDe(m))) {
     if (h.bgpDe) continue;
     h.bgpPeers=fila.bgpPeers;
-    h.bgpDe={modelo:base, fuente:MVT_FUENTE+(h===m?'':' (variante del mismo silicio)')};
+    h.bgpDe={modelo:base, fuente:tabla+(h===m?'':' (variante del mismo silicio)')};
+    // El eje dice «7.6.7» por defecto (fortinet-reglas.js): lo que sale de otra tabla lo dice aqui.
+    if (fila.tabla) h.metodoDe={...(h.metodoDe||{}), bgpPeers:`router.bgp:neighbor (${tabla})`};
   }
 }
 
@@ -688,7 +696,8 @@ const PQC_POR_RN = {
 const pqcPorRn = (texto) => ({...PQC_FORTIOS, alcance:`Corre una versión posterior a la 7.6.1: ${texto}.`,
   urls:[texto.includes('7.6.7') ? 'https://docs.fortinet.com/document/fortigate/7.6.7/fortios-release-notes/' : 'https://docs.fortinet.com/document/fortigate/7.6.6/fortios-release-notes']});
 for (const m of MODELS) {
-  m.pqc = m.bgpDe ? PQC_FORTIOS : PQC_POR_RN[m.id] ? pqcPorRn(PQC_POR_RN[m.id]) : null;
+  // Primero su propio documento: el 400G, el 3000G y el 3500G tienen `bgpDe` de la tabla de 7.6.8.
+  m.pqc = PQC_POR_RN[m.id] ? pqcPorRn(PQC_POR_RN[m.id]) : m.bgpDe ? PQC_FORTIOS : null;
 }
 
 // ── PLATAFORMA POR MODELO: LO QUE EL MATRIX PUBLICA ADEMAS DEL RENDIMIENTO (2026-09-23) ──
@@ -847,6 +856,23 @@ for (const m of MODELS) {
 // cotiza (FG-80F / FG-81F) no tiene PoE. El rotulo era un dato falso con pinta de cierto.
 for (const m of MODELS) if (/^FortiGate 8[01]F$/.test(m.id)) m.seg=m.seg.replace(/\s*\+\s*PoE/i,'');
 
+// FORTISWITCH DEL 100F Y EL 200F (2026-12-24). Ni el Matrix ni una ficha vigente los lista, y su plataforma
+// queda en null; pero la Maximum Values Table si da `switch-controller.managed-switch`: 32 y 64, lo mismo
+// en 7.6.7, 7.6.8 y 8.0.2. Mismo doble anclaje. Solo rellena un hueco: nunca pisa lo del Matrix.
+const MVT_SWITCHES={
+  '100F': {switches:32, ancla:{policies:10000, tunGw:2000}},
+  '200F': {switches:64, ancla:{policies:10000, tunGw:2000}},
+};
+for (const [base, fila] of Object.entries(MVT_SWITCHES)) {
+  const m=MODELS.find((x)=>bareId(x.id)===base);
+  if (!m || m.switches!=null || Object.entries(fila.ancla).some(([k,v])=>m[k]!==v)) {
+    console.warn(`[fortinet] MVT_SWITCHES: ${base} ya no ancla o ya trae su tope; no se aplica.`);
+    continue;
+  }
+  m.switches=fila.switches;
+  m.metodoDe={...(m.metodoDe||{}), switches:`switch-controller.managed-switch (${MVT_FUENTE_768})`};
+}
+
 // ── LA «MAXIMUM VALUES TABLE» DE FORTIOS 8.0.2 (2026-11-11, mejora propuesta al cerrar el PR #166) ──
 // La misma API que la de 7.6.7, con los mismos 56 modelos y `version=8.0.2`, traida por
 // `traer-cisco-huawei.yml` (corrida 43099163600, rama fuente/fex-fortios8-2026-11-11,
@@ -857,9 +883,11 @@ for (const m of MODELS) if (/^FortiGate 8[01]F$/.test(m.id)) m.seg=m.seg.replace
 //     lo mismo que en 7.6.7 en las 50 columnas que las dos listan. Los topes que el catalogo ya
 //     aplica valen tambien para 8.0: no hay nada que cambiar en ellos, y se dice en el supuesto.
 //   · 400G/401G, 3000G/3001G y 3500G/3501G, que la tabla de 7.6.7 imprimia con «-», en 8.0.2 SI
-//     estan: 1.000, 13.000 y 13.000 vecinos BGP. Sus dos anclas casan con el catalogo.
+//     estan: 1.000, 13.000 y 13.000 vecinos BGP. Desde el 2026-12-24 no son un dato de 8.0: la tabla
+//     de 7.6.8 da lo mismo y estan en MVT_LIMITES.
 //   · `switch-controller.managed-switch` sube en tres bases: 50G de 8 a 16, 200G de 64 a 96 y
-//     2600F de 196 a 300 (la guia «New Features» de 8.0 lo titula «Increase number of supported
+//     2600F de 196 a 300 (el Product Matrix de diciembre, R179, ya imprime 300 sin decir la version; la
+//     tabla de 7.6.8 sigue en 196, asi que con 7.6 manda 196. Leido el 2026-12-24) (la guia «New Features» de 8.0 lo titula «Increase number of supported
 //     switches»). El 7.6.7 de la misma tabla daba 8, 64 y 196, que es lo que el catalogo trae.
 //
 // Va aqui, tras los limites de plataforma, porque una de sus comprobaciones lee `switches`.
@@ -881,9 +909,6 @@ const MVT8_LIMITES={
   '50G':   {switches:16,     antes:{switches:8},   ancla:{policies:2000,   tunGw:200}},
   '200G':  {switches:96,     antes:{switches:64},  ancla:{policies:10000,  tunGw:2000}},
   '2600F': {switches:300,    antes:{switches:196}, ancla:{policies:100000, tunGw:20000}},
-  '400G':  {bgpPeers:1000,   antes:{bgpPeers:null}, ancla:{policies:30000,  tunGw:2000}},
-  '3000G': {bgpPeers:13000,  antes:{bgpPeers:null}, ancla:{policies:200000, tunGw:40000}},
-  '3500G': {bgpPeers:13000,  antes:{bgpPeers:null}, ancla:{policies:200000, tunGw:40000}},
 };
 for (const [base, fila] of Object.entries(MVT8_LIMITES)) {
   const m=MODELS.find((x)=>bareId(x.id)===base);
@@ -1564,4 +1589,4 @@ for (const x of FORTIEXTENDER.modelos) {
 }
 
 module.exports = { EOL_ANNOUNCED, MODELS, BUNDLES, CARE, LICENSES, HW_SKU, FUNCIONES, SERVICIOS_SDWAN, SDWAN_SERVICIO, EMS_LICENCIAS, SASE_USUARIOS, TERMINOS, MATRIX_LIMITES,
-  FICHAS_LIMITES, MATRIX_PLATAFORMA, FICHAS_PLATAFORMA, PUERTOS, FORTIOS, REANCLAJE, MVT_LIMITES, MVT8_LIMITES, FORTIEXTENDER };
+  FICHAS_LIMITES, MATRIX_PLATAFORMA, FICHAS_PLATAFORMA, PUERTOS, FORTIOS, REANCLAJE, MVT_LIMITES, MVT_SWITCHES, MVT8_LIMITES, FORTIEXTENDER };

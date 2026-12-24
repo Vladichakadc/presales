@@ -5,7 +5,7 @@
 - **Cuenta:** vladichakadc (sesión de Claude Code en la nube)
 - **Estado:** reservado
 - **Actualizado:** 2026-12-24 16:14
-- **Archivos que toca:** scripts/transporte/documentos.js, server/seed/legacyData/fuentes.js, server/seed/legacyData/fuentes.lock.json, server/seed/legacyData/fortinet.js, server/seed/legacyData/huawei.js
+- **Archivos que toca:** scripts/transporte/documentos.js, server/seed/legacyData/fuentes.js, server/seed/legacyData/fuentes.lock.json, server/seed/legacyData/fortinet.js, server/seed/legacyData/huawei.js, server/seed/legacyData/cisco.js, server/seed/legacyData/mikrotikPruebas.js, scripts/contrastar-matrix.js, public/data/huawei-vistas-equipos.json, scripts/figuras-huawei.lock.json, scripts/importar-figuras-huawei.js, public/datasheets/sd-branch-design-vsg.pdf, public/js/dimensionador-fortinet-fortigate.js, public/dimensionador-fortinet-fortigate.html
 - **Siguiente paso:** Traer los documentos por Actions y contrastar
 
 ## Encargo del dueño

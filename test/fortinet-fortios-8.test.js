@@ -135,9 +135,9 @@ const mod = (id) => F.MODELS.find((m) => m.id === `FortiGate ${id}`);
 const en = (r, id) => [r.recomendacion, ...(r.elegibles || []), ...(r.candidatos || [])].map((c) => c && c.modelo).find((m) => m && m.id === `FortiGate ${id}`)
   || (r.descartados || []).map((d) => d.modelo).find((m) => m.id === `FortiGate ${id}`);
 
-test('MVT 8.0.2: son doce modelos, cada fila ancla con el catálogo y no pisa los campos de 7.6', () => {
+test('MVT 8.0.2: son seis modelos, cada fila ancla con el catálogo y no pisa los campos de 7.6', () => {
   const con = F.MODELS.filter((m) => m.porVersion && m.porVersion['8.0']).map((m) => m.id.replace('FortiGate ', '')).sort();
-  assert.deepStrictEqual(con, ['200G', '201G', '2600F', '2601F', '3000G', '3001G', '3500G', '3501G', '400G', '401G', '50G', '51G']);
+  assert.deepStrictEqual(con, ['200G', '201G', '2600F', '2601F', '50G', '51G']);
   for (const [base, fila] of Object.entries(F.MVT8_LIMITES)) {
     const m = mod(base);
     for (const [k, v] of Object.entries({ ...fila.ancla, ...fila.antes })) assert.strictEqual(m[k], v, `${base}.${k}`);
@@ -146,8 +146,9 @@ test('MVT 8.0.2: son doce modelos, cada fila ancla con el catálogo y no pisa lo
   // Lo de 7.6 sigue en el modelo: el dato de 8.0 va aparte.
   assert.strictEqual(mod('50G').switches, 8);
   assert.strictEqual(mod('200G').switches, 64);
+  // El Matrix de diciembre (R179) imprime 300 sin versión; la tabla de 7.6.8 sigue en 196 (2026-12-24).
   assert.strictEqual(mod('2600F').switches, 196);
-  assert.strictEqual(mod('400G').bgpPeers, null);
+  assert.strictEqual(mod('2600F').porVersion['8.0'].switches, 300);
   // El 3800G no entra: su ancla de políticas contradice al Product Matrix, como en 7.6.7.
   assert.ok(!mod('3800G').porVersion);
   // Las variantes (FortiWiFi, con módem) no heredan un tope que la tabla no les da.
@@ -162,7 +163,9 @@ test('conVersion: con 8.0 cambia la cifra y dice de dónde; con 7.6, el mismo ob
   assert.strictEqual(x.switches, 16);
   assert.strictEqual(m50.switches, 8, 'el catálogo no se toca');
   assert.deepStrictEqual(x.versionAplicada, { version: '8.0', fuente: 'Maximum Values Table, FortiOS 8.0.2', cambios: ['16 FortiSwitch gestionados (con 7.6, 8)'] });
-  const g = M.conVersion(mod('3000G'), '8.0');
+  // Un vecino BGP por versión rellena un hueco (hoy ningún modelo lo usa: la 7.6.8 ya da los tres que faltaban).
+  const g = M.conVersion({ ...mod('3000G'), bgpPeers: null, bgpDe: null, metodoDe: undefined,
+    porVersion: { '8.0': { fuente: 'Maximum Values Table, FortiOS 8.0.2', bgpPeers: 13000, bgpDe: { modelo: '3000G', fuente: 'Maximum Values Table, FortiOS 8.0.2' } } } }, '8.0');
   assert.strictEqual(g.bgpPeers, 13000);
   assert.deepStrictEqual(g.bgpDe, { modelo: '3000G', fuente: 'Maximum Values Table, FortiOS 8.0.2' });
   // Un modelo sin dato por versión, igual en las dos.
@@ -184,7 +187,8 @@ test('FortiSwitch gestionados: 12 caben en un 50G con FortiOS 8.0 y no con 7.6',
   assert.strictEqual(ejeDe(r80, '50G', 'switches').metodo, 'switch-controller.managed-switch (Maximum Values Table, FortiOS 8.0.2)');
   // Un modelo sin cambio en la tabla sigue con el mismo tope y el mismo método en las dos versiones.
   assert.strictEqual(ejeDe(r80, '100F', 'switches').cap, ejeDe(r76, '100F', 'switches').cap);
-  assert.match(ejeDe(r80, '100F', 'switches').metodo, /Product Matrix/);
+  assert.match(ejeDe(r80, '80F', 'switches').metodo, /Product Matrix/);
+  assert.match(ejeDe(r80, '100F', 'switches').metodo, /Maximum Values Table, FortiOS 7\.6\.8/);
   // Elegido el 50G a mano con 8.0, los supuestos dicen qué cambió y de dónde sale.
   const man = ev(esc({ escala: { fortiSwitches: 12 }, software: { fortiOS: '8.0' }, seleccion: { manual: 'FortiGate 50G' } }));
   assert.strictEqual(man.seleccion.modelo.id, 'FortiGate 50G');
@@ -192,14 +196,13 @@ test('FortiSwitch gestionados: 12 caben en un 50G con FortiOS 8.0 y no con 7.6',
   assert.ok(!r76.supuestos.some((x) => /FortiSwitch gestionados \(con 7\.6/.test(x)));
 });
 
-test('vecinos BGP: el 400G tiene tope con FortiOS 8.0 (1.000) y sigue sin dato con 7.6', () => {
+test('vecinos BGP: el 400G tiene el mismo tope (1.000, de la tabla de 7.6.8) con 7.6 y con 8.0', () => {
   const e = (ver) => ev(esc({ escala: { bgpPeers: 500 }, ...(ver ? { software: { fortiOS: ver } } : {}) }));
   const r80 = e('8.0');
   assert.strictEqual(ejeDe(r80, '400G', 'bgpPeers').cap, 1000);
-  assert.strictEqual(ejeDe(r80, '400G', 'bgpPeers').metodo, 'router.bgp:neighbor (Maximum Values Table, FortiOS 8.0.2)');
-  assert.strictEqual(fila(r80, '400G').modelo.bgpDe.fuente, 'Maximum Values Table, FortiOS 8.0.2');
   const r76 = e();
-  assert.strictEqual(ejeDe(r76, '400G', 'bgpPeers').cap, null, 'con 7.6 la tabla no lista el 400G: sin dato, no con el de 8.0');
+  assert.strictEqual(ejeDe(r76, '400G', 'bgpPeers').cap, 1000);
+  for (const r of [r76, r80]) assert.strictEqual(ejeDe(r, '400G', 'bgpPeers').metodo, 'router.bgp:neighbor (Maximum Values Table, FortiOS 7.6.8)');
   // Donde la tabla de 7.6.7 ya daba la cifra, 8.0 no la toca.
   assert.strictEqual(ejeDe(r80, '200G', 'bgpPeers').cap, 1000);
   assert.match(ejeDe(r80, '200G', 'bgpPeers').metodo, /FortiOS 7\.6\.7/);

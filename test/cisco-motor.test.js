@@ -646,14 +646,16 @@ test('reparto 8100: el DSL de las VAI/VAP, la jaula XGSPON/10GBASE-T solo con co
   assert.notStrictEqual(SR('C8151-CVAI-G2').secAddon, false);
 });
 
-test('puertos mGig: la velocidad mínima tiene fuente en la G2 y en el MX95/MX105, y es supuesto solo en los G2-MX', () => {
+test('puertos mGig: la velocidad mínima tiene fuente en todo puerto que puede recibir un enlace WAN', () => {
   // Desde el 2026-10-27 el MX95 y el MX105 la tienen de su página «WAN Behavior» (LED de los
-  // RJ-45: 1 Gbps es «slow link»); los C8111/C8121-G2-MX siguen sin documento que la dé.
-  const conFuente = new Set(['Meraki MX95', 'Meraki MX105']);
+  // RJ-45: 1 Gbps es «slow link»), y desde el 2026-12-24 los C8111/C8121-G2-MX, de su guía de
+  // instalación («When established at 1Gbps or less, the green LED is not lit», puerto WAN).
   for (const m of MODELS) {
     for (const g of m.puertos || []) {
       if (!g.mgig) continue;
-      assert.strictEqual(!!g.velMinSupuesto, m.ser === 'Meraki MX' && !conFuente.has(m.id), `${m.id}: velMinSupuesto donde no toca`);
+      assert.strictEqual(!!g.velMinSupuesto, m.id === 'Cisco Secure Router C8355-G2-MX', `${m.id}: velMinSupuesto donde no toca`);
+      if (g.velMinSupuesto) assert.strictEqual(g.uso, 'LAN', `${m.id}: un puerto WAN por supuesto`);
+      assert.ok(g.velMin === 1, `${m.id}: un mGig sin su velocidad mínima`);
     }
   }
   const mx95 = MODELS.find((m) => m.id === 'Meraki MX95');
