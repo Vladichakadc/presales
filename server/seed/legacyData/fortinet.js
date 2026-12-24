@@ -773,15 +773,23 @@ const FICHAS_PLATAFORMA={
    `medios` con dos valores = puerto de medio compartido («Shared Port Pairs»): cuenta como
    UNO u OTRO, nunca como los dos a la vez. Los puertos de gestion y HA dedicados no entran. */
 const P=(n,vel,...medios)=>({n,vel,medios});
+/* EL TEXTO «INTERFACES» SALE DE ESTOS PUERTOS (2026-12-24). Estaba escrito a mano y quince series no
+   casaban con su ficha: el 1000F decia 4x100GE (tiene 2), el 1800F 2x100GE (tiene 4), el 200F 4 SFP (tiene
+   8). El motor nunca lo leyo —cuenta `puertos`—, pero lo enseñaban la ficha, el BOM, el portal y el
+   cotizador. Ahora solo el almacenamiento se conserva del texto. */
+const textoPuertos=(puertos)=>[...puertos].sort((a,b)=>b.vel-a.vel||a.medios.length-b.medios.length).map(({n,vel,medios})=>{
+  const par=medios[0]==='RJ45'&&medios.length>1;   // medio compartido: uno u otro
+  return `${n}${vel===1?' GE':`x${vel}GE`} ${par?`${medios.join('/')} compartidos`:medios[0]}`;
+}).join(' + ');
 const PUERTOS={
-  '30G':  {puertos:[P(4,1,'RJ45')],                         fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '40F':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '50G':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '60F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '70F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '70G':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix oct-2026 (Interfaces)'},
-  '80F':  {puertos:[P(8,1,'RJ45'), P(2,1,'RJ45','SFP')],     fuente:'Product Matrix oct-2026 (Interfaces: 8x GE RJ45, 2x Shared Port Pairs)'},
-  '90G':  {puertos:[P(8,1,'RJ45'), P(2,10,'RJ45','SFP+')],   fuente:'Product Matrix oct-2026 (Interfaces: 8x GE RJ45, 2x 10GE Shared Port Pairs)'},
+  '30G':  {puertos:[P(4,1,'RJ45')],                         fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '40F':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '50G':  {puertos:[P(5,1,'RJ45')],                         fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '60F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '70F':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '70G':  {puertos:[P(10,1,'RJ45')],                        fuente:'Product Matrix dic-2026 (Interfaces)'},
+  '80F':  {puertos:[P(8,1,'RJ45'), P(2,1,'RJ45','SFP')],     fuente:'Product Matrix dic-2026 (Interfaces: 8x GE RJ45, 2x Shared Port Pairs)'},
+  '90G':  {puertos:[P(8,1,'RJ45'), P(2,10,'RJ45','SFP+')],   fuente:'Product Matrix dic-2026 (Interfaces: 8x GE RJ45, 2x 10GE Shared Port Pairs)'},
   '120G': {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+')], fuente:'ficha por serie FG-120G-DAT-R18-202607 (Hardware Specifications)'},
   /* 2026-12-14 (mejora 3 de la auditoria): las fichas por serie de la rama fuente/fortinet-datasheets
      traen la tabla «Interfaces and Modules» completa y limpia, asi que estos modelos dejan de ir a
@@ -789,22 +797,30 @@ const PUERTOS={
      entran, y donde la ficha cuenta las ranuras HA dentro del total (3000F: «16 (include 2x HA
      Slots)») se restan. Una ranura que la ficha publica como «25 GE SFP28 / 10 GE SFP+ / GE SFP»
      acepta cualquiera de esos medios, igual que un par compartido. La variante -1 es la misma
-     columna de la ficha. Quedan en null 100F y 200F (sin ficha) y los dos chasis modulares. */
+     columna de la ficha. Quedan en null los dos chasis modulares. */
+  // 100F y 200F (fuera de venta), de su unica ficha publicada, la coreana; el 100F cuenta 2 WAN, 1 DMZ y 12
+  // de switch, sin MGMT ni HA (transcritos el 2026-12-24).
+  '100F':  {puertos:[P(15,1,'RJ45'), P(4,1,'RJ45','SFP'), P(4,1,'SFP'), P(2,10,'SFP+')], fuente:'ficha por serie FortiGate 100F, edicion coreana (Interfaces y pedido)'},
+  '200F':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+')], fuente:'ficha por serie FortiGate 200F, edicion coreana (Interfaces y pedido)'},
   '200G':  {puertos:[P(8,1,'RJ45'), P(8,5,'RJ45'), P(4,1,'SFP'), P(8,10,'SFP+','SFP')], fuente:'ficha por serie FG-200G-DAT-R11-202607 (Interfaces and Modules)'},
   '400F':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(8,10,'SFP+')], fuente:'ficha por serie FG-400F-DAT-R22-202604 (Interfaces and Modules)'},
   '400G':  {puertos:[P(8,5,'RJ45'), P(16,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-400G-DAT-R04-202608 (Interfaces and Modules)'},
   '600F':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-600F-DAT-R23-202604 (Interfaces and Modules)'},
-  '700G':  {puertos:[P(8,1,'RJ45'), P(16,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-700G-DAT-R14-202608 (Interfaces and Modules)'},
+  // 700G: la tabla de su ficha rotula «GE RJ45», pero la leyenda del panel («8x 5/2.5/GE RJ45») y la
+  // «Ordering Information» («8 x 5G BASE-T RJ45») dan 5 GE (contrastado el 2026-12-24).
+  '700G':  {puertos:[P(8,5,'RJ45'), P(16,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-700G-DAT-R14-202608 (panel frontal y Ordering Information)'},
   '900G':  {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(4,10,'SFP+','SFP'), P(4,25,'SFP28','SFP+')], fuente:'ficha por serie FG-900G-DAT-R22-202606 (Interfaces and Modules)'},
   '1000F': {puertos:[P(8,10,'RJ45'), P(16,10,'SFP+','SFP'), P(8,25,'SFP28','SFP+','SFP'), P(2,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-1000F-DAT-R17-202604 (Interfaces and Modules)'},
   '1200G': {puertos:[P(8,10,'RJ45'), P(12,10,'SFP+'), P(4,25,'SFP28','SFP+'), P(4,100,'QSFP28','QSFP+')], fuente:'folleto FG-1200G-PB-20260813 (Interfaces; cifras objetivo)'},
   '1800F': {puertos:[P(16,1,'RJ45'), P(8,1,'SFP'), P(12,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-1800F-DAT-R46-202604 (Interfaces and Modules)'},
   '2600F': {puertos:[P(16,10,'RJ45'), P(16,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-2600F-DAT-R29-202604 (Interfaces and Modules)'},
   '3000F': {puertos:[P(16,10,'RJ45'), P(14,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3000F-DAT-R26-202604 (Interfaces and Modules)'},
-  '3000G': {puertos:[P(16,10,'RJ45'), P(16,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3000G-DAT-R03-202604 (Interfaces and Modules)'},
+  // 3000G y 3500G: su tabla da 16 y 30 ranuras de 25 GE sin mas, y su «Ordering Information» aclara
+  // «including 14x ports, 2x HA ports» y «28x ports, 2x HA ports»: se restan, como en el 3000F (2026-12-24).
+  '3000G': {puertos:[P(16,10,'RJ45'), P(14,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3000G-DAT-R03-202604 (Interfaces and Modules y Ordering Information)'},
   '3200F': {puertos:[P(4,25,'SFP28','SFP+','SFP'), P(10,50,'SFP56','SFP28','SFP+','SFP'), P(4,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3200F-DAT-R20-202604 (Interfaces and Modules)'},
   '3500F': {puertos:[P(32,25,'SFP28','SFP+','SFP'), P(6,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-3500F-DAT-R22-202604 (Interfaces and Modules)'},
-  '3500G': {puertos:[P(30,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+'), P(2,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3500G-DAT-R02-202604 (Interfaces and Modules)'},
+  '3500G': {puertos:[P(28,25,'SFP28','SFP+','SFP'), P(4,100,'QSFP28','QSFP+'), P(2,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3500G-DAT-R02-202604 (Interfaces and Modules y Ordering Information)'},
   '3700F': {puertos:[P(4,25,'SFP28','SFP+','SFP'), P(18,50,'SFP56','SFP28','SFP+'), P(4,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3700F-DAT-R20-202604 (Interfaces and Modules)'},
   '3800G': {puertos:[P(18,50,'SFP56','SFP28','SFP+','SFP'), P(6,200,'QSFP56','QSFP28','QSFP+'), P(4,400,'QSFP-DD','QSFP56','QSFP28','QSFP+')], fuente:'ficha por serie FG-3800G-DAT-R07-202607 (Interfaces and Modules)'},
   '4200F': {puertos:[P(16,25,'SFP28','SFP+','SFP'), P(8,100,'QSFP28','QSFP+')], fuente:'ficha por serie FG-4200F-DAT-R35-202604 (Interfaces and Modules)'},
@@ -841,12 +857,16 @@ for (const m of MODELS) {
       aps:pl.aps, apsTun:pl.apsTun, switches:pl.switches, tokens:pl.tokens,
       formato:pl.formato||null,
       notasMatrix:pl.notas||{},
-      plataformaFuente:MATRIX_PLATAFORMA[baseId]?'Product Matrix oct-2026':`ficha por serie ${pl.ficha}`,
+      plataformaFuente:MATRIX_PLATAFORMA[baseId]?'Product Matrix dic-2026':`ficha por serie ${pl.ficha}`,
     });
   }
   const pu=PUERTOS[baseId||id]||PUERTOS[id];
   m.puertos=pu?pu.puertos:null;
   m.puertosFuente=pu?pu.fuente:null;
+  if(pu){
+    const ssd=/\+ ([^+]*SSD onboard)$/.exec(m.ifaces||'');
+    m.ifaces=textoPuertos(pu.puertos)+(ssd?` + ${ssd[1]}`:'');
+  }
   // Los dos chasis no se pueden cotizar como una linea: necesitan FIM, FPM, fuentes,
   // ventiladores y opticas, y este catalogo no trae ese configurador (F07).
   m.modular=/^(7081F|7121F)$/.test(id);

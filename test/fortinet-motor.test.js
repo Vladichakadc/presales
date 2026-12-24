@@ -340,8 +340,8 @@ test('T19 · los puertos se comparan por cantidad, velocidad y medio', () => {
 
 test('T19b · los puertos de las fichas por serie descartan modelos (mejora 3, 2026-12-14)', () => {
   const sin = fortinet.MODELS.filter((m) => !m.puertos).map((m) => m.id).sort();
-  assert.deepStrictEqual(sin, ['FortiGate 100F', 'FortiGate 200F', 'FortiGate 7081F', 'FortiGate 7121F'],
-    'solo quedan sin puertos los que no tienen ficha y los chasis');
+  assert.deepStrictEqual(sin, ['FortiGate 7081F', 'FortiGate 7121F'],
+    'solo quedan sin puertos los chasis (el 100F y el 200F, de su ficha coreana desde el 2026-12-24)');
   for (const m of fortinet.MODELS.filter((x) => x.puertos)) {
     assert.ok(m.puertosFuente, `${m.id}: puertos sin fuente`);
     for (const p of m.puertos) assert.ok(p.n > 0 && p.vel > 0 && p.medios.length > 0, `${m.id}: puerto mal formado`);

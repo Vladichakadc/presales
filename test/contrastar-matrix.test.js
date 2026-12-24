@@ -85,6 +85,19 @@ test('lo que casa cuenta; una cifra que cambia y una columna desplazada salen co
   assert.ok(C.contrastar(mal, catalogo()).difieren.length >= 5);
 });
 
+// El Matrix no dice de que FortiOS es un tope (2026-12-24): si imprime el que el catalogo ya trae para otra
+// version (`porVersion`), se avisa y no cuenta como diferencia; cualquier otra cifra si.
+test('un tope que el catalogo ya trae para otra version de FortiOS avisa, no difiere', () => {
+  const { celdas } = C.celdasDe([pagina]);
+  const cat = catalogo();
+  Object.assign(cat.MODELS[1], { tunGw: 1000, porVersion: { '8.0': { tunGw: 2000, fuente: 'MVT 8.0' } } });
+  const r = C.contrastar(celdas, cat);
+  assert.deepStrictEqual(r.difieren, []);
+  assert.deepStrictEqual(r.porVersion.map((d) => [d.id, d.campo, d.catalogo, d.documento, d.version]), [['20A', 'tunGw', 1000, 2000, '8.0']]);
+  cat.MODELS[1].porVersion['8.0'].tunGw = 3000;
+  assert.deepStrictEqual(C.contrastar(celdas, cat).difieren.map((d) => d.campo), ['tunGw']);
+});
+
 test('los modelos que la edicion anade o deja de listar se dicen', () => {
   const cat = catalogo();
   cat.MATRIX_LIMITES = { '10A': {}, '99Z': {} };

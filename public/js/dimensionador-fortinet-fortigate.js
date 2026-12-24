@@ -1152,7 +1152,7 @@ function seccionesDe(r, m) {
       ['Túneles IPsec sitio a sitio / cliente', `${m.tunGw != null ? cifra(m.tunGw) : '—'} / ${m.tunCli != null ? cifra(m.tunCli) : '—'}`],
       ['SSL-VPN: usuarios / caudal', `${m.sslVpnUsers != null ? cifra(m.sslVpnUsers) : '—'} / ${m.sslVpn != null ? fmt(m.sslVpn) : '—'}`],
       ['Procesadores de seguridad', m.asic ? esc(m.asic) : '<span class="warn">sin dato publicado</span>'],
-      ['Interfaces', esc(m.ifaces), true],
+      ['Interfaces', esc(m.ifaces) + (m.puertos && !m.variante ? ' (puertos de datos; los dedicados a gestión y HA no se cuentan)' : ''), true],
       ['SKU de hardware', m.hwSku ? `<code>${esc(m.hwSku)}</code>` : '<span class="warn">Descontinuado — sin SKU nuevo</span>'],
       ['Precio de lista ref.', m.elp ? esc(m.elp) : 'Consultar distribuidor'],
     ] },
