@@ -1,0 +1,233 @@
+[
+  {
+    "archivo": "mikrotik-l009-2haxd.html",
+    "para": "MIKROTIK",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://mikrotik.com/product/l009uigs_2haxd_in",
+        "status": 200,
+        "bytes": 379764,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "fortios-7.6.0-release-notes.pdf",
+    "para": "FORTINET",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/51fcbb4f-33ff-11ef-bfe5-fa163e15d75b/fortios-v7.6.0-release-notes.pdf",
+        "status": 200,
+        "bytes": 1339515,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "cisco-sr8300-hig.pdf",
+    "para": "CISCO",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.cisco.com/c/en/us/td/docs/routers/secure-routers/sec-8300-series/hardware_installation-guide/secure-8300-series-hig.pdf",
+        "status": 200,
+        "bytes": 8917000,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "cisco-c8300-hig.pdf",
+    "para": "CISCO",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "cisco-c8300-hig.html",
+        "error": "la pagina donde descubrir la URL no se guardo"
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-vsg-sd-branch-design.pdf",
+    "para": "ARUBA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/VSG/docs/070-sd-branch-design/Media/PDF/Aruba_VSG_SD-Branch-Design.pdf",
+        "status": 200,
+        "bytes": 17596565,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7750sr-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/164728/",
+        "status": 200,
+        "bytes": 958593,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7750sr-s-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/205421/",
+        "status": 200,
+        "bytes": 1442665,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7750sr1x-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/212738/",
+        "status": 200,
+        "bytes": 1011474,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7250ixr-r-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/206658/",
+        "status": 200,
+        "bytes": 1970069,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7250ixr-x-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/214173/",
+        "status": 200,
+        "bytes": 689668,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7250ixr-6e-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/212673/",
+        "status": 200,
+        "bytes": 1353065,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-asset-215309.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/215309/",
+        "status": 200,
+        "bytes": 748641,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7250ixr-e-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/206825/",
+        "status": 200,
+        "bytes": 903275,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "nokia-7220ixr-d-ds.pdf",
+    "para": "NOKIA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.nokia.com/asset/f/207599/",
+        "status": 200,
+        "bytes": 825549,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "fortinet-fortiextender-ds.pdf",
+    "para": "FORTINET",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "fortinet-fortiextender-pagina.html",
+        "error": "la pagina donde descubrir la URL no se guardo"
+      }
+    ]
+  },
+  {
+    "archivo": "fortinet-fortiextender-og.pdf",
+    "para": "FORTINET",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "fortinet-fortiextender-pagina.html",
+        "error": "la pagina donde descubrir la URL no se guardo"
+      }
+    ]
+  }
+]
