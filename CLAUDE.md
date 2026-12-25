@@ -133,6 +133,7 @@ npm run mikrotik    # matriz de pruebas de las fichas de MikroTik (carpeta de HT
 npm run huawei      # cifras y fin de venta de Huawei (--check, --plantilla, --eol, --force)
 npm run figuras-huawei # figuras de Huawei bajadas con la sesión del dueño (procedencia.json; dry-run salvo --aplicar)
 npm run figuras-fortinet # las figuras de Fortinet contra su lock (documento, página, caja, huella); --rehacer <pdf> las vuelve a sacar; --traer <carpeta> las baja de su URL y rehace las de otra edición (job del vigía)
+npm run puertos-fortinet # los puertos de cada FortiGate contra la «Ordering Information» de su ficha (carpeta de PDF); solo compara, falla cerrado; lo corre el vigía cada lunes
 npm run skus        # referencias de pedido de Fortinet desde la price list
 npm run lista-aruba # lista del distribuidor de Aruba: dry-run salvo --aplicar
 npm run propuesta   # aplica una propuesta de la sincronización sobre legacyData/, con anclaje
@@ -204,7 +205,8 @@ repositorio), `grep` (sitios de llamada de un símbolo) y `docs` (referencia de 
 que gana una herramienta de escritura (salvo en `EXCEPCIONES`, con su motivo), uno sin `model`, un
 asesor de gama inferior al modelo de la sesión y un subagente que este archivo no nombra.
 
-**Las pruebas cubren lo que ya falló, no lo que es fácil de probar.** `test/servidor-produccion.test.js`
+**Las pruebas cubren lo que ya falló, no lo que es fácil de probar.** Una prueba que calcula «hoy» o «ayer» para un
+`lastOrder` usa el día de Bogotá, como la regla: con el UTC, CI salía en rojo de 00:00 a 05:00 UTC (2026-12-25). `test/servidor-produccion.test.js`
 arranca el servidor real con `NODE_ENV=production` y lo interroga por HTTP: es la única que cruza
 todas las capas. `test/ayuda/navegador.js` carga los módulos de `public/js/` en Node con un doble
 mínimo de `document` (sin jsdom). **El lint no es un manual de estilo**: cada regla activada
@@ -657,7 +659,10 @@ salen siempre del motor, que recibe la regla de FICHA en `opciones` (`rango`, `r
   `cifras-objetivo`. Cuando Fortinet publique la ficha, sus cifras sustituyen a estas y la marca se quita.
   **El texto «Interfaces» sale de `PUERTOS`** (`textoPuertos`, 2026-12-24, PR #235), también en el cotizador (`{ifaces}`) y el
   portal: escrito a mano no casaba con la ficha en quince series. `PUERTOS` cuenta los de datos, sin gestión ni HA
-  (`test/fortinet-interfaces.test.js`).
+  (`test/fortinet-interfaces.test.js`). **Cada lunes se contrasta con la «Ordering Information»** (2026-12-25, PR #236):
+  `scripts/puertos-fortinet.js` lee la línea de pedido de cada SKU en las fichas que ya baja `contrastar_figuras`, también si
+  la edición no cambió, y el issue dice DISTINTO o ERROR; un modelo con puertos va en `MODELOS_DE` o en `SIN_FICHA` con su
+  motivo, y lo que la ficha no desglosa o repite, en `DEDICADOS` o `REPETIDAS` (`test/puertos-fortinet.test.js`).
   Un SKU nunca se busca con el marcador `-DD`. Figuras desde la página «Hardware» de cada ficha; los diez FortiWiFi, con su propio dibujo de las fichas FGFWF (`fwf-*.webp`, 2026-11-09, PR #148), nunca el de su FortiGate, y los FortiGate con módem (40F-3G4G, 50G-5G y 51G-5G) con el suyo (PR #188). En una página con dos dibujos casi iguales, la caja se confirma por un detalle que solo tiene uno (rótulo, antenas), no por la correlación: la trasera del FortiWiFi 50G-5G-II y el frontal del FortiWiFi 50G tuvieron la caja del dibujo del FortiGate de su misma página hasta el PR #188. Desde el PR #191, `npm run figuras-fortinet` frena dos cajas de la misma página que se solapan más de la mitad de la menor, salvo las de `SOLAPES_DECLARADOS` con su motivo. Y `--rehacer` compara cada recorte con las demás figuras de su documento solo donde las dos difieren (PR #202): si se parece más a la vecina sale DUDOSA y no se aplica (`--aunque-dudosa` la fuerza); dos figuras sin nada que las distinga se dicen «indistinguibles» (las traseras del 30G). La imagen entera no sirve para eso: el ruido de remuestrear pesa más que el rótulo. **Cada figura está en `scripts/figuras-fortinet.lock.json`** (2026-11-09, PR #149): documento y rama `fuente/*`, página, caja en puntos PDF —medida por correlación con la figura servida, no escrita—, tamaño y huella; `npm run figuras-fortinet` frena una figura sin lock, tocada a mano o de otra página que su pie (`test/figuras-fortinet.test.js`), y `--rehacer` la saca de nuevo de su PDF (Poppler y `cwebp` o Pillow) y dice si la ficha es de otra edición. **El vigía las vigila** (PR #152): cada documento lleva su `url` y `urlDe` (de qué informe de `fuente/*` sale; el vigía solo mide las que tienen entrada en `fuentes.js`), y el job `contrastar_figuras` las baja cada lunes con `--traer`: misma edición, nada; otra, rehace sus figuras y el issue dice IGUAL o DISTINTA; lo que no baja es ERROR. **Cada ficha o guía de hardware que `fuentes.js` cita es una entrada con un solo documento, con URL y estable** (PR #155; once), y entra al lock del vigía con la huella de la copia leída, nunca con la de la primera medición (`test/fuentes-fichas-fortinet.test.js`); y la URL de cada una es la misma en el lock de figuras, por nombre de archivo (PR #158; las coreanas de 100F y 200F, sin figuras, declaradas aparte).
   **HA y FortiGuard** (F3, 2026-10-28): una suscripción por nodo, salvo en activo-pasivo de las
   series que la guía de FortiOS 7.6.6 nombra (`haLicenciaUnica`: 40F, 60F, 70F, 80F, 100F y

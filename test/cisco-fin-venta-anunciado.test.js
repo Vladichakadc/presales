@@ -12,7 +12,9 @@ const { MODELS } = require('../server/seed/legacyData/cisco.js');
 
 const { FICHA } = cargar('public/js/ficha.js');
 const DIA = 24 * 3600 * 1000;
-const fecha = (dias) => new Date(Date.now() + dias * DIA).toISOString().slice(0, 10);
+// El día de BOGOTÁ, como la regla: `lastOrder` vence al terminar ese día allí (PR #222). Con el día UTC, estas
+// pruebas fallaban de 00:00 a 05:00 UTC y ponían CI en rojo sin que nada estuviera mal (2026-12-25).
+const fecha = (dias) => new Date(Date.now() - 5 * 3600 * 1000 + dias * DIA).toISOString().slice(0, 10);
 const opciones = { rango: FICHA.rango, recomendar: FICHA.recomendar };
 const base = { modo: 'link', bwMbps: 500, dirMult: 2, headPct: 30, perfil: 'sdwan', plataforma: 'xe', seguridad: 'ninguna' };
 const ANUNCIADO = 'Catalyst 8300-1N1S-6T';

@@ -11,7 +11,9 @@ const { cargar } = require('./ayuda/navegador');
 const { FICHA } = cargar('public/js/ficha.js');
 
 const DIA = 24 * 3600 * 1000;
-const fecha = (offsetDias) => new Date(Date.now() + offsetDias * DIA).toISOString().slice(0, 10);
+// El día de BOGOTÁ, como la regla: `lastOrder` vence al terminar ese día allí (PR #222). Con el día UTC, estas
+// pruebas fallaban de 00:00 a 05:00 UTC y ponían CI en rojo sin que nada estuviera mal (2026-12-25).
+const fecha = (offsetDias) => new Date(Date.now() - 5 * 3600 * 1000 + offsetDias * DIA).toISOString().slice(0, 10);
 
 test('rango 0: un modelo vigente', () => {
   assert.strictEqual(FICHA.rango({ id: 'X' }), 0);
