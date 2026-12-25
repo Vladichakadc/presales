@@ -1,0 +1,101 @@
+[
+  {
+    "archivo": "huawei-ne8000-x-r25-documento.html",
+    "para": "HUAWEI",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/documents/products/enterprise-network/07f89490fe654afda18aaee1da98de33",
+        "status": 200,
+        "bytes": 269595,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ne8000-x-r25-ds.pdf",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "huawei-ne8000-x-r25-documento.html",
+        "error": "la pagina no enlaza ningun PDF de ese material"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ne8000-f1a-r24-documento.html",
+    "para": "HUAWEI",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/documents/products/enterprise-network/6c5dcb390c6f46b587764b43959c841c",
+        "status": 200,
+        "bytes": 272081,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ne8000-f1a-r24-ds.pdf",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "huawei-ne8000-f1a-r24-documento.html",
+        "error": "la pagina no enlaza ningun PDF de ese material"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-a800-producto-2026-12.html",
+    "para": "HUAWEI",
+    "guardado": true,
+    "exploracion": true,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/products/routers/netengine-a800",
+        "status": 200,
+        "bytes": 343891,
+        "guardado": true,
+        "verificado": false
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-orch-guia-952.pdf",
+    "para": "ARUBA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/sdwan-PDFs/user/Orch_UserGuide_R952.pdf",
+        "status": 200,
+        "bytes": 20431824,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-sdwan-guia-seguridad-95.pdf",
+    "para": "ARUBA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/sdwan-PDFs/docs/tips/Security-Guide-9.5-Release-latest.pdf",
+        "status": 200,
+        "bytes": 9636890,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  }
+]
