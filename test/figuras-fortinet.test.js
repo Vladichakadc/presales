@@ -10,7 +10,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { comprobar, paginasDelPie, sha256, traer, codigoDe, solapeDe, SOLAPE_MAXIMO, SOLAPES_DECLARADOS, medirVecinas, juzgarVecinas, vecinasDe } = require('../scripts/figuras-fortinet.js');
+const { comprobar, paginasDelPie, sha256, traer, codigoDe, resumen, solapeDe, SOLAPE_MAXIMO, SOLAPES_DECLARADOS, medirVecinas, juzgarVecinas, vecinasDe } = require('../scripts/figuras-fortinet.js');
 
 const RAIZ = path.join(__dirname, '..');
 const VISTAS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'public/data/fortinet-vistas-equipos.json'), 'utf8'));
@@ -148,6 +148,21 @@ test('traer: lo que no se pudo bajar o no es un PDF es un error, nunca «sin cam
   const sinHerramientas = await correr(lock, async () => respuesta(PDF), { herramientas: () => 'pdftoppm' });
   assert.match(sinHerramientas.documentos[0].figuras[0].error, /falta pdftoppm/);
   assert.strictEqual(codigoDe(sinHerramientas), 2);
+});
+
+test('traer: los puertos se contrastan también en la misma edición, y mandan en el código de salida', async () => {
+  const { lock } = caso();
+  const doc = 'fortigate-1000f-series.pdf';
+  lock.documentos = { [doc]: { ...lock.documentos['x.pdf'], sha256: sha256(PDF) } };
+  lock.figuras = {};
+  const con = (resultado) => correr(lock, async () => respuesta(PDF), {
+    puertos: (d) => { assert.strictEqual(d, doc); return [{ modelo: 'FortiGate 1000F', resultado, ficha: 'a', catalogo: 'b', error: resultado === 'error' ? 'x' : null }]; } });
+  for (const [resultado, codigo] of [['igual', 0], ['distinto', 1], ['error', 2]]) {
+    const inf = await con(resultado);
+    assert.strictEqual(inf.documentos[0].estado, 'igual');
+    assert.strictEqual(codigoDe(inf), codigo, resultado);
+    assert.match(resumen(inf), new RegExp(resultado === 'igual' ? 'casan 1' : `PUERTOS  ${resultado.toUpperCase()}`));
+  }
 });
 
 // DOS CAJAS DE LA MISMA PÁGINA NO SE PISAN (2026-11-12, mejora propuesta al cerrar el PR #188). Los
