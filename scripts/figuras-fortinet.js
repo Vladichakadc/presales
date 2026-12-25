@@ -35,7 +35,11 @@
 //       documento con su caja y dice si el dibujo sigue siendo el mismo (IGUAL) o no (DISTINTA).
 //       Un documento que no se pudo bajar, o que no es un PDF, es un ERROR, nunca «sin cambios».
 //       --todas rehace también las de la misma edición (para calibrar el Poppler del ejecutor).
-//       No escribe nada en el repositorio. Sale con 0 sin cambios, 1 con otra edición y 2 con error.
+//       Con el mismo PDF, los puertos de sus FortiGate contra la «Ordering Information»
+//       (scripts/puertos-fortinet.js, 2026-12-25), también en la misma edición: quien se equivoca puede
+//       ser el catálogo, no la ficha.
+//       No escribe nada en el repositorio. Sale con 0 sin cambios, 1 con otra edición, una figura o unos
+//       puertos distintos, y 2 con error.
 //   npm run figuras-fortinet -- --resumen <json>    el texto legible del JSON de --traer
 //
 // POR QUÉ LAS URL VIVEN AQUÍ Y NO EN fuentes.js. Las fichas por serie entraron en fuentes.js sin
@@ -48,6 +52,8 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const cp = require('child_process');
+
+const P = require('./puertos-fortinet.js');
 
 const RAIZ = path.join(__dirname, '..');
 const LOCK = path.join(__dirname, 'figuras-fortinet.lock.json');
@@ -336,14 +342,14 @@ const CABECERAS = { 'User-Agent': 'presales-vigia-fuentes/1.0 (+catalogo interno
 const esPdf = (buf) => buf.length > 4 && buf.subarray(0, 5).toString('latin1') === '%PDF-';
 const breve = (e) => String((e && e.message) || e).replace(/\s+/g, ' ').slice(0, 200);
 
-async function traer({ lock, carpeta, todas = false, fetch = globalThis.fetch, comparar = compararFigura, herramientas = faltaHerramienta }) {
+async function traer({ lock, carpeta, todas = false, fetch = globalThis.fetch, comparar = compararFigura, herramientas = faltaHerramienta, puertos = P.compararPdf }) {
   const porDoc = {};
   for (const [ruta, f] of Object.entries(lock.figuras)) (porDoc[f.documento] = porDoc[f.documento] || []).push([ruta, f]);
   const docs = Object.entries(lock.documentos);
   const out = new Array(docs.length);
   let falta;
   const uno = async ([documento, doc]) => {
-    const r = { documento, url: doc.url || null, estado: 'error', figuras: [] };
+    const r = { documento, url: doc.url || null, estado: 'error', figuras: [], puertos: [] };
     if (!/^https:\/\//.test(doc.url || '')) return { ...r, error: 'el lock no trae una URL https para este documento' };
     const control = new AbortController();
     const reloj = setTimeout(() => control.abort(), TIEMPO_LIMITE);
@@ -359,10 +365,11 @@ async function traer({ lock, carpeta, todas = false, fetch = globalThis.fetch, c
     r.bytes = buf.length;
     r.sha256 = sha256(buf);
     r.estado = r.sha256 === doc.sha256 ? 'igual' : 'otraEdicion';
-    if (r.estado === 'igual' && !todas) return r;
-    if (falta === undefined) falta = herramientas();
     const pdf = path.join(carpeta, documento);
     fs.writeFileSync(pdf, buf);
+    if (P.MODELOS_DE[documento]) r.puertos = puertos(documento, pdf);
+    if (r.estado === 'igual' && !todas) return r;
+    if (falta === undefined) falta = herramientas();
     for (const [ruta, f] of porDoc[documento] || []) {
       if (falta) { r.figuras.push({ ruta, resultado: 'error', error: `falta ${falta} en el ejecutor` }); continue; }
       try {
@@ -387,8 +394,9 @@ async function traer({ lock, carpeta, todas = false, fetch = globalThis.fetch, c
 // 0 todo igual, 1 alguna otra edición o una figura distinta, 2 algo que no se pudo comprobar.
 function codigoDe(inf) {
   const docs = inf.documentos;
-  if (docs.some((d) => d.estado === 'error' || d.figuras.some((f) => f.resultado === 'error'))) return 2;
-  if (docs.some((d) => d.estado === 'otraEdicion' || d.figuras.some((f) => f.resultado === 'distinta'))) return 1;
+  if (docs.some((d) => d.estado === 'error' || [...d.figuras, ...(d.puertos || [])].some((f) => f.resultado === 'error'))) return 2;
+  if (docs.some((d) => d.estado === 'otraEdicion' || d.figuras.some((f) => f.resultado === 'distinta')
+    || (d.puertos || []).some((p) => p.resultado === 'distinto'))) return 1;
   return 0;
 }
 
@@ -403,6 +411,10 @@ function resumen(inf) {
         : `  ${f.resultado === 'igual' ? 'IGUAL   ' : 'DISTINTA'} ${f.ruta}: diferencia ${f.diferencia} (tope ${f.tope})`);
     }
   }
+  const puertos = inf.documentos.flatMap((d) => d.puertos || []);
+  for (const p of puertos.filter((x) => x.resultado !== 'igual')) l.push(`PUERTOS  ${P.lineaDe(p)}`);
+  const np = (e) => puertos.filter((p) => p.resultado === e).length;
+  l.push(`${puertos.length} modelos con sus puertos contra la ficha · casan ${np('igual')} · distintos ${np('distinto')} · sin comprobar ${np('error')}`);
   const n = (e) => inf.documentos.filter((d) => d.estado === e).length;
   l.push(`${inf.documentos.length} documentos · misma edición ${n('igual')} · otra edición ${n('otraEdicion')} · sin comprobar ${n('error')}`);
   return l.join('\n');

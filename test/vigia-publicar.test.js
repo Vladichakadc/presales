@@ -352,8 +352,8 @@ test('el contraste de las figuras de Fortinet se valida contra su lock y el issu
     figuras: { '/img/equipos/fg-a-front.webp': { documento: 'a.pdf' }, '/img/equipos/fg-b-front.webp': { documento: 'b.pdf' } } };
   const bueno = () => ({ todas: false, documentos: [
     { documento: 'a.pdf', url: 'https://www.fortinet.com/a.pdf', estado: 'otraEdicion',
-      figuras: [{ ruta: '/img/equipos/fg-a-front.webp', resultado: 'distinta', diferencia: 40, tope: 7 }] },
-    { documento: 'b.pdf', url: 'https://www.fortinet.com/b.pdf', estado: 'error', error: 'HTTP 403', figuras: [] },
+      figuras: [{ ruta: '/img/equipos/fg-a-front.webp', resultado: 'distinta', diferencia: 40, tope: 7 }], puertos: [] },
+    { documento: 'b.pdf', url: 'https://www.fortinet.com/b.pdf', estado: 'error', error: 'HTTP 403', figuras: [], puertos: [] },
   ] });
   const { figuras, error } = V.resumenFiguras(bueno(), lock);
   assert.ok(!error, error);
@@ -367,7 +367,7 @@ test('el contraste de las figuras de Fortinet se valida contra su lock y el issu
   assert.match(cuerpo, /esto \*\*no\*\* es «sin cambios»/);
 
   // Todo en la misma edición no avisa.
-  const limpio = { documentos: [{ documento: 'a.pdf', url: 'https://www.fortinet.com/a.pdf', estado: 'igual', figuras: [] }] };
+  const limpio = { documentos: [{ documento: 'a.pdf', url: 'https://www.fortinet.com/a.pdf', estado: 'igual', figuras: [], puertos: [] }] };
   assert.ok(!V.hayQueAvisar(inf, { estado: 'sin-cambios' }, null, null, V.resumenFiguras(limpio, lock).figuras));
 
   // Lo que solo un artefacto manipulado produciría.
@@ -393,6 +393,30 @@ test('el contraste de las figuras de Fortinet se valida contra su lock y el issu
 test('el lock real de figuras se lee sin argumentos y acepta el formato de --traer', () => {
   const lock = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts', 'figuras-fortinet.lock.json'), 'utf8'));
   const [documento, d] = Object.entries(lock.documentos)[0];
-  const r = V.resumenFiguras({ documentos: [{ documento, url: d.url, estado: 'igual', figuras: [] }] });
+  const r = V.resumenFiguras({ documentos: [{ documento, url: d.url, estado: 'igual', figuras: [], puertos: [] }] });
   assert.ok(r.figuras && r.figuras.limpio, r.error);
+});
+
+// LOS PUERTOS (2026-12-25): los mismos modelos que trae la ficha, ni uno menos, y su diferencia en el issue.
+test('los puertos de Fortinet: un modelo que falta invalida el artefacto y uno distinto llega al issue', () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts', 'figuras-fortinet.lock.json'), 'utf8'));
+  const documento = 'fortigate-1000f-series.pdf';
+  const bueno = () => ({ documentos: [{ documento, url: lock.documentos[documento].url, estado: 'igual', figuras: [], puertos: [
+    { modelo: 'FortiGate 1000F', resultado: 'igual', ficha: 'a', catalogo: 'a', error: null },
+    { modelo: 'FortiGate 1001F', resultado: 'igual', ficha: 'a', catalogo: 'a', error: null }] }] });
+  const inf = { cambiados: [], inalcanzables: [], reaparecidas: [] };
+  assert.ok(V.resumenFiguras(bueno()).figuras.limpio);
+  const dist = bueno();
+  Object.assign(dist.documentos[0].puertos[0], { resultado: 'distinto', ficha: '2x 100GE QSFP28', catalogo: '4x 100GE QSFP28' });
+  const { figuras } = V.resumenFiguras(dist);
+  assert.ok(V.hayQueAvisar(inf, { estado: 'sin-cambios' }, null, null, figuras));
+  assert.match(V.tituloIssue(inf, null, null, figuras), /Puertos de Fortinet: 1 modelo/);
+  assert.match(V.cuerpoIssue(inf, { estado: 'sin-cambios' }, null, null, figuras), /FortiGate 1000F: \*\*DISTINTO\*\*, la ficha da `2x 100GE QSFP28` y el catálogo `4x 100GE QSFP28`/);
+  const err = bueno();
+  Object.assign(err.documentos[0].puertos[1], { resultado: 'error', ficha: null, catalogo: null, error: 'no sale' });
+  assert.ok(!V.resumenFiguras(err).figuras.limpio, 'lo que no se pudo leer no es «casa»');
+  for (const m of [(p) => p.pop(), (p) => p.push(p[0]), (p) => { p[0].modelo = 'FortiGate 9999'; }, (p) => { p[0].resultado = 'ok'; }, (p) => { p[0].ficha = null; }]) {
+    const d = bueno(); m(d.documentos[0].puertos); assert.ok(V.resumenFiguras(d).error, m.toString());
+  }
+  const sin = bueno(); delete sin.documentos[0].puertos; assert.ok(V.resumenFiguras(sin).error);
 });

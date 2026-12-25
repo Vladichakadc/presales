@@ -160,6 +160,7 @@ function tituloIssue(inf, matrix, cisco, figuras) {
   if (cisco && !cisco.error && cisco.nDifieren) return `Fichas de Cisco y Meraki: ${cisco.nDifieren} cifra(s) distintas del catálogo`;
   if (cisco && !cisco.limpio) return 'Fichas de Cisco y Meraki: el contraste no se pudo completar';
   if (cisco && !cisco.error && cisco.nFuera) return `Fichas de Cisco y Meraki: ${cisco.nFuera} modelo(s) que el catálogo no trae`;
+  if (figuras && !figuras.error && figuras.nPuertos) return `Puertos de Fortinet: ${figuras.nPuertos} modelo(s) no casan con su ficha`;
   if (figuras && !figuras.error && figuras.nDistintas) return `Figuras de Fortinet: ${figuras.nDistintas} distinta(s) de la ficha publicada`;
   if (figuras && !figuras.error && figuras.nOtra) return `Figuras de Fortinet: ${figuras.nOtra} ficha(s) con otra edición`;
   if (figuras && !figuras.limpio) return 'Figuras de Fortinet: el contraste no se pudo completar';
@@ -319,11 +320,13 @@ function seccionCisco(c) {
 // `contrastar_figuras`, que bajó de fortinet.com las fichas del lock de figuras y rehízo las de las
 // que cambiaron. Contenido de fuera: el documento, su URL y cada figura tienen que ser los del lock
 // del repositorio, no lo que diga el artefacto; las cifras, números finitos.
+const { MODELOS_DE } = require('./puertos-fortinet.js');
 const LOCK_FIGURAS = path.join(__dirname, 'figuras-fortinet.lock.json');
 const ESTADOS_DOC = new Set(['igual', 'otraEdicion', 'error']);
+const RESULTADOS_PUERTOS = new Set(['igual', 'distinto', 'error']);
 const RESULTADOS_FIG = new Set(['igual', 'distinta', 'error']);
 const esCifra = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
-function resumenFiguras(d, lock = JSON.parse(fs.readFileSync(LOCK_FIGURAS, 'utf8'))) {
+function resumenFiguras(d, lock = JSON.parse(fs.readFileSync(LOCK_FIGURAS, 'utf8')), modelosDe = MODELOS_DE) {
   if (!esObjeto(d) || !Array.isArray(d.documentos)) return { error: 'figuras.json no trae la lista de documentos' };
   const declarados = lock.documentos || {};
   if (!d.documentos.length || d.documentos.length > Object.keys(declarados).length) return { error: 'figuras.json con un número de documentos imposible' };
@@ -348,14 +351,31 @@ function resumenFiguras(d, lock = JSON.parse(fs.readFileSync(LOCK_FIGURAS, 'utf8
       figuras.push({ ruta: f.ruta, resultado: f.resultado, diferencia: f.diferencia, tope: f.tope,
         error: f.resultado === 'error' ? corto(f.error) : null });
     }
-    documentos.push({ documento: x.documento, url: dec.url, estado: x.estado, error: x.estado === 'error' ? corto(x.error) : null, figuras });
+    // Los puertos (2026-12-25): los modelos tienen que ser EXACTAMENTE los que esa ficha trae; uno de menos
+    // sería un modelo sin comprobar que nadie echaría en falta.
+    const esperados = x.estado === 'error' ? [] : (modelosDe[x.documento] || []);
+    if (!Array.isArray(x.puertos) || x.puertos.length !== esperados.length
+      || x.puertos.some((p, i) => !esObjeto(p) || p.modelo !== esperados[i])) return { error: `${x.documento} sin los puertos de sus modelos` };
+    const puertos = [];
+    for (const p of x.puertos) {
+      if (!RESULTADOS_PUERTOS.has(p.resultado)) return { error: `resultado desconocido en los puertos de ${p.modelo}` };
+      if (p.resultado === 'error' ? typeof p.error !== 'string' : !(typeof p.ficha === 'string' && typeof p.catalogo === 'string')) {
+        return { error: `los puertos de ${p.modelo} no dicen qué se leyó` };
+      }
+      puertos.push({ modelo: p.modelo, resultado: p.resultado, ficha: corto(p.ficha), catalogo: corto(p.catalogo),
+        error: p.resultado === 'error' ? corto(p.error) : null });
+    }
+    documentos.push({ documento: x.documento, url: dec.url, estado: x.estado, error: x.estado === 'error' ? corto(x.error) : null, figuras, puertos });
   }
   const figs = documentos.flatMap((x) => x.figuras);
   const nOtra = documentos.filter((x) => x.estado === 'otraEdicion').length;
   const nErrores = documentos.filter((x) => x.estado === 'error').length + figs.filter((f) => f.resultado === 'error').length;
   const nDistintas = figs.filter((f) => f.resultado === 'distinta').length;
-  return { figuras: { documentos, nDocumentos: documentos.length, nOtra, nErrores, nDistintas, todas: d.todas === true,
-    limpio: !nOtra && !nErrores && !nDistintas } };
+  const pu = documentos.flatMap((x) => x.puertos);
+  const nPuertos = pu.filter((p) => p.resultado === 'distinto').length;
+  const nPuertosError = pu.filter((p) => p.resultado === 'error').length;
+  return { figuras: { documentos, nDocumentos: documentos.length, nOtra, nErrores, nDistintas, nModelos: pu.length, nPuertos, nPuertosError,
+    todas: d.todas === true, limpio: !nOtra && !nErrores && !nDistintas && !nPuertos && !nPuertosError } };
 }
 
 function seccionFiguras(g) {
@@ -377,6 +397,12 @@ function seccionFiguras(g) {
     l.push('', 'Fichas que no se pudieron bajar (esto **no** es «sin cambios»):');
     for (const x of mal) l.push(`- ${x.documento}: \`${x.error}\``, `  - ${x.url}`);
   }
+  const malos = g.documentos.flatMap((x) => x.puertos.filter((p) => p.resultado !== 'igual').map((p) => ({ ...p, url: x.url })));
+  l.push('', `Puertos contra la «Ordering Information»: ${g.nModelos} modelos · distintos ${g.nPuertos} · sin comprobar ${g.nPuertosError}`);
+  for (const p of malos) {
+    l.push(p.resultado === 'error' ? `- ${p.modelo}: no se pudo comprobar, \`${p.error}\`` : `- ${p.modelo}: **DISTINTO**, la ficha da \`${p.ficha}\` y el catálogo \`${p.catalogo}\``, `  - ${p.url}`);
+  }
+  if (malos.length) l.push('', 'Se mira la ficha y se corrige `PUERTOS` en `legacyData/fortinet.js` citándola, o se declara el caso con su motivo en `scripts/puertos-fortinet.js`.');
   l.push('', 'IGUAL: con la misma caja, la edición nueva da el mismo dibujo; la figura servida sigue valiendo. DISTINTA: el dibujo cambió o se movió de sitio: hay que traer la ficha a una rama `fuente/*`, mirar su página «Hardware» y volver a medir la caja. Nada se ha escrito en el repositorio.', '');
   return l;
 }

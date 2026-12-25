@@ -59,6 +59,8 @@ name: vigia-fuentes
 # compara con su huella y, si Fortinet publica otra edicion, rehace sus figuras con la caja del lock
 # y dice si el dibujo sigue siendo el mismo. Instala Poppler, webp, numpy y Pillow de Ubuntu (no
 # npm), no tiene escritura ni guarda el token, y `publicar` valida su artefacto contra el lock.
+# Desde el 2026-12-25 contrasta ademas los puertos de cada FortiGate con la «Ordering Information» de
+# esa misma ficha (scripts/puertos-fortinet.js), tambien cuando la edicion no cambio.
 
 on:
   schedule:
