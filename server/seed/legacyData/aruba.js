@@ -1528,7 +1528,8 @@ for (const m of MODELS) {
 // supported in AOS-8.x», así que su PPK va desde la 8.13.1.0, no desde la 8.10; y avisa de que los
 // SKU S0B85A y S0B86A vienen con AOS-10 y no bajan a AOS-8. El 9004-LTE y el 9114 siguen fuera.
 const PQC_GW_AOS8 = ['Gateway 9004', 'Gateway 9012', 'Gateway 9106', 'Gateway 9240', '7005', '7008', '7010', '7024', '7030', '7205', '7210', '7220', '7240XM'];
-const WHATS_NEW_AOS8 = 'https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/arubaos-solutions/AOS8-Whats-New.htm';
+// La guia de usuario de AOS-8 en PDF trae la PPK y el «What's New»: las dos paginas en linea dan 404 (2026-12-25).
+const GUIA_AOS8 = 'https://arubanetworking.hpe.com/techdocs/ArubaOS-8.x-Books/AOS-8x-User-Guide.pdf';
 for (const m of MODELS) {
   if (!PQC_GW_AOS8.includes(m.id)) continue;
   if (m.id === 'Gateway 9106') {
@@ -1538,7 +1539,7 @@ for (const m of MODELS) {
       donde:'VPN IPsec sitio a sitio con IKEv2, con AOS-8 (solo sitio a sitio, según la guía)', desde:'AOS-8.13.1.0',
       alcance:'solo con AOS-8, que el 9106 corre desde la 8.13.1.0; en AOS-10 no consta. Los SKU S0B85A y S0B86A vienen con AOS-10 y no bajan a AOS-8 («What\'s New» de AOS-8). Exigirla al otro extremo (ppk-mandatory) desde AOS-8.12.0.5',
       fuente:'HPE Aruba Networking, guía de usuario de AOS-8 («Configuring a VPN with Postquantum Preshared Keys») y «What\'s New» de AOS-8 («Support for 9106 Controllers in AOS-8.x», AOS-8.13.1.0)',
-      urls:['https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/arubaos-solutions/vpn/vpn-ppk.htm', WHATS_NEW_AOS8]};
+      urls:[GUIA_AOS8]};
     continue;
   }
   m.pqc = {tipo:'ppk',
@@ -1547,7 +1548,7 @@ for (const m of MODELS) {
     donde:'VPN IPsec sitio a sitio con IKEv2, con AOS-8 (solo sitio a sitio, según la guía)', desde:'AOS-8.10.0.0',
     alcance:'solo con AOS-8; en AOS-10 no consta. Exigirla al otro extremo (ppk-mandatory) desde AOS-8.12.0.5',
     fuente:'HPE Aruba Networking, guía de usuario de AOS-8 («Configuring a VPN with Postquantum Preshared Keys») y notas de versión de AOS-8.12.0.5 («Mobility Controller Platforms»)',
-    urls:['https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/arubaos-solutions/vpn/vpn-ppk.htm', 'https://arubanetworking.hpe.com/techdocs/ArubaOS-8.x-Books/Release-Notes/812/ArubaOS-8.12.0.5-Release-Notes.pdf']};
+    urls:[GUIA_AOS8, 'https://arubanetworking.hpe.com/techdocs/ArubaOS-8.x-Books/Release-Notes/812/ArubaOS-8.12.0.5-Release-Notes.pdf']};
 }
 
 module.exports = {
