@@ -1300,21 +1300,21 @@
       "hashVerificado": "d4454c6bc3ea6b81751e912be0e457590af6e2fa203322a18e67ff8951ba2123",
       "clase": "bytes",
       "bytes": 709358,
-      "medido": "2026-12-25T16:40:00.000Z"
+      "medido": "2026-12-25T21:30:56.000Z"
     },
     "aruba::https://arubanetworking.hpe.com/techdocs/sdwan-PDFs/user/Orch_UserGuide_R952.pdf": {
       "documento": "Using SD-WAN Orchestrator 9.5.2, guia de usuario (HPE Aruba Networking), «Prerequisites for IDS/IPS»",
       "hashVerificado": "4cfaeb84536aa7cdf23c2dd14a7331d9c782015724c94d1cfac4e0a45b1c4229",
       "clase": "bytes",
       "bytes": 20431824,
-      "medido": "2026-12-25T16:40:00.000Z"
+      "medido": "2026-12-25T21:36:37.000Z"
     },
     "aruba::https://arubanetworking.hpe.com/techdocs/ArubaOS-8.x-Books/AOS-8x-User-Guide.pdf": {
       "documento": "HPE Aruba Networking Wireless Operating System 8 User Guide (AOS-8.13.1.0)",
       "hashVerificado": "23da4fa0c69d23b27c2c4400a8a92ffc6f8264fa5b9ad1e2a98823870a01e8c0",
       "clase": "bytes",
       "bytes": 19399255,
-      "medido": "2026-12-25T16:40:00.000Z"
+      "medido": "2026-12-25T21:30:56.000Z"
     }
   },
   "revisado": "2026-12-25T05:05:46.174Z"
