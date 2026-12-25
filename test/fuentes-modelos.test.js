@@ -59,6 +59,6 @@ test('tres estados: declarado, «ninguno» y «no declarado»; y la serie arrast
 test('fuentesDe lleva los modelos resueltos a la API (la hoja «Supuestos» los lee de ahí)', () => {
   const f = fuentesDe('huawei').find((x) => /AR650 Series/.test(x.documento));
   assert.deepStrictEqual([...f.modelosResueltos].sort(), ['AR651', 'AR651EW', 'AR651W', 'AR651W-8P', 'AR657W']);
-  const folleto = fuentesDe('huawei').find((x) => x.documento === 'NetEngine A800 E Series Brochure');
+  const folleto = fuentesDe('huawei').find((x) => x.documento === 'iMaster NCE-Campus Product Datasheet R24C00');
   assert.deepStrictEqual(folleto.modelosResueltos, [], 'el folleto de contexto ya no respalda ninguna cifra');
 });

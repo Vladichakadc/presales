@@ -19,6 +19,7 @@
     "cisco": "node scripts/contrastar-cisco.js",
     "huawei": "node scripts/importar-huawei.js",
     "figuras-huawei": "node scripts/importar-figuras-huawei.js",
+    "pruebas-de-noche": "node scripts/pruebas-de-noche.js",
     "puertos-fortinet": "node scripts/puertos-fortinet.js",
     "figuras-fortinet": "node scripts/figuras-fortinet.js",
     "juniper": "node scripts/importar-juniper.js",

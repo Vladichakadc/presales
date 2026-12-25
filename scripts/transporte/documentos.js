@@ -1958,4 +1958,13 @@ module.exports = [
   { archivo: 'fortinet-mvt-7.6.8.json', tipo: 'html', para: 'FORTINET', debeContener: '\"rows\"', urls: [
     'https://docs.fortinet.com/api/tools/max-values?family=fortigate&version=7.6.8&models=30G%2C31G%2C50G%2C51G%2C70G%2C71G%2C90G%2C91G%2C120G%2C121G%2C200G%2C201G%2C400G%2C401G%2C700G%2C701G%2C900G%2C901G%2C3000G%2C3001G%2C3500G%2C3501G%2C3800G%2C3801G%2C40F%2C60F%2C61F%2C70F%2C71F%2C80F%2C81F%2C100F%2C200F%2C400F%2C401F%2C600F%2C1000F%2C1001F%2C1800F%2C1801F%2C2600F%2C2601F%2C3000F%2C3001F%2C3200F%2C3201F%2C3500F%2C3501F%2C3700F%2C3701F%2C4200F%2C4201F%2C4400F%2C4401F%2C4800F%2C4801F',
   ] },
+  // 2026-12-25: el vigía dio 404 en ocho fuentes (cinco de Huawei y tres de Aruba). La página del AR502H-V2
+  // da el enlace a su edición vigente; las otras cuatro ya no existen; la guía de usuario de AOS-8 (PDF, buscada) trae en un solo documento el
+  // «What's New» y la PPK, que en la ayuda en línea dejaron de responder.
+  { archivo: 'aruba-orch-guia-952.pdf', tipo: 'pdf', para: 'ARUBA', urls: [
+    'https://arubanetworking.hpe.com/techdocs/sdwan-PDFs/user/Orch_UserGuide_R952.pdf',
+  ] },
+  { archivo: 'aruba-aos8-user-guide.pdf', tipo: 'pdf', para: 'ARUBA', urls: [
+    'https://arubanetworking.hpe.com/techdocs/ArubaOS-8.x-Books/AOS-8x-User-Guide.pdf',
+  ] },
 ];
