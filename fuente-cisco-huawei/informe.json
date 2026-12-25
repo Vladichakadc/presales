@@ -1,0 +1,223 @@
+[
+  {
+    "archivo": "huawei-a800e-documento.html",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/documents/products/enterprise-network/06048a7a12954961b5017a6459145905",
+        "status": 200,
+        "bytes": 336869,
+        "nota": "no contiene el texto esperado"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-a800e-brochure.pdf",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "huawei-a800e-documento.html",
+        "error": "la pagina donde descubrir la URL no se guardo"
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-aos8-vpn-ppk.html",
+    "para": "ARUBA",
+    "guardado": false,
+    "exploracion": true,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/arubaos-solutions/vpn/vpn-ppk.htm",
+        "status": 404
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-orch-ids.html",
+    "para": "ARUBA",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/sdwan/docs/orch/configuration/overlays/ids/",
+        "status": 404
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ar502h-v2-documento.html",
+    "para": "HUAWEI",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/documents/products/enterprise-network/4cca978bb8e74d2390504b091884b299",
+        "status": 200,
+        "bytes": 344446,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ar502h-v2-ds.pdf",
+    "para": "HUAWEI",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/4cca978bb8e74d2390504b091884b299/M3T1A590N1339290155206508551/Huawei%20NetEngine%20AR502H-V2%20Series%20Enterprise%20Router%20Data%20Sheet-R26C00.pdf",
+        "status": 200,
+        "bytes": 709358,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ne8000-f1a-c-documento.html",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/documents/products/enterprise-network/b4d387a588a44b67b8a55e9c63847336",
+        "status": 200,
+        "bytes": 336869,
+        "nota": "no contiene el texto esperado"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ne8000-f1a-c-ds.pdf",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "huawei-ne8000-f1a-c-documento.html",
+        "error": "la pagina donde descubrir la URL no se guardo"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-n1-modelo-negocio.pdf",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://carrier.huawei.cn/-/media/cnbgv2/download/products/networks/Huawei-SD-WAN-N1-Business-Mode-datasheet-en.pdf",
+        "status": 403
+      }
+    ]
+  },
+  {
+    "archivo": "fortigate-600f-series.pdf",
+    "para": "FORTINET",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-600f-series.pdf",
+        "status": 404
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ne8000-x-brochure-documento.html",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/documents/products/enterprise-network/02d9fbd0807243b5b37d66759665d25a",
+        "status": 200,
+        "bytes": 336869,
+        "nota": "no contiene el texto esperado"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-ne8000-x-brochure-vigente.pdf",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "huawei-ne8000-x-brochure-documento.html",
+        "error": "la pagina donde descubrir la URL no se guardo"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-nce-campus-r24c00-documento.html",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://e.huawei.com/en/documents/products/enterprise-network/e3ae1dc4d0e34e08871f529f499579c7",
+        "status": 200,
+        "bytes": 336869,
+        "nota": "no contiene el texto esperado"
+      }
+    ]
+  },
+  {
+    "archivo": "huawei-nce-campus-r24c00-vigente.pdf",
+    "para": "HUAWEI",
+    "guardado": false,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "huawei-nce-campus-r24c00-documento.html",
+        "error": "la pagina donde descubrir la URL no se guardo"
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-aos8-user-guide.pdf",
+    "para": "ARUBA",
+    "guardado": true,
+    "exploracion": false,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/ArubaOS-8.x-Books/AOS-8x-User-Guide.pdf",
+        "status": 200,
+        "bytes": 19399255,
+        "guardado": true,
+        "verificado": true
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-aos8-ayuda-inicio.html",
+    "para": "ARUBA",
+    "guardado": false,
+    "exploracion": true,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/home.htm",
+        "status": 404
+      }
+    ]
+  },
+  {
+    "archivo": "aruba-aos8-whats-new.html",
+    "para": "ARUBA",
+    "guardado": false,
+    "exploracion": true,
+    "intentos": [
+      {
+        "url": "https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/arubaos-solutions/AOS8-Whats-New.htm",
+        "status": 404
+      }
+    ]
+  }
+]
