@@ -20,7 +20,9 @@ permissions:
 
 jobs:
   verificar:
-    runs-on: ubuntu-latest
+    # Fijada desde el 2026-12-25: el paso de las pruebas de noche instala faketime con apt
+    # (test/workflows-imagen.test.js).
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
 
     steps:
@@ -60,6 +62,13 @@ jobs:
 
       - name: Pruebas
         run: npm test
+
+      # Las que tocan fechas, otra vez a las 00:30 UTC (2026-12-25, scripts/pruebas-de-noche.js): de 00:00 a
+      # 05:00 UTC el dia de Bogota y el UTC son distintos, y dos pruebas fallaban solo a esas horas.
+      - name: Pruebas de fechas, con el reloj de noche
+        run: |
+          sudo apt-get install -y -q faketime || { sudo apt-get update -q && sudo apt-get install -y -q faketime; }
+          npm run pruebas-de-noche
 
       # Las equivalencias de los cortes (2026-11-01): cada caso de scripts/equivalencias/ que mide un
       # archivo que este PR cambia vuelve a comparar el módulo de main con el del PR. Un cambio de

@@ -109,6 +109,7 @@ en `.env.example`.
 npm run verificar   # lint + pruebas: lo que hay que pasar antes de empujar
 npm test            # node --test, sin dependencias
 npm run lint        # eslint
+npm run pruebas-de-noche # las pruebas que tocan fechas, a las 00:30 UTC con faketime (--hora=HH:MM); lo corre CI en cada PR
 npm run auditar     # freno de las dependencias: npm audit con excepciones declaradas y caducidad
 npm run catalogo    # inventario: cobertura por campo, ciclo de vida, precios, procedencia, pantallas
 npm run pantallas   # conduce las pantallas en Chromium y captura cada una
@@ -206,7 +207,8 @@ que gana una herramienta de escritura (salvo en `EXCEPCIONES`, con su motivo), u
 asesor de gama inferior al modelo de la sesión y un subagente que este archivo no nombra.
 
 **Las pruebas cubren lo que ya falló, no lo que es fácil de probar.** Una prueba que calcula «hoy» o «ayer» para un
-`lastOrder` usa el día de Bogotá, como la regla: con el UTC, CI salía en rojo de 00:00 a 05:00 UTC (2026-12-25). `test/servidor-produccion.test.js`
+`lastOrder` usa el día de Bogotá, como la regla: con el UTC, CI salía en rojo de 00:00 a 05:00 UTC (2026-12-25);
+`npm run pruebas-de-noche` las corre a las 00:30 UTC en cada PR (`test/pruebas-de-noche.test.js`). `test/servidor-produccion.test.js`
 arranca el servidor real con `NODE_ENV=production` y lo interroga por HTTP: es la única que cruza
 todas las capas. `test/ayuda/navegador.js` carga los módulos de `public/js/` en Node con un doble
 mínimo de `document` (sin jsdom). **El lint no es un manual de estilo**: cada regla activada
