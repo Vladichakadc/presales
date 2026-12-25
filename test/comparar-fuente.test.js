@@ -132,7 +132,6 @@ const TRANSPORTES = {
   'traer-cisco-huawei.yml': '${{ inputs.rama }}',
   'traer-fortinet-pendientes.yml': '${{ needs.traer.outputs.rama }}',
   'traer-fortinet-matrix.yml': '${{ needs.traer.outputs.rama }}',
-  'traer-juniper-matrix.yml': '${{ needs.traer.outputs.rama }}',
 };
 
 test('comparar-fuente.yml: sin escritura, sin token guardado, sin scripts de instalación y sin interpolar entradas', () => {
@@ -154,7 +153,7 @@ test('comparar-fuente.yml: sin escritura, sin token guardado, sin scripts de ins
   assert.ok(!/exit [1-9]/.test(run) && !/continue-on-error/.test(yml));
 });
 
-test('los cuatro transportes llaman al mismo comparar, después de empujar y con su rama', () => {
+test('los tres transportes llaman al mismo comparar, después de empujar y con su rama', () => {
   // Ninguno queda fuera: todo workflow que empuja a una rama fuente/* propia está en la lista.
   const empujan = fs.readdirSync(WF).filter((f) => /^traer-.*\.yml$/.test(f)).sort();
   assert.deepStrictEqual(empujan, Object.keys(TRANSPORTES).sort(), 'un transporte nuevo llama también a comparar-fuente.yml');

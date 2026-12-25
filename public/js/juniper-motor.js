@@ -106,20 +106,32 @@
     };
   }
 
+  /* POR QUÉ SE APARTA CADA MODELO (2026-12-23). Los filtros contaban los descartes; ahora además
+     devuelven `noCumplen` ([{ m, motivo }]) para que la ficha los pueda abrir diciendo qué les
+     falta. Solo explica: ni la elegibilidad ni los contadores cambian. */
+  const NOMBRE_CAPA = { fwImix: 'firewall (IMIX)', vpnImix: 'IPsec VPN (IMIX)', vpn: 'IPsec VPN', ips: 'IPS', atp: 'Threat Prevention',
+    cap: 'capacidad sin cifrar (IMIX)', capCif: 'capacidad solo cifrado (IMIX)', capHmac: 'capacidad cifrado + HMAC (IMIX)' };
+  const mbps = (v) => (v >= 1000 ? `${Math.round(v / 10) / 100} Gbps` : `${v} Mbps`);
+  const miles = (v) => Number(v).toLocaleString('en-US');
+  const nombreCapa = (k) => NOMBRE_CAPA[k] || k;
+  const sinCifraDe = (k) => `el catálogo no trae su cifra de ${nombreCapa(k)}`;
+  const cortoEn = (m, k, need) => `${nombreCapa(k)} de ${mbps(m[k])}, por debajo de los ${mbps(need)} pedidos`;
+
   // El filtro del SSR: la cifra de la capa de cifrado; un modelo sin ella se aparta y se cuenta.
   // `pqc` (2026-10-27): el nivel de criptografía post-cuántica exigido; lo que no lo documenta se
   // aparta con su motivo (la regla única de pqc.js), solo si cumple todo lo demás.
   function candidatosSsr(models, k, need, pqc) {
     let sinCifra = 0;
-    const outByPqc = [];
+    const outByPqc = [], noCumplen = [];
+    const fuera = (m, motivo) => { noCumplen.push({ m, motivo }); return false; };
     const candidatos = (models || []).filter((m) => {
-      if (m[k] == null) { sinCifra++; return false; }
-      if (m[k] < need) return false;
+      if (m[k] == null) { sinCifra++; return fuera(m, sinCifraDe(k)); }
+      if (m[k] < need) return fuera(m, cortoEn(m, k, need));
       const mot = PQC.motivo(m, pqc);
-      if (mot) { outByPqc.push({ id: m.id, motivo: mot }); return false; }
+      if (mot) { outByPqc.push({ id: m.id, motivo: mot }); return fuera(m, mot); }
       return true;
     });
-    return { candidatos, sinCifra, outByPqc };
+    return { candidatos, sinCifra, outByPqc, noCumplen };
   }
 
   // Caudal que un SRX desacoplado tiene que inspeccionar. En una sucursal puede ser todo el
@@ -148,22 +160,24 @@
     const cpsNeed = Number(x.cpsNeed) || 0;
     const tambien = (x.tambien || []).filter((t) => t && t !== k);
     let sinCifra = 0, outBySess = 0, outByCps = 0, outByTambien = 0, sinCifraTambien = 0, sinDatoEje = 0;
-    const outByPqc = [];
+    const outByPqc = [], noCumplen = [];
+    const fuera = (m, motivo) => { noCumplen.push({ m, motivo }); return false; };
     // Una cifra de escala a 0 es un hueco del catálogo, no un tope: cuenta como sin dato.
     const sinDato = (v) => !(Number(v) > 0);
     const candidatos = (models || []).filter((m) => {
-      if (m[k] == null) { sinCifra++; return false; }
-      if (m[k] < need) return false;
-      if (tambien.some((t) => m[t] == null)) { sinCifraTambien++; return false; }
-      if (tambien.some((t) => m[t] < need)) { outByTambien++; return false; }
-      if ((sessNeed && sinDato(m.sess)) || (cpsNeed && sinDato(m.cps))) { sinDatoEje++; return false; }
-      if (sessNeed && m.sess < sessNeed) { outBySess++; return false; }
-      if (cpsNeed && m.cps < cpsNeed) { outByCps++; return false; }
+      if (m[k] == null) { sinCifra++; return fuera(m, sinCifraDe(k)); }
+      if (m[k] < need) return fuera(m, cortoEn(m, k, need));
+      if (tambien.some((t) => m[t] == null)) { sinCifraTambien++; return fuera(m, sinCifraDe(tambien.find((t) => m[t] == null))); }
+      if (tambien.some((t) => m[t] < need)) { outByTambien++; return fuera(m, `el túnel: ${cortoEn(m, tambien.find((t) => m[t] < need), need)}`); }
+      if ((sessNeed && sinDato(m.sess)) || (cpsNeed && sinDato(m.cps))) { sinDatoEje++;
+        return fuera(m, `el catálogo no trae sus ${sessNeed && sinDato(m.sess) ? 'sesiones concurrentes' : 'conexiones nuevas por segundo'}`); }
+      if (sessNeed && m.sess < sessNeed) { outBySess++; return fuera(m, `${miles(m.sess)} sesiones concurrentes, por debajo de las ${miles(sessNeed)} pedidas`); }
+      if (cpsNeed && m.cps < cpsNeed) { outByCps++; return fuera(m, `${miles(m.cps)} conexiones nuevas por segundo, por debajo de las ${miles(cpsNeed)} pedidas`); }
       const mot = PQC.motivo(m, pqc);
-      if (mot) { outByPqc.push({ id: m.id, motivo: mot }); return false; }
+      if (mot) { outByPqc.push({ id: m.id, motivo: mot }); return fuera(m, mot); }
       return true;
     });
-    return { candidatos, sinCifra, outBySess, outByCps, outByTambien, sinCifraTambien, sinDatoEje, outByPqc };
+    return { candidatos, sinCifra, outBySess, outByCps, outByTambien, sinCifraTambien, sinDatoEje, outByPqc, noCumplen };
   }
 
   // NAT de origen con asignación por bloques de puertos (PBA). Prefijo: el menor que contiene
@@ -241,7 +255,9 @@
       const apartados = { sinCifra: r.sinCifra, outByPqc: r.outByPqc };
       if ('outBySess' in r) apartados.outBySess = r.outBySess;
       for (const c of ['outByCps', 'outByTambien', 'sinCifraTambien', 'sinDatoEje']) if (r[c]) apartados[c] = r[c];
-      return { version: VERSION_MOTOR, ...base, k, candidatos, recomendado: recomendar(candidatos), apartados };
+      const cif = (m) => (m[k] == null ? Infinity : m[k]);
+      const noCumplen = [...r.noCumplen].sort((a, b) => (cif(a.m) === cif(b.m) ? 0 : cif(a.m) - cif(b.m)) || porId(a.m, b.m));
+      return { version: VERSION_MOTOR, ...base, k, candidatos, recomendado: recomendar(candidatos), apartados, noCumplen };
     };
     if (e.plat === 'ssr') {
       const demanda = demandaSsr(e);

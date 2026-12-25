@@ -816,6 +816,11 @@ module.exports = [
   ] },
   { archivo: 'huawei-ar502h-v2-ds.pdf', tipo: 'pdf', para: 'HUAWEI', urls: [],
     descubrir: { de: 'huawei-ar502h-v2-documento.html', material: 'Material/4cca978bb8e74d2390504b091884b299/' } },
+  // La ficha del AR631I-LTE4EA (2026-12-24): se leyo con Firecrawl al darlo de alta (PR #226) y nunca hubo copia;
+  // hace falta el PDF para recortar su figura y para que el vigia parta de una huella leida.
+  { archivo: 'huawei-ar631i-lte4ea-ds.pdf', tipo: 'pdf', para: 'HUAWEI', urls: [
+    'https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/d7261efa221b44029e9a9fbe8e1c4e25/M3T1A590N1311276635317948464/Huawei%20NetEngine%20AR631I-LTE4EA%20Enterprise%20Routers%20Datasheet.pdf',
+  ] },
   { archivo: 'huawei-ar6700v-l-documento.html', tipo: 'html', para: 'HUAWEI', debeContener: '38fc9bf1621e4da1be2124f1a0682d46', urls: [
     'https://e.huawei.com/en/documents/products/enterprise-network/38fc9bf1621e4da1be2124f1a0682d46',
   ] },
@@ -1861,5 +1866,96 @@ module.exports = [
   // modelos, en 8.0.2. Si la API no conoce esa versión, el informe lo dice: no se guarda otra.
   { archivo: 'fortinet-mvt-8.0.2.json', tipo: 'html', para: 'FORTINET', debeContener: '\"rows\"', urls: [
     'https://docs.fortinet.com/api/tools/max-values?family=fortigate&version=8.0.2&models=30G%2C31G%2C50G%2C51G%2C70G%2C71G%2C90G%2C91G%2C120G%2C121G%2C200G%2C201G%2C400G%2C401G%2C700G%2C701G%2C900G%2C901G%2C3000G%2C3001G%2C3500G%2C3501G%2C3800G%2C3801G%2C40F%2C60F%2C61F%2C70F%2C71F%2C80F%2C81F%2C100F%2C200F%2C400F%2C401F%2C600F%2C1000F%2C1001F%2C1800F%2C1801F%2C2600F%2C2601F%2C3000F%2C3001F%2C3200F%2C3201F%2C3500F%2C3501F%2C3700F%2C3701F%2C4200F%2C4201F%2C4400F%2C4401F%2C4800F%2C4801F',
+  ] },
+  // 2026-12-24 (el vigía dio por cambiadas 27 fichas por serie en diciembre, issue #147): las figuras salían
+  // IGUAL, pero nadie releyó las cifras. Los nombres y las URL son los de `figuras-fortinet.lock.json`.
+  { archivo: 'fortigate-1000f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-1000f-series.pdf',
+  ] },
+  { archivo: 'fortigate-120g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-120g-series.pdf',
+  ] },
+  { archivo: 'fortigate-1800f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-1800f-series.pdf',
+  ] },
+  { archivo: 'fortigate-200g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-200g-series.pdf',
+  ] },
+  { archivo: 'fortigate-2600f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-2600f-series.pdf',
+  ] },
+  { archivo: 'fortigate-3000f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-3000f-series.pdf',
+  ] },
+  { archivo: 'fortigate-3000g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-3000g-series.pdf',
+  ] },
+  { archivo: 'fortigate-3200f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-3200f-series.pdf',
+  ] },
+  { archivo: 'fortigate-3500f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-3500f-series.pdf',
+  ] },
+  { archivo: 'fortigate-3500g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-3500g-series.pdf',
+  ] },
+  { archivo: 'fortigate-3700f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-3700f-series.pdf',
+  ] },
+  { archivo: 'fortigate-3800g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-3800g-series.pdf',
+  ] },
+  { archivo: 'fortigate-400f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-400f-series.pdf',
+  ] },
+  { archivo: 'fortigate-400g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-400g-series.pdf',
+  ] },
+  { archivo: 'fortigate-4200f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-4200f-series.pdf',
+  ] },
+  { archivo: 'fortigate-4400f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-4400f-series.pdf',
+  ] },
+  { archivo: 'fortigate-4800f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-4800f-series.pdf',
+  ] },
+  { archivo: 'fortigate-600f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-600f-series.pdf',
+  ] },
+  { archivo: 'fortigate-700g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-700g-series.pdf',
+  ] },
+  { archivo: 'fortigate-70f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/fortigate-70f-series.pdf',
+  ] },
+  { archivo: 'fortigate-900g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-900g-series.pdf',
+  ] },
+  { archivo: 'fortigate-90g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-90g-series.pdf',
+  ] },
+  { archivo: 'fortigate-fortiwifi-30g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-fortiwifi-30g-series.pdf',
+  ] },
+  { archivo: 'fortigate-fortiwifi-40f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-fortiwifi-40f-series.pdf',
+  ] },
+  { archivo: 'fortigate-fortiwifi-50g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-fortiwifi-50g-series.pdf',
+  ] },
+  { archivo: 'fortigate-fortiwifi-60f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-fortiwifi-60f-series.pdf',
+  ] },
+  { archivo: 'fortigate-fortiwifi-70g-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-fortiwifi-70g-series.pdf',
+  ] },
+  { archivo: 'fortigate-fortiwifi-80f-series.pdf', tipo: 'pdf', para: 'FORTINET', urls: [
+    'https://www.fortinet.com/content/dam/fortinet/assets/data-sheets/pdf/fortigate-fortiwifi-80f-series.pdf',
+  ] },
+  // La Maximum Values Table de 7.6.8, por la misma API: el Product Matrix de diciembre (R179) da 300
+  // FortiSwitch al 2600F sin decir la versión, y las tablas de 7.6.7 y 8.0.2 dan 196 y 300.
+  { archivo: 'fortinet-mvt-7.6.8.json', tipo: 'html', para: 'FORTINET', debeContener: '\"rows\"', urls: [
+    'https://docs.fortinet.com/api/tools/max-values?family=fortigate&version=7.6.8&models=30G%2C31G%2C50G%2C51G%2C70G%2C71G%2C90G%2C91G%2C120G%2C121G%2C200G%2C201G%2C400G%2C401G%2C700G%2C701G%2C900G%2C901G%2C3000G%2C3001G%2C3500G%2C3501G%2C3800G%2C3801G%2C40F%2C60F%2C61F%2C70F%2C71F%2C80F%2C81F%2C100F%2C200F%2C400F%2C401F%2C600F%2C1000F%2C1001F%2C1800F%2C1801F%2C2600F%2C2601F%2C3000F%2C3001F%2C3200F%2C3201F%2C3500F%2C3501F%2C3700F%2C3701F%2C4200F%2C4201F%2C4400F%2C4401F%2C4800F%2C4801F',
   ] },
 ];

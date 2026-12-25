@@ -49,7 +49,7 @@ module.exports = {
     const sel = await p.$('#verdict-sel');
     return {
       recomendado: sel ? await sel.evaluate((e) => e.value) : '(sin candidato)',
-      nCandidatos: sel ? await sel.evaluate((e) => e.options.length) : 0,
+      nCandidatos: sel ? await sel.evaluate((e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).length) : 0,
       need: await p.$eval('#needLbl', (e) => e.textContent.replace(/^Requiere\s*/, '')),
     };
   },
@@ -65,7 +65,7 @@ module.exports = {
       await pausa(p, 1600);
       return {
         rec: await p.$eval('#verdict-sel', (e) => e.value).catch(() => null),
-        opciones: await p.$eval('#verdict-sel', (e) => [...e.options].map((o) => o.value)).catch(() => []),
+        opciones: await p.$eval('#verdict-sel', (e) => [...e.options].filter((o) => !o.closest('.optg-nocumple')).map((o) => o.value)).catch(() => []),
       };
     };
     const ar2 = await plat('ar', 2000);

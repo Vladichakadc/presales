@@ -351,7 +351,7 @@ const MODELS = [
 // dos sentidos) y SD-WAN IPsec solo a 1400 bytes; no publica reenvío ni IPsec IMIX: esas capas quedan
 // en null y el modelo se aparta con su motivo si el perfil las pide. Con 2 vCPU no publica SD-WAN típico.
 {id:'AR6700V-L (2 vCPU)', cls:'AR', claro:true, ser:'AR6700V-L', virtual:true, vcpu:2, fam:'Router virtual (vCPE) en nube o hipervisor, 2 vCPU · 4 GB', fwd:null, ipsec:null, typ:null, mpps:null, lan:null, poe:0, wan:0, wifi:0, apsFree:null, apsMax:null, boost:0,
- ports:'Interfaces virtuales (SR-IOV, VirtIO o PCI-Passthrough) · KVM, VMware ESXi, OpenStack, ZStack, HUAWEI Cloud, AWS, Azure, Google Cloud y otras · 4 GB de RAM, 38 GB de disco · SD-WAN IPsec 700 Mbps a 1400 B', optics:[], parts:[],
+ ports:'Interfaces virtuales (SR-IOV, VirtIO o PCI-Passthrough) · KVM, VMware ESXi, OpenStack, FusionCompute, HUAWEI Cloud, AWS, Azure, Google Cloud y otras · 4 GB de RAM, 38 GB de disco · SD-WAN IPsec 700 Mbps a 1400 B', optics:[], parts:[],
  redund:'no-aplica', psu:{watts:null, tipo:'No aplica: router virtual', texto:'Corre como máquina virtual: la alimentación y su redundancia son las del servidor o la nube que lo aloja.'}},
 {id:'AR6700V-L (4 vCPU)', cls:'AR', claro:true, ser:'AR6700V-L', virtual:true, vcpu:4, fam:'Router virtual (vCPE) en nube o hipervisor, 4 vCPU · 8 GB', fwd:null, ipsec:null, typ:2000, mpps:null, lan:null, poe:0, wan:0, wifi:0, apsFree:null, apsMax:null, boost:0,
  ports:'Interfaces virtuales (SR-IOV, VirtIO o PCI-Passthrough) · 8 GB de RAM, 38 GB de disco · SD-WAN IPsec 7 Gbps a 1400 B', optics:[], parts:[],
@@ -917,8 +917,10 @@ const SDWAN_SERIE = {
     extra: 'Modo de cómputo en el borde (contenedores) con un interruptor DIP; GNSS (BeiDou, GPS, Galileo, GLONASS)',
     n1: null, amenazas: null, paquetes: []},
   'AR6700V-L': {doc: 'Huawei NetEngine AR6700V-L Virtual Router Data Sheet', mem: '4 GB (2 vCPU) · 8 GB (4 y 8 vCPU) · 16 GB (16 vCPU)',
-    vpn: 'L3VPN, SD-WAN EVPN, GRE VPN; SRv6; IPsec e IKEv2 con AES-CBC, AES-GCM y SM',
-    evpn: true, dsvpn: null, srv6: true, mpls: null, mcast: true, fec: 'A-FEC', compresion: true, ips: true, url: true, av: true, macsec: null,
+    // SRv6: la edición del 28-sep-2026 lo daba («multiple tunnel types, such as EVPN and SRv6») y la del
+    // 31-oct-2026, también R26C00, lo quita. Manda la más reciente: null, «no consta» (leído el 2026-12-24).
+    vpn: 'L3VPN, SD-WAN EVPN, GRE VPN; SD-WAN IPsec e IKEv2 con AES-CBC, AES-GCM y SM',
+    evpn: true, dsvpn: null, srv6: null, mpls: null, mcast: true, fec: 'A-FEC', compresion: true, ips: true, url: true, av: true, macsec: null,
     nota: 'IPS, filtrado URL y antivirus: «Only the AR6700V-L with 4vCPU/8vCPU/16vCPU supports this function» (nota de la ficha). Su SD-WAN IPsec es EVPN + IPsec (AES-256-CBC); el IMIX sale de la ficha R25C00.',
     extra: 'Pasarela IWG hacia redes MPLS tradicionales y varias pasarelas SD-WAN; nube: host VPC, transit VPC y cloud router; HA con VRRP y HRP',
     n1: null, amenazas: null, paquetes: []},

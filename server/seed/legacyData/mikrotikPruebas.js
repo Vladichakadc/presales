@@ -15,7 +15,7 @@
 //           cobre), sfp (jaula de 1G; sfp2g5 si admite 2,5G), sfp10 (SFP+), sfp25 (SFP28) y
 //           qsfp100 (QSFP28). refrigeracion: el «Cooling type» literal de la ficha.
 
-const LEIDO = "2026-10-13";
+const LEIDO = "2026-12-24";
 
 const FICHAS = {
   "RB750r2": {
@@ -151,7 +151,7 @@ const FICHAS = {
     ipsec: null,
   },
   "L009UiGS-2HaxD-IN": {
-    url: "https://mikrotik.com/product/l009uigs_2haxd_in", precio: 129,
+    url: "https://mikrotik.com/product/l009uigs_2haxd_in", precio: 187,
     cpu: "IPQ-5018", arq: "ARM 32bit", nucleos: 2, mhz: "800 MHz", ram: 512, lvl: 5,
     puertos: {"fe":0,"ge":8,"ge25":0,"sfp":1,"sfp2g5":true,"sfp10":0,"sfp25":0,"qsfp100":0}, refrigeracion: "Passive",
     ruteo: {

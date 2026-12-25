@@ -7,7 +7,7 @@ name: comparar-fuente
 #
 # UN SOLO SITIO PARA LOS CUATRO TRANSPORTES (2026-11-09). Nacio como un job de traer-cisco-huawei.yml
 # (PR #159). Los otros tres (traer-fortinet-pendientes, traer-fortinet-matrix, traer-juniper-matrix)
-# empujaban a su rama y no decian que habia cambiado, y copiar el job tres veces era tener cuatro
+# (este, retirado el 2026-12-24: su URL da 404) empujaban a su rama y no decian que habia cambiado, y copiar el job tres veces era tener cuatro
 # versiones de su aislamiento. Cada transporte lo llama con `uses:` despues de empujar, pasandole su rama.
 #
 # AISLAMIENTO. Lee PDF y HTML de fuera, asi que no comparte job con el que empuja: solo lectura del

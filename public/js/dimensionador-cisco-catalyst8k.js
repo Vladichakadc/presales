@@ -373,6 +373,8 @@ function render(){
   const d = ev.demanda;
   const capEq = m => { const f = filaDe(m.id); return f && f.capEq != null ? f.capEq : Infinity; };
   const candidatos = ev.orden;
+  // Los apartados de la plataforma se pueden abrir desde la ficha, con el motivo del motor (ficha.js, `noCumplen`).
+  const noCumplen = ev.apartados.map(f => Object.assign({}, f.m, {__noCumple:f.motivos.join('; ')}));
   const pick = ev.recomendado;
   lastPick = pick;
   hayCandidato = !!pick;
@@ -512,11 +514,12 @@ function render(){
   const elegidoId = FICHA.render({vendor:VENDOR,
     contenedor:'verdict',
     candidatos,
+    noCumplen,
     recomendado:pick.id,
     vistas:VISTAS || {},
     // En SD-WAN, un modelo sin cifra propia cae a IPsec: la lista lo marca para que dos cifras
     // de mediciones distintas no parezcan la misma.
-    etiqueta:m => { const f = filaDe(m.id); return `${m.id} — ${m.ser} · ${fmt(capEq(m))}${f && f.co.cae ? ' (cifra IPsec)' : ''}`; },
+    etiqueta:m => { const f = filaDe(m.id); return `${m.id} — ${m.ser} · ${capEq(m) === Infinity ? 'sin cifra en esta capa' : fmt(capEq(m))}${f && f.co.cae ? ' (cifra IPsec)' : ''}`; },
     // Escalón N+1 (ficha.js) con la capacidad equivalente para esta mezcla. Solo se comparan
     // equipos medidos igual: misma base en la capa del overlay.
     escalon:{metrica:capEq, fmt, nombre:'capacidad para esta mezcla',
@@ -528,14 +531,14 @@ function render(){
     porQue:porQueDe,
     secciones:seccionesDe,
     alCambiar:id => {
-      const m = candidatos.find(x => x.id === id);
+      const m = MODELS.find(x => x.id === id);
       if(!m) return;
       pintarDependientes(m);
       pintarAvisos(ev, p, m.id);
       llevarABom(m.id);
     },
   });
-  const elegido = candidatos.find(m => m.id === elegidoId) || pick;
+  const elegido = MODELS.find(m => m.id === elegidoId) || pick;
   pintarAvisos(ev, p, elegido.id);
   pintarDependientes(elegido);
   sincronizarConBom(elegido);

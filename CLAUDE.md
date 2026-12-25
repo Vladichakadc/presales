@@ -308,7 +308,7 @@ y cada entrada HTML declara `debeContener` o `exploracion: true`: lo explorado s
 (`test/traer-exploracion.test.js`). **Lo traído se compara con `npm run comparar-fuente -- <fuente/…>`**
 (2026-11-09, PR #157): cada documento contra su copia anterior en las demás ramas `fuente/*`, IGUAL, BYTES,
 TEXTO —siempre con las líneas que cambian—, NUEVO o SIN-TEXTO (que es «no se sabe»); `--buscar=<regex>`
-cuenta una expresión antes y ahora. Solo lee (`test/comparar-fuente.test.js`). **Los cuatro transportes lo
+cuenta una expresión antes y ahora. Solo lee (`test/comparar-fuente.test.js`). **Los tres transportes lo
 corren solos** (`comparar-fuente.yml`, reutilizable, PR #159 y #160; `traer-cisco-huawei.yml` le pasa además
 `buscar`): deja el recuento en un `::notice` y un `::warning` por documento con TEXTO o SIN-TEXTO —y si la rama
 no trae ningún documento—, que se leen con `gh api …/check-runs/<id>/annotations`. Job aparte del que empuja,
@@ -464,6 +464,11 @@ Módulos compartidos:
   override que bloquea la cotización, `test/fortinet-combo-fuera-venta.test.js`).
   Van en su propio grupo al final (`optgroup.optg-fuera`, «Fuera de venta (N) · solo parque instalado»), con el
   contador y una nota que lo dicen; elegido uno, pastilla y barra roja (`test/ficha-combo-fuera.test.js`).
+  **Los que no cumplen**, `noCumplen` (Huawei, PR #231; los siete desde el PR #232), van detrás en «No cumplen este
+  escenario (N)», con el motivo del motor en la ficha; nunca se recomiendan ni cuentan, y el BOM y el Excel lo avisan
+  (`FICHA.noCumple`, `test/ficha-no-cumplen.test.js`, `e2e-no-cumplen.js` abre todos). En Aruba, cuyo selector ya lista el
+  catálogo, el motivo va en `motivosNoCumple`; en Fortinet el BOM sigue con el validado y la cotización se bloquea.
+  Quien cuente equipos que cumplen en `#verdict-sel` excluye `.optg-nocumple`.
   `escalon` (los siete lo declaran): junto al recomendado, el N+1 (menor métrica estrictamente mayor
   en la cifra del desplegable, nunca fuera de venta; `comparable` lo limita a la misma familia o base
   de medida) y el diferencial de precio solo con precio en los dos; no toca la selección. En la
@@ -632,7 +637,7 @@ salen siempre del motor, que recibe la regla de FICHA en `opciones` (`rango`, `r
   `capaEfectiva()`); la inspección TLS es un eje propio; el overlay SD-WAN es un segundo techo
   (`min(capa, IPsec / fracción)` con un 6 % de ESP, supuesto declarado); sesiones y CPS derivados de
   los usuarios (30 s de vida media, supuesto editable); límites de plataforma sin techo de
-  utilización. Los vecinos BGP salen de la **Maximum Values Table** de FortiOS 7.6.7 (su API,
+  utilización. Los vecinos BGP salen de la **Maximum Values Table** de FortiOS 7.6.7, y de la 7.6.8 donde aquella no los da (400G, 3000G y 3500G) (su API,
   traída por Actions), anclada columna a columna con políticas y túneles del Product Matrix al
   cargar; sus filas de vecinos OSPF (los declarados a mano) y de VRF no se usan, y no publica
   rutas aprendidas. El BOM sale solo del modelo validado; la puerta READY/WARNING/DRAFT/BLOCKED bloquea
@@ -650,6 +655,9 @@ salen siempre del motor, que recibe la regla de FICHA en `opciones` (`rango`, `r
   7.6.0, 2026-12-15, pedido del dueño): entran con las cifras OBJETIVO de su folleto FG-1200G-PB-20260813, sin
   SSL, consumo, VDOM ni topes, y marcados `cifrasObjetivo`; toda cotización con ellos lleva el aviso
   `cifras-objetivo`. Cuando Fortinet publique la ficha, sus cifras sustituyen a estas y la marca se quita.
+  **El texto «Interfaces» sale de `PUERTOS`** (`textoPuertos`, 2026-12-24, PR #235), también en el cotizador (`{ifaces}`) y el
+  portal: escrito a mano no casaba con la ficha en quince series. `PUERTOS` cuenta los de datos, sin gestión ni HA
+  (`test/fortinet-interfaces.test.js`).
   Un SKU nunca se busca con el marcador `-DD`. Figuras desde la página «Hardware» de cada ficha; los diez FortiWiFi, con su propio dibujo de las fichas FGFWF (`fwf-*.webp`, 2026-11-09, PR #148), nunca el de su FortiGate, y los FortiGate con módem (40F-3G4G, 50G-5G y 51G-5G) con el suyo (PR #188). En una página con dos dibujos casi iguales, la caja se confirma por un detalle que solo tiene uno (rótulo, antenas), no por la correlación: la trasera del FortiWiFi 50G-5G-II y el frontal del FortiWiFi 50G tuvieron la caja del dibujo del FortiGate de su misma página hasta el PR #188. Desde el PR #191, `npm run figuras-fortinet` frena dos cajas de la misma página que se solapan más de la mitad de la menor, salvo las de `SOLAPES_DECLARADOS` con su motivo. Y `--rehacer` compara cada recorte con las demás figuras de su documento solo donde las dos difieren (PR #202): si se parece más a la vecina sale DUDOSA y no se aplica (`--aunque-dudosa` la fuerza); dos figuras sin nada que las distinga se dicen «indistinguibles» (las traseras del 30G). La imagen entera no sirve para eso: el ruido de remuestrear pesa más que el rótulo. **Cada figura está en `scripts/figuras-fortinet.lock.json`** (2026-11-09, PR #149): documento y rama `fuente/*`, página, caja en puntos PDF —medida por correlación con la figura servida, no escrita—, tamaño y huella; `npm run figuras-fortinet` frena una figura sin lock, tocada a mano o de otra página que su pie (`test/figuras-fortinet.test.js`), y `--rehacer` la saca de nuevo de su PDF (Poppler y `cwebp` o Pillow) y dice si la ficha es de otra edición. **El vigía las vigila** (PR #152): cada documento lleva su `url` y `urlDe` (de qué informe de `fuente/*` sale; el vigía solo mide las que tienen entrada en `fuentes.js`), y el job `contrastar_figuras` las baja cada lunes con `--traer`: misma edición, nada; otra, rehace sus figuras y el issue dice IGUAL o DISTINTA; lo que no baja es ERROR. **Cada ficha o guía de hardware que `fuentes.js` cita es una entrada con un solo documento, con URL y estable** (PR #155; once), y entra al lock del vigía con la huella de la copia leída, nunca con la de la primera medición (`test/fuentes-fichas-fortinet.test.js`); y la URL de cada una es la misma en el lock de figuras, por nombre de archivo (PR #158; las coreanas de 100F y 200F, sin figuras, declaradas aparte).
   **HA y FortiGuard** (F3, 2026-10-28): una suscripción por nodo, salvo en activo-pasivo de las
   series que la guía de FortiOS 7.6.6 nombra (`haLicenciaUnica`: 40F, 60F, 70F, 80F, 100F y
@@ -676,8 +684,7 @@ salen siempre del motor, que recibe la regla de FICHA en `opciones` (`rango`, `r
   Release Notes, leídas: solo compiten los modelos de «Supported models» (`RN802_SOPORTADOS`; el que no está se
   aparta con `FORTIOS_MODELO`, hoy el FortiWiFi 50G-5G-II), el modo túnel SSL-VPN está retirado y los modelos
   de 2 GB no admiten inspección proxy. Los topes que su Maximum Values Table da distintos entran por modelo y solo
-  con esa versión (`porVersion`, `conVersion`; PR #190: FortiSwitch de 50G, 200G y 2600F, y vecinos BGP de 400G, 3000G y
-  3500G); el resto y las cifras de rendimiento, los de 7.6.7. Las novedades de su guía «New Features» se listan en la
+  con esa versión (`porVersion`, `conVersion`; PR #190: FortiSwitch de 50G, 200G y 2600F, que hoy es lo único que cambia); el resto y las cifras de rendimiento, los de 7.6.7. Las novedades de su guía «New Features» se listan en la
   ayuda con su título literal y no cambian ningún cálculo (`test/fortinet-fortios-8.test.js`,
   `e2e-fortinet-fortios-8.js`). Una rama nueva es una entrada del catálogo, no código en el motor. La versión del motor
   lleva su nota fechada encima, y la prueba exige que la última nota sea la de `VERSION_MOTOR` (PR #177).
@@ -742,7 +749,7 @@ salen siempre del motor, que recibe la regla de FICHA en `opciones` (`rango`, `r
   puertos reales** (`asignarEnlaces`): cada equipo trae sus `puertos` contados de su ficha (`uso`
   WAN, LAN/WAN —los «Flex L2/L3» y los convertibles— o LAN, que nunca recibe un enlace; `velMin`
   solo donde la ficha o la guía de hardware da el rango —en el MX95/MX105, su página «WAN
-  Behavior»; en los mGig de los C8111/C8121-G2-MX es supuesto, `velMinSupuesto`), y cada enlace
+  Behavior», y en los mGig WAN de los C8111/C8121-G2-MX, el LED de su guía; en los LAN del C8355-G2-MX es supuesto, `velMinSupuesto`), y cada enlace
   declarado por su entrega (cobre, fibra, DSL o XGS-PON y velocidad de la
   interfaz) va a uno, el más exigente primero; un cobre de 1G puede ir a una jaula con el
   transceptor 1000BASE-T del catálogo, y uno de 10G a una SFP+ con el 10GBASE-T solo donde la guía

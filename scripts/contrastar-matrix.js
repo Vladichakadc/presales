@@ -190,7 +190,7 @@ function valorDe(texto, campo) {
 function contrastar(celdas, catalogo) {
   const { MODELS, MATRIX_PLATAFORMA, MATRIX_LIMITES } = catalogo;
   const modelo = (id) => MODELS.find((m) => m.id === `FortiGate ${id}`);
-  const out = { coinciden: 0, difieren: [], sinLeer: [], noEnCatalogo: [], nuevos: [], faltan: [] };
+  const out = { coinciden: 0, porVersion: [], difieren: [], sinLeer: [], noEnCatalogo: [], nuevos: [], faltan: [] };
   const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   for (const c of celdas) {
     const m = modelo(c.id);
@@ -209,7 +209,12 @@ function contrastar(celdas, catalogo) {
     else if (c.campo === 'variantes') pares = [['variantes', v || [], pl.variantes || []]];
     else pares = [[c.campo, v, m[c.campo]]];
     for (const [k, doc, cat] of pares) {
-      if (igual(doc, cat)) out.coinciden++;
+      if (igual(doc, cat)) { out.coinciden++; continue; }
+      // El Matrix no dice de qué FortiOS es un tope. Si imprime el que la tabla oficial de otra versión da a
+      // este modelo (`porVersion`: el 2600F, 300 FortiSwitch con 8.0 y 196 con 7.6.8), no es una cifra sin
+      // contrastar: el catálogo ya trae las dos. Se dice, y no cuenta como diferencia (2026-12-24).
+      const v = Object.entries(m.porVersion || {}).find(([, x]) => x[k] != null && igual(doc, x[k]));
+      if (v) out.porVersion.push({ id: c.id, campo: k, catalogo: cat ?? null, documento: doc, version: v[0], fuente: v[1].fuente });
       else out.difieren.push({ id: c.id, campo: k, catalogo: cat ?? null, documento: doc ?? null, texto: c.texto });
     }
   }
@@ -227,6 +232,7 @@ function informe(r, edicion) {
   if (r.nuevos.length) L.push(`  modelos que la edicion anade: ${r.nuevos.join(', ')}`);
   if (r.faltan.length) L.push(`  modelos de MATRIX_LIMITES que la edicion ya no lista: ${r.faltan.join(', ')}`);
   if (r.noEnCatalogo.length) L.push(`  columnas sin modelo en el catalogo: ${r.noEnCatalogo.join(', ')}`);
+  for (const d of r.porVersion || []) L.push(`VER  ${d.id} ${d.campo}: el documento da ${fmt(d.documento)}, el tope con FortiOS ${d.version} (${d.fuente}); con la version por defecto, el catalogo sigue en ${fmt(d.catalogo)}`);
   for (const d of r.difieren) L.push(`DIF  ${d.id} ${d.campo}: catalogo ${fmt(d.catalogo)} · documento ${fmt(d.documento)} («${d.texto}»)`);
   for (const s of r.sinLeer) L.push(` ?   ${s.id} ${s.campo}: «${s.texto}» — leer a mano`);
   const limpio = !r.difieren.length && !r.sinLeer.length && !r.nuevos.length && !r.faltan.length;

@@ -2159,7 +2159,7 @@ function render(){
       ?'<b>HA 1+1:</b> el par se cotiza 1× suscripción estándar + 1× suscripción de alta disponibilidad para el segundo nodo (SKU «HA» propio del QuickSpecs; la lista de precios documentada lo tarifa igual que el estándar).'
       :'<b>HA:</b> se cotizan 2 unidades y cada una lleva su propia suscripción de sitio.');
     return `<ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px">
-      <li>Requerimiento <b>${fmt(req)}</b> contra capacidad <b>${fmt(cap)}</b> — headroom ${Math.round((1-req/cap)*100)}%.${m.fam==='gw'?trazaProcesoHtml(D):''}</li>
+      <li>Requerimiento <b>${fmt(req)}</b> contra capacidad <b>${fmt(cap)}</b> — ${cap==null?'sin cifra que comparar':cap>=req?`headroom ${Math.round((1-req/cap)*100)}%`:`<b class="warn">faltan ${fmt(req-cap)}</b>`}.${m.fam==='gw'?trazaProcesoHtml(D):''}</li>
       ${flags.map(f=>`<li>${f}</li>`).join('')}
     </ul>`;
   };
@@ -2401,7 +2401,9 @@ function render(){
     candidatos:candidates,
     recomendado:pick.id,
     seleccionado:mManual?mManual.id:undefined,
-    incluir:mManual||undefined,
+    // El selector único ya lista todo el catálogo: aquí solo falta decir por qué el elegido no cumple.
+    incluir:mManual?(evMotor.motivos[mManual.id]?Object.assign({},mManual,{__noCumple:String(evMotor.motivos[mManual.id]).replace(/\.$/,'')}):mManual):undefined,
+    motivosNoCumple:evMotor.motivos,
     etiqueta:m=>`${m.id} — ${m.serie} · ${fmt(capacidadMax(m))}`,
     // Escalón N+1 (ficha.js): la cifra del desplegable. Un EdgeConnect (rango WAN) y un gateway
     // (firewall) no se miden igual: el escalón se busca en la misma familia.

@@ -63,6 +63,17 @@
       .sort((a, b) => a.soporta - b.soporta);
   }
 
+  // Los demás apartados, con su motivo en texto: los ejes que exceden o no tienen cifra y las
+  // restricciones. Son los mismos datos que enseña la caja del override (2026-12-23).
+  function noCumplen(r, pct) {
+    const fuera = new Set(fueraDeVentaQueCumplen(r).map((c) => c.id));
+    return r.descartados.filter((c) => !fuera.has(c.id)).map((c) => ({ c,
+      motivo: (c.eval.ejes || []).filter((x) => x.estado === 'excede' || (x.estado === 'sinDato' && x.dureza === 'dura'))
+        .map((x) => `${x.n} ${x.estado === 'sinDato' ? 'sin dato en el catálogo' : `al ${pct(x.u)} de su cifra publicada`}`)
+        .concat(c.bloqueos.map((b) => String(b.mensaje).replace(/\.$/, ''))).join('; ') || 'el motor lo aparta en este escenario' }))
+      .sort((a, b) => a.c.soporta - b.c.soporta || String(a.c.id).localeCompare(String(b.c.id), 'en', { numeric: true }));
+  }
+
   // Cómo se licencia FortiGuard en HA (F3, guía de FortiOS 7.6.6). `cotizada` dice si el BOM ya
   // trae la licencia única del par; la página lo calcula con su resultado (`unicaCotizada`).
   function licenciaHa(m, modo, cotizada) {
@@ -199,12 +210,12 @@
     if (s.politica.techoPct < 100) flags.push(`Los ejes de rendimiento se comparan contra un <b>techo del ${s.politica.techoPct} %</b> de la cifra publicada: una política, no una cifra de Fortinet.`);
     const headroom = d && c.soporta ? Math.round((1 - d.effectiveNeed / c.soporta) * 100) : null;
     return `<ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px">`
-      + (d ? `<li>Requerimiento <b>${fmt(d.effectiveNeed)}</b> en capa <b>${esc(TIER_BY_K[d.capa.k].n)}</b>${d.escenario !== 'normal' ? ` (escenario «${esc((r.escenarios.find((x) => x.id === d.escenario) || {}).n || d.escenario)}»)` : ''}; este modelo soporta hasta <b>${fmt(c.soporta)}</b> en este escenario${headroom != null ? ` — holgura ${headroom} %` : ''}.</li>` : '')
+      + (d ? `<li>Requerimiento <b>${fmt(d.effectiveNeed)}</b> en capa <b>${esc(TIER_BY_K[d.capa.k].n)}</b>${d.escenario !== 'normal' ? ` (escenario «${esc((r.escenarios.find((x) => x.id === d.escenario) || {}).n || d.escenario)}»)` : ''}; este modelo soporta hasta <b>${fmt(c.soporta)}</b> en este escenario${headroom != null ? (headroom >= 0 ? ` — holgura ${headroom} %` : ` — <b class="warn">faltan ${fmt(d.effectiveNeed - c.soporta)}</b>`) : ''}.</li>` : '')
       + (d && d.capa.elevada ? `<li><b class="warn">Capa elevada:</b> elegiste <b>${esc(TIER_BY_K[s.seguridad.capa].n)}</b>, pero ${d.capa.elevan.map((f) => esc(f.n)).join(' y ')} obliga${d.capa.elevan.length > 1 ? 'n' : ''} a dimensionar contra <b>${esc(TIER_BY_K[d.capa.k].n)}</b>.</li>` : '')
       + `<li>Sesiones concurrentes: <b>${nMil(m.sess)}</b> | Sesiones nuevas/s: <b>${m.cps != null ? cifra(m.cps) : '<span class="warn">sin dato</span>'}</b> | Inspección SSL: <b>${m.ssl != null ? fmt(m.ssl) : '<span class="warn">sin dato</span>'}</b> | Interfaces: ${esc(m.ifaces)}</li>`
       + flags.map((f) => `<li>${f}</li>`).join('')
       + '</ul>';
   }
 
-  return { RESTRICCION_N, resumenDescartes, fueraDeVentaQueCumplen, licenciaHa, porQueSinCandidato, porQueDe };
+  return { RESTRICCION_N, resumenDescartes, fueraDeVentaQueCumplen, noCumplen, licenciaHa, porQueSinCandidato, porQueDe };
 });

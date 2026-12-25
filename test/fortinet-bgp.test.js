@@ -33,8 +33,32 @@ test('cada fila de la tabla ancla al cargar con politicas y tuneles, y se aplica
   assert.deepStrictEqual(modelo('61F').bgpDe, { modelo: '60F', fuente: 'Maximum Values Table, FortiOS 7.6.7 (variante del mismo silicio)' });
 });
 
+// 400G, 3000G y 3500G: la tabla de 7.6.7 los imprimía con «-» y la de 7.6.8 los da (2026-12-24).
+test('400G, 3000G y 3500G llevan su tope de la tabla de 7.6.8, y el eje dice de cuál sale', () => {
+  for (const [id, n] of [['400G', 1000], ['401G', 1000], ['3000G', 13000], ['3001G', 13000], ['3500G', 13000], ['3501G', 13000]]) {
+    const m = modelo(id);
+    assert.strictEqual(m.bgpPeers, n, id);
+    assert.match(m.bgpDe.fuente, /^Maximum Values Table, FortiOS 7\.6\.8/, id);
+    assert.strictEqual(m.metodoDe.bgpPeers, 'router.bgp:neighbor (Maximum Values Table, FortiOS 7.6.8)', id);
+    // Su PQC sigue citando su propio documento, no la tabla.
+    assert.match(m.pqc.alcance, /Release Notes de FortiOS 7\.6\.6, «Special branch supported models»/, id);
+  }
+  assert.ok(!modelo('60F').metodoDe);
+});
+
+// 100F y 200F: ni el Matrix ni una ficha vigente dan su plataforma, pero la tabla sí su tope de FortiSwitch.
+test('el 100F y el 200F llevan su tope de FortiSwitch de la Maximum Values Table, y el resto sigue sin dato', () => {
+  for (const [id, n] of [['100F', 32], ['200F', 64]]) {
+    const m = modelo(id);
+    assert.strictEqual(m.switches, n, id);
+    assert.match(m.metodoDe.switches, /switch-controller\.managed-switch \(Maximum Values Table, FortiOS 7\.6\.8\)/);
+    assert.strictEqual(m.aps, null, `${id}: los FortiAP no se rellenan de otra tabla`);
+    assert.deepStrictEqual({ policies: m.policies, tunGw: m.tunGw }, F.MVT_SWITCHES[id].ancla);
+  }
+});
+
 test('lo que no ancla o la tabla no lista queda sin dato, no con el de otro', () => {
-  for (const id of ['3800G', '3801G', '400G', '401G', '3000G', '3500G', '7081F', '7121F']) {
+  for (const id of ['3800G', '3801G', '7081F', '7121F']) {
     assert.strictEqual(modelo(id).bgpPeers, null, id);
     assert.strictEqual(modelo(id).bgpDe, null, id);
   }
