@@ -402,7 +402,7 @@ contra lo verificado, queda como diff de `legacyData/` y llega a producción con
   `dominio: 'precio'` o `porQue`) y **`modelos`** (qué equipos respalda: ids, series, códigos de
   ficha o `'*'`; `[]` es «ninguno» y la ausencia, «no declarado»; cada elemento existe en el
   catálogo, el texto de la entrada lo nombra y ningún equipo queda sin fuente:
-  `test/fuentes-modelos.test.js`). La pestaña «Fuentes y Referencias» la pinta con dos columnas
+  `test/fuentes-modelos.test.js`). Un documento que su fabricante ya no publica lleva `retirada: {fecha, motivo}` (solo con el 404 visto en dos corridas): sale sin enlace, «Retirada por el fabricante», y el vigía lo cuenta aparte (`test/fuentes-retiradas.test.js`). La pestaña «Fuentes y Referencias» la pinta con dos columnas
   distintas: **Estado** (antigüedad) y **Vigilancia** (si el documento sigue siendo el mismo).
 
 ## Páginas y módulos del navegador (`public/`)

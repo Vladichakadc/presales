@@ -76,7 +76,7 @@
   // sin contrastar.
   function resumenVigilancia(v) {
     const fuentes = ((v && v.fuentes) || []).filter((f) => !f.subida);
-    const c = { documentos: fuentes.length, sinCambios: 0, cambiaron: 0, noComprobadas: 0, medido: null, pendienteDesde: null };
+    const c = { documentos: fuentes.length, sinCambios: 0, cambiaron: 0, retiradas: 0, noComprobadas: 0, medido: null, pendienteDesde: null };
     for (const f of fuentes) {
       const g = f.vigilancia || {};
       const dia = g.desde ? String(g.desde).slice(0, 10) : null;
@@ -86,7 +86,8 @@
       } else if (g.estado === 'cambió') {
         c.cambiaron += 1;
         if (dia && (!c.pendienteDesde || dia < c.pendienteDesde)) c.pendienteDesde = dia;
-      } else c.noComprobadas += 1;
+      } else if (g.estado === 'retirada') c.retiradas += 1;
+      else c.noComprobadas += 1;
     }
     return c;
   }
@@ -99,6 +100,7 @@
     const c = v.resumen;
     const partes = [`<span class="fp-${c.sinCambios ? 'bien' : 'neutro'}">${c.sinCambios} sin cambios</span>`];
     if (c.cambiaron) partes.push(`<span class="fp-aviso">${c.cambiaron} ${c.cambiaron === 1 ? 'cambió' : 'cambiaron'} sin contrastar</span>`);
+    if (c.retiradas) partes.push(`<span class="fp-neutro">${c.retiradas} ${c.retiradas === 1 ? 'retirada' : 'retiradas'} por el fabricante</span>`);
     if (c.noComprobadas) partes.push(`<span class="fp-neutro">${c.noComprobadas} no ${c.noComprobadas === 1 ? 'comprobada' : 'comprobadas'}</span>`);
     const fechas = [];
     if (c.medido) fechas.push(`leído sin cambios por última vez el ${esc(c.medido)}`);

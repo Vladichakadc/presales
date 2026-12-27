@@ -376,7 +376,7 @@ traspaso (el #37, de otra sesión, se fusionó mientras se cerraba esta).
 ### Esperan un documento oficial (se cierran trayéndolo por Actions)
 
 **Documentos retirados por su fabricante (2026-12-25, PR #237)**, sin sustituto: NetEngine 8000 F1A-C, folleto NE8000 X e
-iMaster NCE-Campus R24C00 de Huawei, y la ficha del FortiGate 600F. Las cifras son las de la copia leída en `fuente/*`; lo
+iMaster NCE-Campus R24C00 de Huawei, y la ficha del FortiGate 600F, declarados `retirada` (PR #238). Las cifras son las de la copia leída en `fuente/*`; lo
 cierra la dirección nueva, si el fabricante la publica. El modelo de negocio N1 de Huawei sigue dando 403.
 
 **Vueltos a mirar el 2026-12-24 (PR #235)** con las ediciones de diciembre: ninguno trae documento nuevo, salvo el mGig de
@@ -437,11 +437,11 @@ existen los workflows de transporte. Huawei y HPE niegan además el navegador au
 
 ## Mejoras propuestas sin decidir
 
-- **Decir «retirado por el fabricante» de un documento que ya no existe** (propuesta al cerrar el PR #237). Cuatro
-  documentos de Huawei y la ficha del FortiGate 600F ya no están en su dirección: el vigía los lista cada lunes como
-  «no se pudo leer» y la pestaña de fuentes enlaza a un 404. Propuesta: un campo `retirado: '<fecha>'` en `fuentes.js`,
-  que la pestaña enseñe en vez del enlace y el vigía cuente aparte, avisando si el documento vuelve. Coste: el campo,
-  dos pantallas y su prueba. Mal hecho, taparía un fallo de red: solo se declara con el 404 visto dos veces.
+- **Avisar de una fuente candidata a retirada** (propuesta al cerrar el PR #238). Tres documentos de Huawei dieron 404
+  semanas seguidas antes de que alguien los declarara `retirada`. El vigía marcaría en su issue el que dé 404 tres
+  corridas seguidas. Evita repetir cada lunes un aviso que nadie cierra; cuesta guardar el contador en el lock, con su
+  validación en `publicar` y su prueba. Mal hecho, un corte de red acabaría en un documento dado por muerto: solo
+  avisa, y declararlo sigue siendo humano.
 - **Buscar un equipo por su nombre en el portal y abrirlo en su dimensionador** (propuesta al cerrar el PR #232). Hoy hay
   que saber el fabricante, abrir su página y escribir un caudal antes de que la ficha enseñe el desplegable. Un buscador
   sobre el catálogo que ya sirve el portal llevaría a la ficha con el equipo elegido. Evita otro «no está» con un equipo

@@ -213,6 +213,9 @@ function vigiaRevisado() {
 }
 
 function vigilanciaDe(vendorCode, f) {
+  // Retirada por el fabricante manda sobre el lock: este conserva la ultima lectura buena, y pintarla
+  // «Sin cambios» diria que un documento que ya no existe sigue igual.
+  if (f.retirada) return { estado: 'retirada', desde: f.retirada.fecha, motivo: f.retirada.motivo };
   if (!f.url) return { estado: 'no comprobada', motivo: 'no hay URL pública que vigilar' };
   // Una pagina marcada `estable: false` cambia de hash en cada peticion por marcas de tiempo y
   // banners rotatorios, asi que el vigia la mide pero su resultado NO dice nada del dato. Que
