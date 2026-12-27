@@ -35,13 +35,14 @@
   const VIGILANCIA = {
     verificada: { etiqueta: 'Sin cambios', color: 'var(--green)' },
     'cambió': { etiqueta: 'Cambió · sin contrastar', color: 'var(--amber)' },
+    retirada: { etiqueta: 'Retirada por el fabricante', color: 'var(--steel)' },
     'no comprobada': { etiqueta: 'No comprobada', color: 'var(--steel)' },
   };
 
   function celdaVigilancia(v) {
     const g = VIGILANCIA[(v && v.estado) || 'no comprobada'] || VIGILANCIA['no comprobada'];
     const desde = v && v.desde ? String(v.desde).slice(0, 10) : '';
-    const sufijo = v && v.estado === 'cambió' && desde ? `<br><span style="font-weight:400;font-size:11px">desde ${escapeHtml(desde)}</span>` : '';
+    const sufijo = v && (v.estado === 'cambió' || v.estado === 'retirada') && desde ? `<br><span style="font-weight:400;font-size:11px">desde ${escapeHtml(desde)}</span>` : '';
     return `<td style="color:${g.color};font-weight:600;white-space:nowrap" title="${escapeHtml((v && v.motivo) || '')}">${escapeHtml(g.etiqueta)}${sufijo}</td>`;
   }
 
@@ -84,7 +85,8 @@
   function filaProcedencia(f, code) {
     const est = ESTADO_FUENTE[f.estado] || ESTADO_FUENTE['sin fecha'];
     const antiguedad = f.meses === null ? '—' : `${f.meses} mes(es)`;
-    const enlace = /^(https?:\/\/|\/)/i.test(f.url || '')
+    // Un documento retirado no se enlaza: la dirección da 404. La URL queda en el catálogo como rastro.
+    const enlace = !f.retirada && /^(https?:\/\/|\/)/i.test(f.url || '')
       ? `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--red)">${escapeHtml(f.documento)}</a>`
       : escapeHtml(f.documento);
     const accion = f.subida && f.id
@@ -480,5 +482,5 @@
   function etiquetaEstado(e) { return (ESTADO_FUENTE[e] || ESTADO_FUENTE['sin fecha']).etiqueta; }
   function etiquetaVigilancia(v) { return (VIGILANCIA[(v && v.estado) || 'no comprobada'] || VIGILANCIA['no comprobada']).etiqueta; }
 
-  global.PROCEDENCIA = { registrarModelos, etiquetaEstado, etiquetaVigilancia };
+  global.PROCEDENCIA = { registrarModelos, etiquetaEstado, etiquetaVigilancia, filaProcedencia };
 })(window);

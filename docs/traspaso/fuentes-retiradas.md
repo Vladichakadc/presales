@@ -6,7 +6,7 @@
 - **Estado:** reservado
 - **Actualizado:** 2026-12-27 03:56
 - **Archivos que toca:** server/seed/legacyData/fuentes.js, server/services/catalogProjection.js, public/js/procedencia.js, public/js/fuentes-portal.js, test/fuentes-retiradas.test.js
-- **Siguiente paso:** empezar: el tema está reservado y todavía no tiene código
+- **Siguiente paso: recorrido en navegador, PR y entrega
 
 ## Encargo del dueño
 

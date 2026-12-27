@@ -125,7 +125,7 @@ test('el resumen del vigía cuenta lo del lock y dice de cuándo es, sin las car
     { vigilancia: { estado: 'no comprobada', motivo: 'no hay URL pública que vigilar' } },
     { subida: true, vigilancia: { estado: 'no comprobada', motivo: 'documento cargado a mano, no se vigila' } },
   ] });
-  assert.deepStrictEqual(n(r), { documentos: 5, sinCambios: 2, cambiaron: 2, noComprobadas: 1, medido: '2026-10-26', pendienteDesde: '2026-10-12' });
+  assert.deepStrictEqual(n(r), { documentos: 5, sinCambios: 2, cambiaron: 2, retiradas: 0, noComprobadas: 1, medido: '2026-10-26', pendienteDesde: '2026-10-12' });
   const celda = g.FUENTES_PORTAL.celdaVigia({ estado: 'ok', resumen: r });
   assert.match(celda, /2 sin cambios.*2 cambiaron sin contrastar.*1 no comprobada/);
   assert.match(celda, /leído sin cambios por última vez el 2026-10-26 · cambio pendiente desde el 2026-10-12/);
@@ -149,7 +149,7 @@ test('el resumen del vigía casa con la forma real de /api/fuentes y cuenta los 
     assert.ok(datos[f.id], `/api/fuentes no trae ${f.id}`);
     const r = g.FUENTES_PORTAL.resumenVigilancia(datos[f.id]);
     assert.strictEqual(r.documentos, FUENTES[f.id].length, `${f.id}: no cuenta los mismos documentos que la comprobación en vivo`);
-    assert.strictEqual(r.sinCambios + r.cambiaron + r.noComprobadas, r.documentos, `${f.id}: un estado de vigilancia que el resumen no conoce`);
+    assert.strictEqual(r.sinCambios + r.cambiaron + r.retiradas + r.noComprobadas, r.documentos, `${f.id}: un estado de vigilancia que el resumen no conoce`);
     assert.ok(r.medido === null || /^\d{4}-\d\d-\d\d$/.test(r.medido), `${f.id}: fecha de lectura ${r.medido}`);
     // La última corrida del vigía que llegó a main (2026-11-02, tras el PR #122): el `revisado` del lock,
     // el mismo en los siete, dentro de cada uno porque el primer nivel son solo los fabricantes.
